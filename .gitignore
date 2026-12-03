@@ -28,6 +28,14 @@ pnpm-debug.log*
 # Generated and local assets
 assets/
 
+# Keep the runtime 3D car asset and its attribution/license in source control.
+!assets/
+assets/*
+!assets/models/
+assets/models/*
+!assets/models/car-concept.glb
+!assets/models/car-concept-license.md
+
 # Editor and operating-system files
 .vscode/
 .idea/

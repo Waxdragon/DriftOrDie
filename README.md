@@ -1,6 +1,6 @@
 # Beachside Finish Line Race — Design Prototype
 
-A standalone, single-player browser prototype built with Three.js and based on `Beachside Finish Line Race.png`. It uses a real-time Three.js 3D chase-camera scene with a coastal road and one blue player sports car. Gameplay is intentionally simple: accelerate, change between two lanes, and collect glowing speed pickups. The camera follows closely behind so the player car remains visible. Opponent teams and the red rival car are future scope; team structure, room codes, online multiplayer, and network/server code are removed for now.
+A standalone, single-player browser prototype built with Three.js and based on `Beachside Finish Line Race.png`. It uses a real-time Three.js 3D chase-camera scene with a coastal road, a blue player car, and a simple red AI rival. The four road lanes are split by color: the blue car uses lanes 1–2 and the red rival uses lanes 3–4. Gameplay is intentionally simple: accelerate, shift lanes, and collect glowing pickups. The camera follows closely so the player car remains visible. Remote multiplayer and shared team mechanics remain future scope.
 
 ## Run it
 
@@ -12,10 +12,15 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
+## Vehicle model
+
+The blue and red sports cars use the Car Concept model from Khronos Group glTF Sample Assets, created by Eric Chadwick (CC BY 4.0). The local model and license are in `assets/models/`.
+
 ## Playtest controls
 
 - Hold **Accelerate** or **Space** to build speed and drive forward continuously; release to coast.
-- Use **← / A** and **→ / D**, or the on-screen lane buttons, to switch between lane 1 and lane 2.
+- Use **← / A** and **→ / D**, or the on-screen lane buttons, to switch the blue car between lanes 1 and 2.
+- Lanes 3 and 4 are reserved for the red AI rival as a visual opponent placeholder.
 - Collect blue speed boosts for an instant speed increase and yellow nitro pickups for a temporary speed burst.
 - Click **Reset** to repeat the playtest.
 - The close chase camera keeps the moving car visible as the 3D course passes around it.
