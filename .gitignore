@@ -25,6 +25,9 @@ pnpm-debug.log*
 *.png
 *.PNG
 
+# Generated and local assets
+assets/
+
 # Editor and operating-system files
 .vscode/
 .idea/
