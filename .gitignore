@@ -17,6 +17,10 @@ pnpm-debug.log*
 *.tmp
 *.temp
 
+# Markdown files (keep the root README tracked)
+*.md
+!README.md
+
 # Editor and operating-system files
 .vscode/
 .idea/
