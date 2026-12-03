@@ -21,6 +21,10 @@ pnpm-debug.log*
 *.md
 !README.md
 
+# PNG images
+*.png
+*.PNG
+
 # Editor and operating-system files
 .vscode/
 .idea/
