@@ -1,24 +1,23 @@
-# Beachside Finish Line Race
+# Beachside Finish Line Race — Design Prototype
 
-A fresh browser prototype based on `Beachside Finish Line Race.png`: a colorful third-person arcade racing view, with two team cars sharing a straight beachside road and a finish arch in the distance. Both teams coordinate their players' taps to accelerate and can compete for short-lived power-ups.
+A standalone, single-player browser prototype built with Three.js and based on `Beachside Finish Line Race.png`. It uses a real-time Three.js 3D chase-camera scene with a coastal road and one blue player sports car. Gameplay is intentionally simple: accelerate, change between two lanes, and collect glowing speed pickups. The camera follows closely behind so the player car remains visible. Opponent teams and the red rival car are future scope; team structure, room codes, online multiplayer, and network/server code are removed for now.
 
 ## Run it
 
-No dependencies or build step are required:
+Three.js is included locally in `vendor/`, so no package install or build step is needed. From the repository directory run:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000> and select **Start Race**. Press **Enter** to start or restart.
+Then open <http://localhost:8000>.
 
-## Prototype controls
+## Playtest controls
 
-- **Blue movement:** A, S, D, F (one key for each teammate)
-- **Red movement:** J, K, L, ; (one key for each teammate)
-- **Blue power-up votes:** Q = Boost, W = Skid
-- **Red power-up votes:** O = Boost, P = Skid
+- Hold **Accelerate** or **Space** to build speed and drive forward continuously; release to coast.
+- Use **← / A** and **→ / D**, or the on-screen lane buttons, to switch between lane 1 and lane 2.
+- Collect blue speed boosts for an instant speed increase and yellow nitro pickups for a temporary speed burst.
+- Click **Reset** to repeat the playtest.
+- The close chase camera keeps the moving car visible as the 3D course passes around it.
 
-Movement is counted in 850 ms coordination windows: all four players advance two units, three advance one, and two or fewer do not move. Power-ups appear briefly and require three team votes. This is a local keyboard prototype, not online multiplayer.
-
-See [`GAME_IDEA.md`](GAME_IDEA.md) for the design baseline and open questions.
+Team multiplayer can be reconsidered after the visual/game-design prototype has been reviewed.

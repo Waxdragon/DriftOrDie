@@ -4,26 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#168bdc" />
-  <title>Beachside Finish Line Race</title>
+  <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="game-frame">
-    <canvas id="gameCanvas" aria-label="Beachside racing game scene"></canvas>
-    <div class="hud">
-      <section class="team-card blue-card"><strong>BLUE TEAM</strong><div class="players" aria-label="Four blue team players"><i></i><i></i><i></i><i></i></div><small id="blueScore">0 / 40</small></section>
-      <div class="race-center"><div class="timer"><span>◴</span><strong id="timer">00:45</strong></div><div class="objective">Reach the <b>Finish Line!</b></div></div>
-      <section class="team-card red-card"><strong>RED TEAM</strong><div class="players" aria-label="Four red team players"><i></i><i></i><i></i><i></i></div><small id="redScore">0 / 40</small></section>
-    </div>
-    <div class="race-message" id="raceMessage">Both teams must coordinate their taps to accelerate!</div>
-    <button class="start-button" id="startButton">START RACE</button>
-    <div class="controls-panel">
-      <div class="team-controls blue-controls"><b>BLUE TEAM</b><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> team taps</span><small id="blueFeedback">4 players ready</small></div>
-      <div class="powerup-controls"><b>POWER-UP VOTE</b><span>Blue: <kbd>Q</kbd> Boost <kbd>W</kbd> Skid</span><span>Red: <kbd>O</kbd> Boost <kbd>P</kbd> Skid</span></div>
-      <div class="team-controls red-controls"><b>RED TEAM</b><span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd> team taps</span><small id="redFeedback">4 players ready</small></div>
-    </div>
-    <div class="toast" id="toast" aria-live="polite"></div>
+    <canvas id="gameCanvas" aria-label="3D beachside racing course"></canvas>
+    <header class="hud">
+      <div class="game-title"><span>🏁</span><div><b>BEACHSIDE RACE</b><small>Design playtest</small></div></div>
+      <div class="race-center"><div class="timer"><span>◴</span><strong id="timer">--:--</strong></div><div class="objective">Reach the <b>Finish Line!</b></div></div>
+      <div class="distance-card"><small>RACE DISTANCE</small><strong id="distance">0 <i>/ 445</i></strong><em id="laneStatus">LANE 1</em></div>
+    </header>
+    <div class="race-message" id="raceMessage">Hold Accelerate or Space to drive down the coast.</div>
+    <section class="drive-panel">
+      <div class="driver-info"><span class="driver-icon">🚘</span><div><b>YOUR CAR</b><small id="driverStatus">Ready at the starting line</small></div></div>
+      <div class="drive-actions">
+        <button class="lane-button" id="laneLeft" aria-label="Move to lane 1">◀ <span>LANE 1</span></button>
+        <button class="drive-button" id="driveButton">ACCELERATE <kbd>SPACE</kbd></button>
+        <button class="lane-button" id="laneRight" aria-label="Move to lane 2"><span>LANE 2</span> ▶</button>
+      </div>
+      <button class="reset-button" id="resetButton">Reset</button>
+    </section>
   </main>
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
