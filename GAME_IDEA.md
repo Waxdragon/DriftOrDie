@@ -1,130 +1,74 @@
-# Don't Break the Chain
+# Beachside Finish Line Race
 
-## 1. How the game works
+A cooperative-competitive multiplayer racing game: two teams share one beachside race, and each team must coordinate its players' inputs to move its car.
 
-**Don't Break the Chain** is a multiplayer obstacle-course game where two teams compete on the same course. Each team has four players connected by a rope or elastic chain, and every player must reach the finish line together.
+![Visual direction for the beachside race](Beachside%20Finish%20Line%20Race.png)
 
-The chain has a maximum stretch distance. If one player runs too far ahead or falls too far behind, the chain pulls the team back. Players must communicate, coordinate their movements, and collaborate to overcome obstacles without breaking their formation.
+## Core concept
 
-### Core rules
+- Two teams race side by side on the same straight course, with both cars visible.
+- The first prototype uses **4 players per team** (4v4).
+- Every player contributes a synchronized tap to operate their team's car.
+- Teams communicate and decide when to move and how to respond to their opponent.
+- The race has a finish line and a short match timer.
 
-- Two teams compete on the same obstacle course.
-- Each team has four connected players.
-- All four players must reach the finish line for the team to win.
-- The chain behaves like an elastic rope rather than a rigid connection.
-- Exceeding the chain's maximum stretch distance pulls players back toward one another.
-- Team movement, timing, and communication are more important than individual speed.
+## Baseline movement rule
 
-## 2. Obstacles
+Inputs are grouped into short timing windows (a “beat”):
 
-Obstacles are the main source of challenge and comedy. Each one tests the team's timing, positioning, and ability to stay connected.
+- **4 of 4 players tap:** advance 2 race units.
+- **3 of 4 players tap:** advance 1 race unit.
+- **0–2 players tap:** no movement.
 
-### Spinning Hammers
+The meeting transcript contains a contradictory line at 05:45 suggesting a full team tap makes the car go backward. This prototype interprets that as a transcription error and uses the forward movement rule above. Confirm with the mentor before treating this as final design.
 
-Players must time their movements together to pass rotating obstacles without being knocked backward. One mistimed player can pull the rest of the team out of position.
+## Power-ups
 
-### Narrow Bridges
+After the basic race works, short power-up events add another layer of team coordination:
 
-Players must cross one at a time without stretching the chain too far. The team must decide who leads, who waits, and when it is safe for the next player to move.
+- A drop appears for about 3 seconds.
+- Teams vote for **Boost** or **Skid**; at least 3 of 4 teammates must agree.
+- **Boost** advances the team's car; **Skid** slows the opposing car.
+- Later, power-ups could be collected and saved for strategic use rather than applied immediately.
 
-### Slippery Platforms
+## First playable prototype
 
-Players slide in different directions, making it difficult to keep the group together. Teammates must counter-steer and adjust their movement to prevent the chain from stretching.
+The current browser prototype is a fresh implementation guided by `Beachside Finish Line Race.png`:
 
-### Moving Platforms
+- Perspective chase-camera style beach roadway, ocean, city skyline, palms, roadside barriers, and a checkered finish arch
+- Blue and red cars shown together on the same road, with team and timer HUDs
+- A 45-second race and a 40-unit finish line
+- Individual keyboard inputs representing the eight players
+- An 850 ms coordination beat and the movement thresholds above
+- Timed team-vote power-ups
+- Win, timeout, and tie outcomes
 
-The whole team must jump at the correct time to avoid leaving teammates behind. Moving too early or too late can separate the group and cause a chain reaction.
+### Controls
 
-### Swinging Pendulums
+| Team | Player movement keys | Boost vote | Skid vote |
+|---|---|---|---|
+| Blue | A, S, D, F | Q | W |
+| Red | J, K, L, ; | O | P |
 
-One player might get through while another is knocked backward, pulling the entire chain. The team must recover quickly before the chain drags everyone into danger.
+During an active power-up, three simulated players can vote using the matching team key, or players can click the vote buttons repeatedly. The keyboard setup is for local prototyping; online multiplayer and real player identity are not implemented yet.
 
-## 3. How teams win
+## Development direction
 
-The game can support several competitive modes.
+1. Playtest and tune the basic simultaneous-input mechanic.
+2. Gather mentor/user feedback on pace, teamwork, and whether the rule is clear.
+3. Add player names and action attribution.
+4. Add saved power-ups and more strategic effects.
+5. Decide on online networking and match flow after the core loop is validated.
 
-### Race Mode
+## Open design questions
 
-The first team to get all four players across the finish line wins.
+- Is 4v4 the intended fixed team size, or should team size be configurable?
+- Does full-team input definitely move the car forward by two units? (The transcript has one contradictory line.)
+- Should power-ups trigger automatically or be stored for later use?
+- How should ties and simultaneous finish-line crossings be handled?
 
-### Survival Mode
+## Reference materials
 
-Teams navigate an increasingly difficult course. Obstacles become harder over time, and the last team still moving together wins.
-
-### Challenge Mode
-
-Both teams complete different objectives on the course. The team with the highest score at the end wins.
-
-Possible challenge objectives include collecting items, reaching checkpoints, completing timed tasks, or using the chain to activate team mechanisms.
-
-## 4. Important gameplay mechanics
-
-Controls should remain extremely simple so that players can focus on communication and coordination.
-
-| Action | Control |
-|---|---|
-| Move | WASD / Arrow keys |
-| Jump | Space |
-| Sprint | Shift |
-| Team pull | Shared chain physics |
-
-### Shared chain physics
-
-The chain should stretch, pull, swing, and bounce like an elastic rope. A player who moves too far away creates tension in the chain, affecting the entire team. This creates funny and unpredictable situations where players pull one another around, accidentally launch teammates, or recover from a near-disaster together.
-
-## 5. Chain formation variations
-
-These variations can expand the game after the core experience is proven.
-
-### A. One Chain, One Team
-
-All four players are connected in a straight line. The first player leads, and the last player must keep up.
-
-This is the recommended starting version because it is easy to understand, easy to teach, and gives every player a clear position in the team.
-
-### B. The Circle Chain
-
-Four players are connected in a circular formation. Everyone must coordinate direction and movement to navigate obstacles.
-
-This formation creates a different kind of teamwork because there is no single leader. Players must communicate continuously and make decisions as a group.
-
-### C. The Chaos Chain
-
-The chain can stretch, swing, and bounce more dramatically. Players can use momentum to launch teammates across gaps, but poor coordination can send the entire team flying.
-
-This can begin as an advanced mode and later be introduced through power-ups, special obstacles, or high-risk shortcuts.
-
-## 6. Recommended development plan
-
-Start with **One Chain, One Team** as the core format:
-
-1. Build basic four-player movement.
-2. Add the shared elastic chain physics.
-3. Create a simple obstacle course.
-4. Add timing-based obstacles such as spinning hammers and moving platforms.
-5. Test the chain distance, pull strength, and recovery behavior.
-6. Add Race Mode as the first competitive mode.
-7. Introduce Chaos Chain mechanics through power-ups and special obstacles.
-8. Expand with Circle Chain, Survival Mode, and Challenge Mode after the core game feels fun.
-
-## 7. Game identity
-
-The heart of **Don't Break the Chain** is cooperative chaos. Players should laugh when a teammate makes a mistake, communicate under pressure, and celebrate when the whole team finally crosses an obstacle together.
-
-The game should reward:
-
-- Clear communication
-- Coordinated movement
-- Patience and timing
-- Helping teammates recover
-- Creative use of chain momentum
-
-## 8. Visual concept
-
-This concept image shows the intended tone for the game: colorful obstacle courses, readable team chains, expressive characters, and funny physical-comedy moments. It can be used as a visual reference when presenting the idea to a mentor.
-
-![Don't Break the Chain concept art](assets/dont-break-the-chain-concept.jpg)
-
-## Tagline
-
-**Stay together. Move together. Don't break the chain.**
+- `Beachside Finish Line Race.png` — visual target for the beach setting, two team HUDs, timer, and finish-line presentation.
+- `Meeting in Collab-20261118_144414-english-transcript.md` — discussion informing the team-synchronized car movement and power-up direction.
+- `Meeting in Collab-20261118_144414-action-points.md` — meeting summary and unresolved design questions.
