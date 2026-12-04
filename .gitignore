@@ -28,6 +28,9 @@ pnpm-debug.log*
 # Generated and local assets
 assets/
 
+# 3D model files
+*.glb
+
 # Keep the runtime 3D car asset and its attribution/license in source control.
 !assets/
 assets/*
