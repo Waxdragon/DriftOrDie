@@ -12,13 +12,20 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
+## OpenStreetMap context
+
+`map.osm` is an OpenStreetMap extract of the supplied Chennai/Abhiramapuram area. The game loads it in the browser, converts mapped building footprints and streets into a stylized 3D district, and builds the race route from CP Ramaswamy Road, Abhiramapuram 4th Street, and Warren Road. The cars, boosts, HUD, and track markings remain custom game content. Map attribution is shown in the game: © OpenStreetMap contributors.
+
+The OSM data is available under the OpenStreetMap ODbL license. See <https://www.openstreetmap.org/copyright> for attribution and license details.
+
 ## Vehicle model
 
 The blue and red sports cars use the Car Concept model from Khronos Group glTF Sample Assets, created by Eric Chadwick (CC BY 4.0). The local model and license are in `assets/models/`.
 
 ## Playtest controls
 
-- Hold **Accelerate** or **Space** to build speed and drive forward continuously; release to coast.
+- Hold **Accelerate**, **Space**, or **↑** to build speed and drive forward continuously; release to coast.
+- Hold **↓** to brake; braking never reverses the car.
 - Use **← / A** and **→ / D**, or the on-screen lane buttons, to switch the blue car between lanes 1 and 2.
 - Lanes 3 and 4 are reserved for the red AI rival as a visual opponent placeholder.
 - Collect blue speed boosts for an instant speed increase and yellow nitro pickups for a temporary speed burst.
