@@ -12,8 +12,8 @@
     <canvas id="gameCanvas" aria-label="3D beachside racing course"></canvas>
     <header class="hud">
       <div class="game-title"><span>🏁</span><div><b>BEACHSIDE RACE</b><small>Design playtest</small></div></div>
-      <div class="race-center"><div class="timer"><span>◴</span><strong id="timer">--:--</strong></div><div class="objective">Reach the <b>Finish Line!</b></div></div>
-      <div class="distance-card"><small>RACE DISTANCE</small><strong id="distance">0 <i>/ 445</i></strong><em id="laneStatus">LANE 1</em></div>
+      <div class="race-center"><div class="timer"><span>◴</span><strong id="timer">--:--</strong></div><div class="objective">Complete <b>5 laps</b> to finish!</div></div>
+      <div class="distance-card"><small>RACE DISTANCE</small><strong id="distance">0 <i>/ 445</i></strong><em id="lapStatus">LAP 1 / 5</em><em id="laneStatus">LANE 1</em></div>
     </header>
     <div class="race-message" id="raceMessage">Hold Accelerate or Space to drive down the coast.</div>
     <div class="osm-attribution">Map context © OpenStreetMap contributors</div>
@@ -28,6 +28,6 @@
     </section>
   </main>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script type="module" src="game.js?v=real-osm-route-world-v1"></script>
+  <script type="module" src="game.js?v=f1-circuit-no-grandstands-v16"></script>
 </body>
 </html>
