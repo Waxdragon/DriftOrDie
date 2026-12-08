@@ -5,29 +5,36 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
-  <link rel="stylesheet" href="style.css?v=compact-centered-timer" />
+  <link rel="stylesheet" href="style.css?v=home-garage-v54" />
 </head>
 <body>
   <main class="game-frame">
     <canvas id="gameCanvas" aria-label="3D beachside racing course"></canvas>
+    <section class="home-menu" id="homeMenu" aria-label="Race home screen">
+      <div class="menu-shell">
+        <div class="menu-topline"><span>BEACHSIDE GRAND PRIX</span><small>GARAGE / STORE</small></div>
+        <div class="menu-content">
+          <div class="menu-hero"><div class="menu-badge">🏁 SEASON 01</div><h1>Own the coast.</h1><p>Choose your car, then take on the five-lap beach circuit.</p><button class="start-race-button" id="startRaceButton">START RACE <span>▶</span></button><small class="menu-hint">Arrow keys change lanes · Space accelerates</small></div>
+          <div class="garage-panel"><div class="garage-heading"><div><small>YOUR GARAGE</small><strong>Choose your racer</strong></div><b>5 LAPS</b></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></div>
+        </div>
+      </div>
+    </section>
     <header class="hud">
-      <div class="game-title"><span>🏁</span><div><b>BEACHSIDE RACE</b><small>Design playtest</small></div></div>
-      <div class="race-center"><div class="timer"><span>◴</span><strong id="timer">--:--</strong></div><div class="objective">Complete <b>5 laps</b> to finish!</div></div>
-      <div class="distance-card"><small>RACE DISTANCE</small><strong id="distance">0 <i>/ 445</i></strong><em id="lapStatus">LAP 1 / 5</em><em id="laneStatus">LANE 1</em></div>
+      <div class="distance-card"><small>RACE DISTANCE</small><strong id="distance">0 <i>/ 445</i></strong><em id="lapStatus">LAP 1 / 5</em><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 1</em></div>
     </header>
     <div class="race-message" id="raceMessage">Hold Accelerate or Space to drive down the coast.</div>
     <div class="osm-attribution">Map context © OpenStreetMap contributors</div>
     <section class="drive-panel">
-      <div class="driver-info"><span class="driver-icon">🚘</span><div><b>YOUR CAR</b><small id="driverStatus">Ready at the starting line</small></div></div>
+      <div class="driver-info"><span class="driver-icon">🚘</span><div><b>YOUR CAR</b><small id="driverStatus">Ready at the starting line</small><div class="boost-meter"><span id="boostFill"></span></div><em id="boostLabel">BOOST READY</em></div></div>
       <div class="drive-actions">
         <button class="lane-button" id="laneLeft" aria-label="Move to lane 1">◀ <span>LANE 1</span></button>
         <button class="drive-button" id="driveButton">ACCELERATE <kbd>SPACE</kbd></button>
         <button class="lane-button" id="laneRight" aria-label="Move to lane 2"><span>LANE 2</span> ▶</button>
       </div>
-      <button class="reset-button" id="resetButton">Reset</button>
+      <div class="utility-actions"><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button></div>
     </section>
   </main>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script type="module" src="game.js?v=f1-circuit-original-steering-v22"></script>
+  <script type="module" src="game.js?v=f1-circuit-garage-use-car-v55"></script>
 </body>
 </html>
