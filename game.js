@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
+import { buildShowroomModel, frameTurntable, showroomCars } from './showroom.js?v=showroom-zoom-v99';
 
 const frame=document.querySelector('.game-frame');
 const byId=id=>document.getElementById(id);
@@ -22,7 +23,35 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
-const previewCanvas=byId('carPreviewCanvas'),previewRenderer=new THREE.WebGLRenderer({canvas:previewCanvas,alpha:true,antialias:true});previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));previewRenderer.outputColorSpace=THREE.SRGBColorSpace;const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(28,1,.01,100),previewRoot=new THREE.Group();previewScene.add(previewRoot);previewCamera.position.set(7,3.2,11);previewCamera.lookAt(0,1,0);previewScene.add(new THREE.HemisphereLight(0xdff6ff,0x18283b,2.3));const previewKey=new THREE.DirectionalLight(0xffffff,3);previewKey.position.set(-4,7,6);previewScene.add(previewKey);let previewModels={},previewSelectedCar='lambo',previewDragging=false,previewPointerX=0,lamboSource=null,nissanSource=null,ferrari288Source=null,romaSource=null,worksFerrariSource=null;
+const previewCanvas=byId('carPreviewCanvas'),previewRenderer=new THREE.WebGLRenderer({canvas:previewCanvas,alpha:true,antialias:true});previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));previewRenderer.outputColorSpace=THREE.SRGBColorSpace;const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(26,1,.01,100),previewRoot=new THREE.Group();previewScene.add(previewRoot);previewCamera.position.set(7.2,3.2,10.5);previewCamera.lookAt(0,1,0);previewScene.add(new THREE.HemisphereLight(0xdff6ff,0x18283b,2.3));const previewKey=new THREE.DirectionalLight(0xffffff,3);previewKey.position.set(-4,7,6);previewScene.add(previewKey);const garagePreviewCanvas=byId('garagePreviewCanvas'),garagePreviewRenderer=new THREE.WebGLRenderer({canvas:garagePreviewCanvas,alpha:true,antialias:true});garagePreviewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));garagePreviewRenderer.outputColorSpace=THREE.SRGBColorSpace;const garagePreviewScene=new THREE.Scene(),garagePreviewCamera=new THREE.PerspectiveCamera(25,1,.01,100),garagePreviewRoot=new THREE.Group();garagePreviewScene.add(garagePreviewRoot);garagePreviewCamera.position.set(5.5,2.4,7.4);garagePreviewCamera.lookAt(0,1,0);garagePreviewScene.add(new THREE.HemisphereLight(0xe8f8ff,0x17263a,2.5));const garagePreviewKey=new THREE.DirectionalLight(0xffffff,3.4);garagePreviewKey.position.set(-4,8,7);garagePreviewScene.add(garagePreviewKey);
+const previewGarageStage=garagePreviewCanvas.parentElement;
+const startRaceButtons=document.querySelectorAll('[data-start-race]');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let menuTab='home',previewSelectedCar='lambo',pendingShowroomCar=null,garagePreviewBounds=null;
+let previewDragging=false,previewPointerX=0,garagePreviewDragging=false,garagePreviewPointerX=0;
+previewScene.add(new THREE.HemisphereLight(0xffe3f0,0x9695dc,1.15));
+garagePreviewScene.add(new THREE.HemisphereLight(0xffe3f0,0x9695dc,1.03));
+previewCanvas.style.cursor=garagePreviewCanvas.style.cursor='grab';
+const shadowMap=new Uint8Array(32*32*4);
+for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+  const falloff=Math.max(0,1-Math.hypot((x-15.5)/15.5,(y-15.5)/15.5));
+  shadowMap[(y*32+x)*4+3]=Math.round(255*falloff**1.4);
+}
+const softShadow=new THREE.DataTexture(shadowMap,32,32);
+softShadow.magFilter=THREE.LinearFilter;softShadow.needsUpdate=true;
+const shadowGeometry=new THREE.PlaneGeometry(1,1);
+shadowGeometry.rotateX(-Math.PI/2);
+const shadowMaterial=new THREE.MeshBasicMaterial({map:softShadow,transparent:true,depthWrite:false,opacity:.82,polygonOffset:true,polygonOffsetFactor:1});
+function turntableShadow(stage){
+  const shadow=new THREE.Mesh(shadowGeometry,shadowMaterial);
+  shadow.position.y=-.04;
+  stage.add(shadow);
+  return shadow;
+}
+const previewShadow=turntableShadow(previewScene),garageShadow=turntableShadow(garagePreviewScene);
+byId('homeShowcase').append(garagePreviewCanvas);
+const weatherPreviewCanvas=byId('weatherPreviewCanvas'),weatherPreviewRenderer=new THREE.WebGLRenderer({canvas:weatherPreviewCanvas,alpha:true,antialias:true});weatherPreviewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));weatherPreviewRenderer.outputColorSpace=THREE.SRGBColorSpace;const weatherPreviewScene=new THREE.Scene(),weatherPreviewCamera=new THREE.PerspectiveCamera(38,1,.1,120),weatherPreviewRoot=new THREE.Group();weatherPreviewScene.add(weatherPreviewRoot);weatherPreviewCamera.position.set(0,5.7,11.5);weatherPreviewCamera.lookAt(0,0,-18);weatherPreviewScene.add(new THREE.HemisphereLight(0xe7f7ff,0x304052,2.2));const weatherPreviewSun=new THREE.DirectionalLight(0xffffff,2.5);weatherPreviewSun.position.set(-6,10,8);weatherPreviewScene.add(weatherPreviewSun);const weatherRoad=new THREE.Mesh(new THREE.PlaneGeometry(18,70),new THREE.MeshStandardMaterial({color:'#454752',roughness:.9}));weatherRoad.rotation.x=-Math.PI/2;weatherRoad.position.set(0,0,-20);weatherPreviewRoot.add(weatherRoad);for(const x of [-6,0,6])for(let i=0;i<9;i++){const mark=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,3.2),new THREE.MeshStandardMaterial({color:'#f7f5e8'}));mark.position.set(x,.025,10-i*7.5);weatherPreviewRoot.add(mark);}for(const x of [-10.5,10.5]){const shoulder=new THREE.Mesh(new THREE.BoxGeometry(3,.12,70),new THREE.MeshStandardMaterial({color:'#c9b789',roughness:1}));shoulder.position.set(x,-.08,-20);weatherPreviewRoot.add(shoulder);for(let i=0;i<8;i++){const barrier=new THREE.Mesh(new THREE.BoxGeometry(1.2,.65,.8),new THREE.MeshStandardMaterial({color:'#8d7560',roughness:1}));barrier.position.set(x<0?-9.2:9.2,.3,8-i*8.5);weatherPreviewRoot.add(barrier);}}const weatherPreviewParticlePositions=new Float32Array(240);for(let i=0;i<80;i++){weatherPreviewParticlePositions[i*3]=(Math.random()-.5)*26;weatherPreviewParticlePositions[i*3+1]=Math.random()*15;weatherPreviewParticlePositions[i*3+2]=Math.random()*-60;}const weatherPreviewParticleGeometry=new THREE.BufferGeometry();weatherPreviewParticleGeometry.setAttribute('position',new THREE.BufferAttribute(weatherPreviewParticlePositions,3));const weatherPreviewParticles=new THREE.Points(weatherPreviewParticleGeometry,new THREE.PointsMaterial({color:'#ffffff',size:.12,transparent:true,opacity:0,depthWrite:false}));weatherPreviewScene.add(weatherPreviewParticles);function updateWeatherPreview(mode){const settings={sunset:{bg:'#d58d5c',road:'#4b4b55',particle:'#fff2c1',opacity:0,sun:2.8,label:'SUNSET · CLEAR TRACK'},snow:{bg:'#a8bfce',road:'#59636b',particle:'#ffffff',opacity:.9,sun:1.2,label:'SNOW · LOW GRIP'},rain:{bg:'#405a70',road:'#343c49',particle:'#8bd8ff',opacity:.75,sun:.7,label:'RAIN · WET TRACK'}}[mode]||null;if(!settings)return;weatherPreviewScene.background=new THREE.Color(settings.bg);weatherRoad.material.color.set(settings.road);weatherPreviewParticles.material.color.set(settings.particle);weatherPreviewParticles.material.opacity=settings.opacity;weatherPreviewParticles.visible=settings.opacity>0;weatherPreviewSun.intensity=settings.sun;byId('weatherPreviewLabel').textContent=settings.label;}
+updateWeatherPreview('sunset');
 
 scene.add(new THREE.HemisphereLight(0xc9edff,0x88785a,2.1));
 const sun=new THREE.DirectionalLight(0xfff2d5,3.2);sun.position.set(-70,120,60);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;scene.add(sun);
@@ -119,7 +148,7 @@ addSkyCloud(-28,34,-78,1.35);addSkyCloud(42,43,-132,1.15);addSkyCloud(-72,48,-18
 const skySun=new THREE.Mesh(new THREE.SphereGeometry(10,24,16),new THREE.MeshBasicMaterial({color:'#fff2bb',transparent:true,opacity:.95,depthTest:false}));skySun.position.set(-118,82,-245);scene.add(skySun);const sunHalo=new THREE.Mesh(new THREE.SphereGeometry(19,24,16),new THREE.MeshBasicMaterial({color:'#ffe9a3',transparent:true,opacity:.16,depthTest:false}));sunHalo.position.copy(skySun.position);scene.add(sunHalo);
 const weatherRoot=new THREE.Group();weatherRoot.renderOrder=30;weatherRoot.frustumCulled=false;scene.add(weatherRoot);const weatherParticles={rain:null,snow:null};
 function createWeatherParticles(){const rainPositions=new Float32Array(900*6);for(let i=0;i<900;i++){const x=(Math.random()-.5)*300,y=Math.random()*90+8,z=(Math.random()-.5)*600;rainPositions[i*6]=x;rainPositions[i*6+1]=y;rainPositions[i*6+2]=z;rainPositions[i*6+3]=x+1.2;rainPositions[i*6+4]=y-5.5;rainPositions[i*6+5]=z+1.2;}const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.Float32BufferAttribute(rainPositions,3));const rain=new THREE.LineSegments(rainGeometry,new THREE.LineBasicMaterial({color:'#9fc7dd',transparent:true,opacity:.5,depthWrite:false}));rain.visible=false;weatherRoot.add(rain);weatherParticles.rain={mesh:rain,positions:rainPositions};const snowPositions=new Float32Array(1200*3);for(let i=0;i<1200;i++){snowPositions[i*3]=(Math.random()-.5)*300;snowPositions[i*3+1]=Math.random()*90-5;snowPositions[i*3+2]=(Math.random()-.5)*600;}const snowGeometry=new THREE.BufferGeometry();snowGeometry.setAttribute('position',new THREE.Float32BufferAttribute(snowPositions,3));const snow=new THREE.Points(snowGeometry,new THREE.PointsMaterial({color:'#ffffff',size:1.25,transparent:true,opacity:.9,depthWrite:false,sizeAttenuation:true}));snow.visible=false;weatherRoot.add(snow);weatherParticles.snow={mesh:snow,positions:snowPositions};}
-function applyWeather(mode){weatherMode=mode;const palettes={sunset:{top:'#4a9fe0',horizon:'#dff6ff',fog:'#b7e6fa',cloud:'#ffffff',cloudOpacity:.82,sun:.95,halo:.16,light:3.2,fill:.8},snow:{top:'#7f91a5',horizon:'#e5edf2',fog:'#c7d4dc',cloud:'#eef5fa',cloudOpacity:.9,sun:.38,halo:.08,light:1.45,fill:.55},rain:{top:'#304e69',horizon:'#8296a5',fog:'#718795',cloud:'#637585',cloudOpacity:.72,sun:.08,halo:.02,light:1.05,fill:.35}}[mode]||null;if(!palettes)return;skyMaterial.uniforms.topColor.value.set(palettes.top);skyMaterial.uniforms.horizonColor.value.set(palettes.horizon);scene.fog.color.set(palettes.fog);skyCloudMaterial.color.set(palettes.cloud);skyCloudMaterial.opacity=palettes.cloudOpacity;skySun.material.opacity=palettes.sun;sunHalo.material.opacity=palettes.halo;sun.intensity=palettes.light;fill.intensity=palettes.fill;weatherRoot.visible=mode!=='sunset';weatherParticles.rain.mesh.visible=mode==='rain';weatherParticles.snow.mesh.visible=mode==='snow';const label=mode==='snow'?'SNOW':mode==='rain'?'RAIN':'SUNSET';byId('weatherStatus').textContent=label;document.querySelectorAll('.weather-card').forEach(card=>card.classList.toggle('selected',card.dataset.weather===mode));}
+function applyWeather(mode){weatherMode=mode;const palettes={sunset:{top:'#4a9fe0',horizon:'#dff6ff',fog:'#b7e6fa',cloud:'#ffffff',cloudOpacity:.82,sun:.95,halo:.16,light:3.2,fill:.8},snow:{top:'#7f91a5',horizon:'#e5edf2',fog:'#c7d4dc',cloud:'#eef5fa',cloudOpacity:.9,sun:.38,halo:.08,light:1.45,fill:.55},rain:{top:'#304e69',horizon:'#8296a5',fog:'#718795',cloud:'#637585',cloudOpacity:.72,sun:.08,halo:.02,light:1.05,fill:.35}}[mode]||null;if(!palettes)return;skyMaterial.uniforms.topColor.value.set(palettes.top);skyMaterial.uniforms.horizonColor.value.set(palettes.horizon);scene.fog.color.set(palettes.fog);skyCloudMaterial.color.set(palettes.cloud);skyCloudMaterial.opacity=palettes.cloudOpacity;skySun.material.opacity=palettes.sun;sunHalo.material.opacity=palettes.halo;sun.intensity=palettes.light;fill.intensity=palettes.fill;weatherRoot.visible=mode!=='sunset';weatherParticles.rain.mesh.visible=mode==='rain';weatherParticles.snow.mesh.visible=mode==='snow';const label=mode==='snow'?'SNOW':mode==='rain'?'RAIN':'SUNSET';byId('weatherStatus').textContent=label;document.querySelectorAll('.weather-card').forEach(card=>card.classList.toggle('selected',card.dataset.weather===mode));updateWeatherPreview(mode);}
 function updateWeather(now,dt){if(weatherMode==='sunset')return;if(weatherMode==='rain'){const p=weatherParticles.rain.positions;for(let i=0;i<p.length;i+=6){p[i+1]-=82*dt;p[i+4]-=82*dt;p[i]+=3*dt;p[i+3]+=3*dt;if(p[i+1]<-6){const x=(Math.random()-.5)*300,z=(Math.random()-.5)*600,y=Math.random()*85+55;p[i]=x;p[i+1]=y;p[i+2]=z;p[i+3]=x+1.2;p[i+4]=y-5.5;p[i+5]=z+1.2;}}weatherParticles.rain.mesh.geometry.attributes.position.needsUpdate=true;}else{const p=weatherParticles.snow.positions;for(let i=0;i<p.length;i+=3){p[i+1]-=7*dt;p[i]+=Math.sin(now*.001+i)*.018;p[i+2]+=Math.cos(now*.001+i)*.012;if(p[i+1]<-3){p[i]=(Math.random()-.5)*300;p[i+1]=Math.random()*85+55;p[i+2]=(Math.random()-.5)*600;}}weatherParticles.snow.mesh.geometry.attributes.position.needsUpdate=true;}}
 createWeatherParticles();weatherRoot.position.set(0,0,-200);applyWeather('sunset');
 const groundMaterial=new THREE.MeshStandardMaterial({color:'#778568',roughness:1});
@@ -222,7 +251,7 @@ function createTurboFx(parent){
   const root=new THREE.Group();root.visible=false;root.renderOrder=20;parent.add(root);
   const exhaustXs=parent.userData.exhaustXs||[-.72,.72],exhaustY=parent.userData.exhaustY||.43,exhaustZ=parent.userData.exhaustZ||3.84;
   const exhaustMetal=new THREE.MeshStandardMaterial({color:'#89949c',metalness:.92,roughness:.22}),exhaustInterior=new THREE.MeshBasicMaterial({color:'#101820'});
-  for(const x of exhaustXs){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.38,18),exhaustMetal);pipe.rotation.x=Math.PI/2;pipe.position.set(x,exhaustY,exhaustZ-.12);parent.add(pipe);const rim=new THREE.Mesh(new THREE.TorusGeometry(.145,.04,8,20),exhaustMetal);rim.position.set(x,exhaustY,exhaustZ+.075);parent.add(rim);const opening=new THREE.Mesh(new THREE.CircleGeometry(.12,18),exhaustInterior);opening.position.set(x,exhaustY,exhaustZ+.08);parent.add(opening);}
+  if(!parent.userData.useModelExhaust)for(const x of exhaustXs){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.38,18),exhaustMetal);pipe.rotation.x=Math.PI/2;pipe.position.set(x,exhaustY,exhaustZ-.12);parent.add(pipe);const rim=new THREE.Mesh(new THREE.TorusGeometry(.145,.04,8,20),exhaustMetal);rim.position.set(x,exhaustY,exhaustZ+.075);parent.add(rim);const opening=new THREE.Mesh(new THREE.CircleGeometry(.12,18),exhaustInterior);opening.position.set(x,exhaustY,exhaustZ+.08);parent.add(opening);}
   const plumes=[];
   for(let index=0;index<exhaustXs.length;index++){
     const plume=new THREE.Group();plume.position.set(exhaustXs[index],exhaustY,exhaustZ+.1);root.add(plume);
@@ -245,32 +274,154 @@ function installConceptCar(parent,source,color,isPlayer=true){
     wheelData.push({pivot,radius:Math.max(wheelSize.y,wheelSize.z)*.5*scale,front:wheelGroup.name.includes('Front')});
   }
   model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
-  model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);parent.clear();parent.scale.setScalar(1);parent.add(model);parent.userData.wheels=wheelData;
+  model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);parent.clear();parent.scale.setScalar(1);parent.add(model);parent.userData.wheels=wheelData;parent.userData.useModelExhaust=false;
   model.updateMatrixWorld(true);const wheelBounds=new THREE.Box3();for(const wheel of wheelData)wheelBounds.expandByObject(wheel.pivot);parent.userData.groundOffset=-wheelBounds.min.y+.04;parent.userData.exhaustXs=[-.72,.72];parent.userData.exhaustY=.43;parent.userData.exhaustZ=3.84;
   console.info(`Loaded detailed ${color} sports car`,size.toArray());
 }
-function buildShowroomModel(source,targetLength=4.8){const model=source.clone(true);model.rotation.y=Math.PI;model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),scale=targetLength/Math.max(size.x,size.z,.001);model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);model.updateMatrixWorld(true);const wheelBounds=new THREE.Box3();model.traverse(object=>{if(object.isMesh&&/wheel|tyre|tire/i.test(object.name))wheelBounds.expandByObject(object);});if(!wheelBounds.isEmpty()){model.position.y-=wheelBounds.min.y;model.updateMatrixWorld(true);}return model;}
-function installShowroomCar(parent,source){const model=buildShowroomModel(source,8);parent.clear();parent.scale.setScalar(1);parent.add(model);parent.userData.wheels=[];parent.userData.groundOffset=.04;parent.userData.exhaustXs=[-.72,.72];parent.userData.exhaustY=.43;parent.userData.exhaustZ=3.35;}
-function getShowroomSource(key){return{lambo:lamboSource,ferrari288:ferrari288Source,roma:romaSource,worksFerrari:worksFerrariSource}[key]||null;}
-function applyLoadedShowroomCar(key,source){if(selectedCar!==key)return;if(turboFx?.root)turboFx.root.remove();installShowroomCar(playerCar,source);turboFx=createTurboFx(playerCar);}
-const showroomNames={lambo:'LAMBORGHINI',ferrari288:'FERRARI 288 GTO',roma:'FERRARI ROMA',worksFerrari:'LB WORKS FERRARI F40',nissan:'NISSAN GT-R'};
-function showPreviewCar(key){previewRoot.clear();const model=previewModels[key];if(model)previewRoot.add(model.clone(true));previewRoot.rotation.y=0;previewSelectedCar=key;byId('previewCarStatus').textContent=showroomNames[key]||'CAR';document.querySelectorAll('.preview-car-choice').forEach(card=>card.classList.toggle('selected',card.dataset.previewCar===key));byId('useLamboButton').textContent=key==='nissan'?'LOCKED CAR':'USE SELECTED CAR';}
-function selectShowroomCar(key){showPreviewCar(key);if(key==='nissan')setMessage('Nissan GT-R GT3 is locked — win events to unlock it.',1600);}
-function useSelectedShowroomCar(){if(previewSelectedCar==='nissan'){setMessage('Nissan GT-R GT3 is locked — win events to unlock it.',1600);return;}const source=getShowroomSource(previewSelectedCar);if(!source){setMessage(`${showroomNames[previewSelectedCar]||'Car'} is still loading — try again shortly.`,1600);return;}selectedCar=previewSelectedCar;if(turboFx?.root)turboFx.root.remove();installShowroomCar(playerCar,source);turboFx=createTurboFx(playerCar);setMessage(`${showroomNames[previewSelectedCar]} selected for your next race.`,1600);}
-new GLTFLoader().load('./assets/models/car-concept.glb',gltf=>{conceptCarSource=gltf.scene;const colorCars=['blue','red','green','orange','purple'];if(colorCars.includes(selectedCar))installConceptCar(playerCar,conceptCarSource,selectedCar,true);else{const selectedSource=getShowroomSource(selectedCar);if(selectedSource)installShowroomCar(playerCar,selectedSource);}installConceptCar(opponentCar,conceptCarSource,'red',false);turboFx=createTurboFx(playerCar);setMessage('Detailed sports car loaded — collect boosts for twin-exhaust turbo flames.');},undefined,error=>{console.error('Could not load detailed car model; using procedural fallback.',error);turboFx=createTurboFx(playerCar);});
-new GLTFLoader().load('./lamborghini_aventador_sv_police_dubai.glb',gltf=>{lamboSource=gltf.scene;previewModels.lambo=buildShowroomModel(lamboSource);applyLoadedShowroomCar('lambo',lamboSource);if(previewSelectedCar==='lambo')showPreviewCar('lambo');},undefined,error=>console.warn('Lamborghini showroom model unavailable.',error));
-new GLTFLoader().load('./nissan_r35_gt3_from_gran_turismo.glb',gltf=>{nissanSource=gltf.scene;previewModels.nissan=buildShowroomModel(nissanSource);if(previewSelectedCar==='nissan')showPreviewCar('nissan');},undefined,error=>console.warn('Nissan showroom model unavailable.',error));
-new GLTFLoader().load('./ferrari_288_gto.glb',gltf=>{ferrari288Source=gltf.scene;previewModels.ferrari288=buildShowroomModel(ferrari288Source);applyLoadedShowroomCar('ferrari288',ferrari288Source);},undefined,error=>console.warn('Ferrari 288 showroom model unavailable.',error));
-new GLTFLoader().load('./2020_ferrari_roma.glb',gltf=>{romaSource=gltf.scene;previewModels.roma=buildShowroomModel(romaSource);applyLoadedShowroomCar('roma',romaSource);},undefined,error=>console.warn('Ferrari Roma showroom model unavailable.',error));
-new GLTFLoader().load('./lb-works_ferrari_f40_-__free.glb',gltf=>{worksFerrariSource=gltf.scene;previewModels.worksFerrari=buildShowroomModel(worksFerrariSource);applyLoadedShowroomCar('worksFerrari',worksFerrariSource);},undefined,error=>console.warn('LB Works Ferrari showroom model unavailable.',error));
+function showGaragePreview(color){
+  if(!conceptCarSource)return;
+  const materials=new Set();
+  garagePreviewRoot.traverse(object=>{
+    if(object.isMesh)for(const material of [object.material].flat())materials.add(material);
+  });
+  materials.forEach(material=>material.dispose());
+  garagePreviewRoot.clear();
+  const holder=new THREE.Group();
+  installConceptCar(holder,conceptCarSource,color,true);
+  garagePreviewBounds=new THREE.Box3().setFromObject(holder);
+  garagePreviewRoot.add(holder);
+  garagePreviewRoot.rotation.y=0;
+  resizeTurntable(garagePreviewRenderer,garagePreviewCamera,garagePreviewBounds);
+}
+function installShowroomCar(parent,car){
+  const model=car.model.clone(true);
+  model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
+  parent.clear();parent.scale.setScalar(1);parent.add(model);
+  Object.assign(parent.userData,{wheels:[],groundOffset:.04,exhaustXs:[-.72,.72],exhaustY:.43,exhaustZ:car.bounds.max.z-.1,useModelExhaust:true});
+}
+function updateShowroomSelection(){
+  const equipped=showroomCars[selectedCar]?.name||'Garage GT';
+  byId('showroomEquipped').textContent=`${equipped} equipped`;
+  startRaceButtons.forEach(button=>{button.disabled=Boolean(pendingShowroomCar);});
+  document.querySelectorAll('[data-preview-car]').forEach(card=>{
+    const key=card.dataset.previewCar;
+    card.classList.toggle('selected',key===previewSelectedCar);
+    card.setAttribute('aria-pressed',String(key===previewSelectedCar));
+    card.querySelector('b').textContent=showroomCars[key].locked?'PREVIEW ONLY':key===selectedCar?'EQUIPPED':key===pendingShowroomCar?'LOADING':'USE CAR';
+  });
+}
+function showPreviewCar(key){
+  const car=showroomCars[key],feedback=byId('previewFeedback');
+  if(previewRoot.children[0]!==car.model){
+    previewRoot.clear();
+    if(car.model)previewRoot.add(car.model);
+    previewRoot.rotation.y=0;
+  }
+  byId('previewCarStatus').textContent=car.name;
+  feedback.hidden=Boolean(car.model);
+  feedback.textContent=car.error?'Model unavailable. Select this car again to retry.':`Loading ${car.name}…`;
+  if(car.model)resizeTurntable(previewRenderer,previewCamera,car.bounds);
+  updateShowroomSelection();
+}
+const showroomLoader=new GLTFLoader();
+function loadShowroomCar(key){
+  const car=showroomCars[key];
+  if(car.model)return Promise.resolve(car.model);
+  if(car.request)return car.request;
+  car.error=false;
+  car.request=showroomLoader.loadAsync(`./${car.file}`).then(gltf=>{
+    const model=buildShowroomModel(gltf.scene,car);
+    car.bounds=new THREE.Box3().setFromObject(model);
+    car.model=model;
+    if(pendingShowroomCar===key){
+      selectedCar=key;
+      pendingShowroomCar=null;
+    }
+    if(previewSelectedCar===key)showPreviewCar(key);
+  }).catch(error=>{
+    car.error=true;
+    if(pendingShowroomCar===key)pendingShowroomCar=null;
+    if(previewSelectedCar===key)showPreviewCar(key);
+    console.warn(`Showroom asset unavailable: ${car.file}`,error);
+  }).finally(()=>{car.request=null;});
+  return car.request;
+}
+function selectShowroomCar(key){
+  const car=showroomCars[key];
+  previewSelectedCar=key;
+  pendingShowroomCar=car.locked||car.model?null:key;
+  if(!car.locked&&car.model)selectedCar=key;
+  loadShowroomCar(key);
+  showPreviewCar(key);
+}
+new GLTFLoader().load('./assets/models/car-concept.glb',gltf=>{
+  conceptCarSource=gltf.scene;
+  const garageSelected=!showroomCars[selectedCar];
+  if(garageSelected){
+    installConceptCar(playerCar,conceptCarSource,selectedCar,true);
+    turboFx=createTurboFx(playerCar);
+  }
+  showGaragePreview(garageSelected?selectedCar:'blue');
+  installConceptCar(opponentCar,conceptCarSource,'red',false);
+},undefined,error=>{
+  console.error('Could not load detailed car model; using procedural fallback.',error);
+  if(!turboFx)turboFx=createTurboFx(playerCar);
+});
 
 // Fixed chase-style view, close to the supplied third-person composition.
-function resize(){const rect=frame.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();const previewRect=previewCanvas.getBoundingClientRect();if(previewRect.width&&previewRect.height){previewRenderer.setSize(previewRect.width,previewRect.height,false);previewCamera.aspect=previewRect.width/previewRect.height;previewCamera.updateProjectionMatrix();}}
+function resizeTurntable(viewRenderer,viewCamera,bounds){
+  const {clientWidth:width,clientHeight:height}=viewRenderer.domElement;
+  if(!width||!height)return;
+  viewRenderer.setSize(width,height,false);
+  if(bounds)frameTurntable(viewCamera,bounds,width/height,menuTab==='home' ? .87 : .96);
+  else{viewCamera.aspect=width/height;viewCamera.updateProjectionMatrix();}
+}
+function resize(){
+  const rect=frame.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();
+  if(menuTab==='cars')resizeTurntable(previewRenderer,previewCamera,showroomCars[previewSelectedCar].bounds);
+  if(menuTab==='home'||menuTab==='garage')resizeTurntable(garagePreviewRenderer,garagePreviewCamera,garagePreviewBounds);
+  if(menuTab==='weather')resizeTurntable(weatherPreviewRenderer,weatherPreviewCamera);
+}
 function setMessage(text,duration=2200){const message=byId('raceMessage');message.textContent=text;message.classList.add('show');clearTimeout(messageTimer);messageTimer=setTimeout(()=>message.classList.remove('show'),duration);}
-function selectMenuCar(color){selectedCar=color;document.querySelectorAll('.car-card[data-car]').forEach(card=>{card.classList.toggle('selected',card.dataset.car===color);const action=card.querySelector('b');if(action)action.textContent=card.dataset.car===color?'SELECTED':'USE CAR';});if(conceptCarSource){if(turboFx?.root)turboFx.root.remove();installConceptCar(playerCar,conceptCarSource,color,true);turboFx=createTurboFx(playerCar);}const carNames={blue:'Ocean GT',red:'Sunset GT',green:'Emerald GT',orange:'Orange GT',purple:'Purple GT'};setMessage(`${carNames[color]||'Car'} selected.`,1400);}
-function beginRace(){menuOpen=false;gameStarted=true;byId('homeMenu').classList.add('hidden');setMessage('Grid ready — hold Space to accelerate.');}
-function openMenuTab(tab){document.querySelectorAll('.menu-tab').forEach(button=>button.classList.toggle('active',button.dataset.menuTab===tab));document.querySelectorAll('.menu-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.menuPanel===tab));if(tab==='cars')requestAnimationFrame(resize);}
-function selectEvent(mode){raceMode=mode;activeLapCount=mode==='nitro'?3:LAP_COUNT;timeLeft=RACE_SECONDS*activeLapCount;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;document.querySelectorAll('.event-card[data-event]').forEach(card=>card.classList.toggle('selected',card.dataset.event===mode));rebuildRoutePickups();updateHud();setMessage(mode==='nitro'?'Nitro Run selected — chain 2 or 3 nitros for super boost!':'Coastal Sprint selected.',1800);}
+function selectMenuCar(color){pendingShowroomCar=null;selectedCar=color;updateShowroomSelection();document.querySelectorAll('.car-card[data-car]').forEach(card=>{card.classList.toggle('selected',card.dataset.car===color);const action=card.querySelector('b');if(action)action.textContent=card.dataset.car===color?'SELECTED':'USE CAR';});if(conceptCarSource){if(turboFx?.root)turboFx.root.remove();installConceptCar(playerCar,conceptCarSource,color,true);turboFx=createTurboFx(playerCar);showGaragePreview(color);}const carNames={blue:'Ocean GT',red:'Sunset GT',green:'Emerald GT',orange:'Orange GT',purple:'Purple GT'};setMessage(`${carNames[color]||'Car'} selected.`,1400);}
+function beginRace(){
+  if(!menuOpen||pendingShowroomCar)return;
+  const car=showroomCars[selectedCar];
+  if(car?.model&&!car.locked){
+    installShowroomCar(playerCar,car);
+    turboFx=createTurboFx(playerCar);
+  }
+  positionCarsOnTrack();
+  updateChaseCamera(1);
+  menuOpen=false;gameStarted=true;
+  document.body.classList.remove('menu-open');
+  byId('homeMenu').classList.add('hidden');
+  byId('homeMenu').inert=true;
+  resize();
+  setMessage('Grid ready — hold Space to accelerate.');
+}
+function openMenuTab(tab){
+  menuTab=tab;
+  const menuShell=document.querySelector('.menu-shell');
+  menuShell.classList.toggle('non-home',tab!=='home');
+  menuShell.classList.toggle('cars-focus',tab==='cars');
+  menuShell.classList.toggle('garage-focus',tab==='garage');
+  document.querySelectorAll('.menu-tab').forEach(button=>{
+    const active=button.dataset.menuTab===tab;
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.menu-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.menuPanel===tab));
+  document.querySelector('.menu-panel-wrap').scrollTop=0;
+  if(tab==='home')byId('homeShowcase').append(garagePreviewCanvas);
+  if(tab==='garage')previewGarageStage.prepend(garagePreviewCanvas);
+  if(tab==='cars'){
+    if(!showroomCars[previewSelectedCar].error)loadShowroomCar(previewSelectedCar);
+    showPreviewCar(previewSelectedCar);
+  }
+  resize();
+}
+function selectEvent(mode){raceMode=mode;activeLapCount=mode==='nitro'?3:LAP_COUNT;byId('homeEventName').textContent=mode==='nitro'?'Nitro Run':'Coastal Sprint';byId('homeEventDetails').textContent=mode==='nitro'?'3 laps · chain nitro pickups':`${LAP_COUNT} laps · ${GOAL.toLocaleString('en-US')} m circuit`;timeLeft=RACE_SECONDS*activeLapCount;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;document.querySelectorAll('.event-card[data-event]').forEach(card=>card.classList.toggle('selected',card.dataset.event===mode));rebuildRoutePickups();updateHud();setMessage(mode==='nitro'?'Nitro Run selected — chain 2 or 3 nitros for super boost!':'Coastal Sprint selected.',1800);}
 function formatRaceTime(seconds){const total=Math.max(0,Math.ceil(seconds)),minutes=Math.floor(total/60),remaining=total%60;return `${String(minutes).padStart(2,'0')}:${String(remaining).padStart(2,'0')}`;}
 function recordLapTime(){if(lapElapsed<=0)return;if(!bestLapTime||lapElapsed<bestLapTime){bestLapTime=lapElapsed;localStorage.setItem('beachside-best-lap',String(bestLapTime));setMessage(`🏆 New best lap: ${formatRaceTime(bestLapTime)}`);}}
 function updateHud(){const distance=clamp(playerDistance,0,GOAL),boost=getNitroStrength(performance.now());byId('distance').innerHTML=`${Math.floor(distance)} <i>/ ${GOAL}</i>`;byId('lapStatus').textContent=`LAP ${Math.min(activeLapCount,completedLaps+1)} / ${activeLapCount}`;byId('lapTime').textContent=`LAP ${formatRaceTime(lapElapsed)}`;byId('bestLap').textContent=bestLapTime?`BEST ${formatRaceTime(bestLapTime)}`:'BEST --:--';byId('boostFill').style.width=`${Math.round(boost*100)}%`;byId('boostLabel').textContent=boost>.12?'NITRO ACTIVE':accelerating?'BOOST READY':'BOOST READY';byId('laneStatus').textContent=`LANE ${currentLane+1}`;byId('laneLeft').classList.toggle('active',currentLane===0);byId('laneRight').classList.toggle('active',currentLane===1);byId('driverStatus').textContent=finished?(raceMode==='nitro'?'Nitro Run complete!':'5-lap finish reached!'):paused?'Race paused — press P or Resume':running?`${raceMode==='nitro'?'NITRO RUN':'COASTAL CUP'} · Lap ${completedLaps+1}/${activeLapCount} · ${Math.round(speed*3.6)} km/h · ${nitroChain>1?`CHAIN x${nitroChain}`:boost>.12?'TURBO':braking?'braking':accelerating?'accelerating':'coasting'}`:'Ready at the starting line';}
@@ -287,8 +438,46 @@ function startBraking(){braking=true;accelerating=false;byId('driveButton').clas
 function stopBraking(){braking=false;updateHud();}
 function finishRace(){running=false;finished=true;accelerating=false;braking=false;speed=0;stopDriving();completedLaps=activeLapCount;byId('driveButton').disabled=true;byId('driveButton').textContent='FINISHED';setMessage(raceMode==='nitro'?'🔥 Nitro Run complete — overdrive champion!':'🏁 Five laps complete — F1 finish!');updateHud();}
 function resetRace(){running=false;finished=false;paused=false;accelerating=false;braking=false;speed=0;playerDistance=0;completedLaps=0;lapElapsed=0;hudAccumulator=0;timeLeft=RACE_SECONDS*activeLapCount;currentLane=1;targetLane=1;opponentLane=2;opponentLaneTimer=0;nitroStartedAt=0;nitroUntil=0;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;positionCarsOnTrack();for(const pickup of pickups){pickup.userData.collected=false;pickup.visible=true;}byId('driveButton').disabled=false;byId('driveButton').innerHTML='ACCELERATE <kbd>SPACE</kbd>';byId('pauseButton').textContent='PAUSE';setMessage(raceMode==='nitro'?'Hold Accelerate and chain nitros for overdrive!':'Hold Accelerate or Space. Complete five laps and use ← / → to change lanes.');updateHud();}
+function drawTurntable(viewRenderer,viewScene,viewCamera,root,shadow,bounds){
+  shadow.rotation.y=root.rotation.y;
+  shadow.scale.set((bounds.max.x-bounds.min.x)*1.5,1,(bounds.max.z-bounds.min.z)*1.25);
+  viewRenderer.render(viewScene,viewCamera);
+}
+function renderMenuPreview(dt){
+  if(menuTab==='cars'&&previewRoot.children.length){
+    if(!previewDragging&&!reducedMotion.matches)previewRoot.rotation.y+=dt*.35;
+    drawTurntable(previewRenderer,previewScene,previewCamera,previewRoot,previewShadow,showroomCars[previewSelectedCar].bounds);
+  }else if((menuTab==='home'||menuTab==='garage')&&garagePreviewBounds){
+    if(!garagePreviewDragging&&!reducedMotion.matches)garagePreviewRoot.rotation.y+=dt*.28;
+    drawTurntable(garagePreviewRenderer,garagePreviewScene,garagePreviewCamera,garagePreviewRoot,garageShadow,garagePreviewBounds);
+  }else if(menuTab==='weather'){
+    if(weatherPreviewParticles.visible&&!reducedMotion.matches){
+      const positions=weatherPreviewParticleGeometry.attributes.position;
+      for(let i=1;i<positions.array.length;i+=3){
+        positions.array[i]-=dt*3.5;
+        if(positions.array[i]<0)positions.array[i]=15;
+      }
+      positions.needsUpdate=true;
+    }
+    weatherPreviewRenderer.render(weatherPreviewScene,weatherPreviewCamera);
+  }
+}
+function updateChaseCamera(dt){
+  cameraForward.set(-Math.sin(playerCar.rotation.y),0,-Math.cos(playerCar.rotation.y));
+  // Leave enough space below the bumper for the driving HUD.
+  cameraTarget.set(playerCar.position.x,playerCar.position.y+.25,playerCar.position.z).addScaledVector(cameraForward,5.2);
+  cameraPosition.set(playerCar.position.x,playerCar.position.y+5,playerCar.position.z).addScaledVector(cameraForward,-12.7);
+  camera.position.lerp(cameraPosition,1-Math.exp(-8*dt));
+  cameraLookMatrix.lookAt(camera.position,cameraTarget,camera.up);
+  cameraDesiredQuaternion.setFromRotationMatrix(cameraLookMatrix);
+  camera.quaternion.slerp(cameraDesiredQuaternion,1-Math.exp(-10*dt));
+  skyDome.position.copy(camera.position);
+}
 function frameLoop(now){
-  const dt=lastFrame?Math.min((now-lastFrame)/1000,.2):0;lastFrame=now;if(raceMode==='nitro'&&nitroChain&&now-lastNitroCollect>3000)nitroChain=0;
+  const dt=lastFrame?Math.min((now-lastFrame)/1000,.2):0;lastFrame=now;
+  requestAnimationFrame(frameLoop);
+  if(menuOpen){renderMenuPreview(dt);return;}
+  if(raceMode==='nitro'&&nitroChain&&now-lastNitroCollect>3000)nitroChain=0;
   if(running&&!finished&&!paused){
     lapElapsed+=dt;const boostStrength=getNitroStrength(now),maxSpeed=MAX_SPEED*(1+.65*boostStrength);
     if(braking)speed=Math.max(0,speed-DRAG*2.8*dt);else if(speed>maxSpeed)speed=Math.max(maxSpeed,speed-DRAG*1.8*dt);else speed=accelerating?Math.min(maxSpeed,speed+ACCELERATION*(1+.35*boostStrength)*dt):Math.max(0,speed-DRAG*dt);
@@ -302,12 +491,13 @@ function frameLoop(now){
   }else{const pose=trackPose(playerDistance,targetLane),idleAlpha=1-Math.exp(-10*dt);playerCar.position.x+=(pose.x-playerCar.position.x)*idleAlpha;playerCar.position.z+=(pose.z-playerCar.position.z)*idleAlpha;playerCar.position.y=pose.y+(playerCar.userData.groundOffset||.12);playerCar.rotation.x=dampValue(playerCar.rotation.x,pose.pitch,10,dt);playerCar.rotation.y=dampAngle(playerCar.rotation.y,pose.angle,12,dt);}
   const boostStrength=running&&!finished&&!paused?getNitroStrength(now):0;updateTurboFx(now,dt,boostStrength);
   const targetFov=56+8*boostStrength;if(Math.abs(camera.fov-targetFov)>.01){camera.fov=dampValue(camera.fov,targetFov,4,dt);camera.updateProjectionMatrix();}
-  cameraForward.set(-Math.sin(playerCar.rotation.y),0,-Math.cos(playerCar.rotation.y));cameraTarget.set(playerCar.position.x,playerCar.position.y+1.35,playerCar.position.z).addScaledVector(cameraForward,16);cameraPosition.set(playerCar.position.x,playerCar.position.y+5.2,playerCar.position.z).addScaledVector(cameraForward,-10.5);camera.position.lerp(cameraPosition,1-Math.exp(-8*dt));cameraLookMatrix.lookAt(camera.position,cameraTarget,camera.up);cameraDesiredQuaternion.setFromRotationMatrix(cameraLookMatrix);camera.quaternion.slerp(cameraDesiredQuaternion,1-Math.exp(-10*dt));skyDome.position.copy(camera.position);updateWeather(now,dt);if(!previewDragging)previewRoot.rotation.y+=dt*.35;previewRenderer.render(previewScene,previewCamera);
-  renderer.render(scene,camera);requestAnimationFrame(frameLoop);
+  updateChaseCamera(dt);
+  updateWeather(now,dt);
+  renderer.render(scene,camera);
 }
 
 const driveButton=byId('driveButton');driveButton.addEventListener('pointerdown',event=>{if(event.button!==undefined&&event.button!==0)return;event.preventDefault();driveButton.setPointerCapture?.(event.pointerId);startDriving();});driveButton.addEventListener('pointerup',stopDriving);driveButton.addEventListener('pointercancel',stopDriving);driveButton.addEventListener('lostpointercapture',stopDriving);
 byId('laneLeft').addEventListener('click',()=>changeLane(0));byId('laneRight').addEventListener('click',()=>changeLane(1));
-byId('resetButton').addEventListener('click',resetRace);byId('pauseButton').addEventListener('click',togglePause);byId('startRaceButton').addEventListener('click',beginRace);document.querySelectorAll('.menu-tab').forEach(button=>button.addEventListener('click',()=>openMenuTab(button.dataset.menuTab)));document.querySelectorAll('[data-menu-jump]').forEach(button=>button.addEventListener('click',()=>openMenuTab(button.dataset.menuJump)));document.querySelectorAll('.car-card[data-car]').forEach(card=>card.addEventListener('click',()=>selectMenuCar(card.dataset.car)));document.querySelectorAll('.event-card[data-event]').forEach(card=>card.addEventListener('click',()=>selectEvent(card.dataset.event)));document.querySelectorAll('.shop-card').forEach(card=>card.addEventListener('click',()=>setMessage('Shop item preview — earn coins by racing.',1400)));document.querySelectorAll('.weather-card').forEach(card=>card.addEventListener('click',()=>{applyWeather(card.dataset.weather);setMessage(`${card.dataset.weather==='snow'?'❄️ Snow':card.dataset.weather==='rain'?'🌧️ Rain':'🌅 Sunset'} weather selected.`,1400);}));document.querySelectorAll('.preview-car-choice').forEach(card=>card.addEventListener('click',()=>selectShowroomCar(card.dataset.previewCar)));byId('useLamboButton').addEventListener('click',useSelectedShowroomCar);previewCanvas.addEventListener('pointerdown',event=>{previewDragging=true;previewPointerX=event.clientX;previewCanvas.setPointerCapture?.(event.pointerId);});previewCanvas.addEventListener('pointermove',event=>{if(!previewDragging)return;previewRoot.rotation.y+=(event.clientX-previewPointerX)*.012;previewPointerX=event.clientX;});previewCanvas.addEventListener('pointerup',()=>{previewDragging=false;});previewCanvas.addEventListener('pointercancel',()=>{previewDragging=false;});
-document.addEventListener('keydown',event=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code))event.preventDefault();if((event.code==='Space'||event.code==='ArrowUp')&&!event.repeat)startDriving();if(event.code==='ArrowDown'&&!event.repeat)startBraking();if(event.key==='ArrowLeft'||event.key.toLowerCase()==='a')changeLane(0);if(event.key==='ArrowRight'||event.key.toLowerCase()==='d')changeLane(1);if(event.key.toLowerCase()==='p'&&!event.repeat)togglePause();if(event.key==='Enter'&&finished)resetRace();});document.addEventListener('keyup',event=>{if(event.code==='Space'||event.code==='ArrowUp')stopDriving();if(event.code==='ArrowDown')stopBraking();});window.addEventListener('blur',()=>{stopDriving();stopBraking();});window.addEventListener('resize',resize);
-resize();setMessage('Hold Space to start the race.');skyDome.position.copy(camera.position);updateHud();renderer.render(scene,camera);requestAnimationFrame(frameLoop);
+byId('resetButton').addEventListener('click',resetRace);byId('pauseButton').addEventListener('click',togglePause);startRaceButtons.forEach(button=>button.addEventListener('click',beginRace));document.querySelectorAll('.menu-tab').forEach(button=>button.addEventListener('click',()=>openMenuTab(button.dataset.menuTab)));document.querySelectorAll('[data-menu-jump]').forEach(button=>button.addEventListener('click',()=>openMenuTab(button.dataset.menuJump)));document.querySelectorAll('.car-card[data-car]').forEach(card=>card.addEventListener('click',()=>selectMenuCar(card.dataset.car)));document.querySelectorAll('.event-card[data-event]').forEach(card=>card.addEventListener('click',()=>selectEvent(card.dataset.event)));document.querySelectorAll('.shop-card').forEach(card=>card.addEventListener('click',()=>setMessage('Shop item preview — earn coins by racing.',1400)));document.querySelectorAll('.weather-card').forEach(card=>card.addEventListener('click',()=>{applyWeather(card.dataset.weather);setMessage(`${card.dataset.weather==='snow'?'❄️ Snow':card.dataset.weather==='rain'?'🌧️ Rain':'🌅 Sunset'} weather selected.`,1400);}));document.querySelectorAll('.preview-car-choice').forEach(card=>card.addEventListener('click',()=>selectShowroomCar(card.dataset.previewCar)));previewCanvas.addEventListener('pointerdown',event=>{previewDragging=true;previewPointerX=event.clientX;previewCanvas.setPointerCapture?.(event.pointerId);});previewCanvas.addEventListener('pointermove',event=>{if(!previewDragging)return;previewRoot.rotation.y+=(event.clientX-previewPointerX)*.012;previewPointerX=event.clientX;});previewCanvas.addEventListener('pointerup',()=>{previewDragging=false;});previewCanvas.addEventListener('pointercancel',()=>{previewDragging=false;});garagePreviewCanvas.addEventListener('pointerdown',event=>{garagePreviewDragging=true;garagePreviewPointerX=event.clientX;garagePreviewCanvas.setPointerCapture?.(event.pointerId);});garagePreviewCanvas.addEventListener('pointermove',event=>{if(!garagePreviewDragging)return;garagePreviewRoot.rotation.y+=(event.clientX-garagePreviewPointerX)*.012;garagePreviewPointerX=event.clientX;});garagePreviewCanvas.addEventListener('pointerup',()=>{garagePreviewDragging=false;});garagePreviewCanvas.addEventListener('pointercancel',()=>{garagePreviewDragging=false;});
+document.addEventListener('keydown',event=>{if(menuOpen)return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code))event.preventDefault();if((event.code==='Space'||event.code==='ArrowUp')&&!event.repeat)startDriving();if(event.code==='ArrowDown'&&!event.repeat)startBraking();if(event.key==='ArrowLeft'||event.key.toLowerCase()==='a')changeLane(0);if(event.key==='ArrowRight'||event.key.toLowerCase()==='d')changeLane(1);if(event.key.toLowerCase()==='p'&&!event.repeat)togglePause();if(event.key==='Enter'&&finished)resetRace();});document.addEventListener('keyup',event=>{if(event.code==='Space'||event.code==='ArrowUp')stopDriving();if(event.code==='ArrowDown')stopBraking();});window.addEventListener('blur',()=>{stopDriving();stopBraking();});window.addEventListener('resize',resize);
+document.body.classList.add('menu-open');openMenuTab('home');updateShowroomSelection();updateHud();requestAnimationFrame(frameLoop);

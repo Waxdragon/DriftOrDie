@@ -20,7 +20,17 @@ The OSM data is available under the OpenStreetMap ODbL license. See <https://www
 
 ## Vehicle model
 
-The blue and red sports cars use the Car Concept model from Khronos Group glTF Sample Assets, created by Eric Chadwick (CC BY 4.0). The local model and license are in `assets/models/`.
+The default Garage car and AI rival use the Car Concept model from Khronos Group glTF Sample Assets, created by Eric Chadwick (CC BY 4.0). The model and license are in `assets/models/`.
+
+The **Cars** showroom loads the following optional GLB assets from the same directory as `index.html`. These local files are ignored by Git, so a clean checkout or deployment needs its own copies if the applicable licenses permit it:
+
+- `lamborghini_aventador_sv_police_dubai.glb`
+- `ferrari_288_gto.glb`
+- `2020_ferrari_roma.glb`
+- `lb-works_ferrari_f40_-__free.glb`
+- `nissan_r35_gt3_from_gran_turismo.glb` (preview only)
+
+If a file is missing or fails to load, the showroom reports the failure and lets you click the car to retry. The Garage cars work without these optional files.
 
 ## Playtest controls
 
