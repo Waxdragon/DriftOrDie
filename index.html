@@ -5,17 +5,24 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
-  <link rel="stylesheet" href="style.css?v=home-garage-v54" />
+  <link rel="stylesheet" href="style.css?v=weather-normal-fixed-field-v68" />
 </head>
 <body>
   <main class="game-frame">
     <canvas id="gameCanvas" aria-label="3D beachside racing course"></canvas>
     <section class="home-menu" id="homeMenu" aria-label="Race home screen">
       <div class="menu-shell">
-        <div class="menu-topline"><span>BEACHSIDE GRAND PRIX</span><small>GARAGE / STORE</small></div>
+        <div class="menu-topline"><span>BEACHSIDE GRAND PRIX</span><div class="menu-account"><b>LVL 01</b><b>🪙 2,450</b></div></div>
+        <nav class="menu-tabs" aria-label="Main menu"><button class="menu-tab active" data-menu-tab="home">HOME</button><button class="menu-tab" data-menu-tab="garage">GARAGE</button><button class="menu-tab" data-menu-tab="events">EVENTS</button><button class="menu-tab" data-menu-tab="shop">SHOP</button><button class="menu-tab" data-menu-tab="weather">WEATHER</button></nav>
         <div class="menu-content">
-          <div class="menu-hero"><div class="menu-badge">🏁 SEASON 01</div><h1>Own the coast.</h1><p>Choose your car, then take on the five-lap beach circuit.</p><button class="start-race-button" id="startRaceButton">START RACE <span>▶</span></button><small class="menu-hint">Arrow keys change lanes · Space accelerates</small></div>
-          <div class="garage-panel"><div class="garage-heading"><div><small>YOUR GARAGE</small><strong>Choose your racer</strong></div><b>5 LAPS</b></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></div>
+          <div class="menu-hero"><div class="menu-badge">🏁 SEASON 01 · COASTAL CUP</div><h1>Own the coast.</h1><p>Build your garage, chase faster laps, and become the champion of the five-lap beach circuit.</p><button class="start-race-button" id="startRaceButton">START RACE <span>▶</span></button><small class="menu-hint">Arrow keys change lanes · Space accelerates</small></div>
+          <div class="menu-panel-wrap">
+            <section class="menu-panel active" data-menu-panel="home"><div class="garage-heading"><div><small>FEATURED EVENT</small><strong>Coastal Sprint</strong></div><b>2,450 🪙</b></div><div class="event-feature"><span>🌊</span><div><strong>Five laps. Full throttle.</strong><small>Collect nitro, stay clear of the barricades, and set a new best lap.</small></div></div><div class="menu-stat-row"><div><b>5</b><small>LAPS</small></div><div><b>1,076m</b><small>CIRCUIT</small></div><div><b>🏆</b><small>BEST LAP</small></div></div><button class="menu-secondary-button" data-menu-jump="garage">OPEN GARAGE</button></section>
+            <section class="menu-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE</small><strong>Choose your racer</strong></div><b>5 OWNED</b></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card" data-car="green" aria-label="Use Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>USE CAR</b></button><button class="car-card" data-car="orange" aria-label="Use Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>USE CAR</b></button><button class="car-card" data-car="purple" aria-label="Use Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
+            <section class="menu-panel" data-menu-panel="events"><div class="garage-heading"><div><small>RACE CALENDAR</small><strong>Choose an event</strong></div><b>3 EVENTS</b></div><div class="event-list"><button class="event-card selected" data-event="coastal"><span>🏁</span><div><strong>Coastal Sprint</strong><small>Five laps · Available now</small></div><b>PLAY</b></button><button class="event-card" data-event="nitro"><span>⚡</span><div><strong>Nitro Run</strong><small>Chain 3 nitros for overdrive</small></div><b>PLAY</b></button><button class="event-card locked"><span>🔒</span><div><strong>Sunset Championship</strong><small>Win one race to unlock</small></div><b>LOCKED</b></button></div></section>
+            <section class="menu-panel" data-menu-panel="shop"><div class="garage-heading"><div><small>STORE</small><strong>Cosmetics & rewards</strong></div><b>🪙 2,450</b></div><div class="shop-grid"><button class="shop-card"><span>🔥</span><strong>Turbo Flame</strong><small>OWNED</small></button><button class="shop-card"><span>🌈</span><strong>Neon Trail</strong><small>800 🪙</small></button><button class="shop-card"><span>🏆</span><strong>Gold Runner</strong><small>5,000 🪙</small></button></div></section>
+            <section class="menu-panel" data-menu-panel="weather"><div class="garage-heading"><div><small>RACE CONDITIONS</small><strong>Choose your weather</strong></div><b id="weatherStatus">SUNSET</b></div><div class="weather-grid"><button class="weather-card selected" data-weather="sunset"><span>🌅</span><strong>Sunset</strong><small>Warm light · clear road</small></button><button class="weather-card" data-weather="snow"><span>❄️</span><strong>Snow</strong><small>Falling snow · cool sky</small></button><button class="weather-card" data-weather="rain"><span>🌧️</span><strong>Rain</strong><small>Rainfall · storm light</small></button></div><div class="weather-note">Weather changes the sky, lighting, fog, and live particles around the circuit.</div></section>
+          </div>
         </div>
       </div>
     </section>
@@ -35,6 +42,6 @@
     </section>
   </main>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script type="module" src="game.js?v=f1-circuit-rounded-200-250-v57"></script>
+  <script type="module" src="game.js?v=f1-circuit-weather-normal-fixed-field-v68"></script>
 </body>
 </html>
