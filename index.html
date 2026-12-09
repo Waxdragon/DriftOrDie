@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
-  <link rel="stylesheet" href="style.css?v=weather-normal-fixed-field-v68" />
+  <link rel="stylesheet" href="style.css?v=all-cars-race-v77" />
 </head>
 <body>
   <main class="game-frame">
@@ -13,7 +13,7 @@
     <section class="home-menu" id="homeMenu" aria-label="Race home screen">
       <div class="menu-shell">
         <div class="menu-topline"><span>BEACHSIDE GRAND PRIX</span><div class="menu-account"><b>LVL 01</b><b>🪙 2,450</b></div></div>
-        <nav class="menu-tabs" aria-label="Main menu"><button class="menu-tab active" data-menu-tab="home">HOME</button><button class="menu-tab" data-menu-tab="garage">GARAGE</button><button class="menu-tab" data-menu-tab="events">EVENTS</button><button class="menu-tab" data-menu-tab="shop">SHOP</button><button class="menu-tab" data-menu-tab="weather">WEATHER</button></nav>
+        <nav class="menu-tabs" aria-label="Main menu"><button class="menu-tab active" data-menu-tab="home">HOME</button><button class="menu-tab" data-menu-tab="garage">GARAGE</button><button class="menu-tab" data-menu-tab="cars">CARS</button><button class="menu-tab" data-menu-tab="events">EVENTS</button><button class="menu-tab" data-menu-tab="shop">SHOP</button><button class="menu-tab" data-menu-tab="weather">WEATHER</button></nav>
         <div class="menu-content">
           <div class="menu-hero"><div class="menu-badge">🏁 SEASON 01 · COASTAL CUP</div><h1>Own the coast.</h1><p>Build your garage, chase faster laps, and become the champion of the five-lap beach circuit.</p><button class="start-race-button" id="startRaceButton">START RACE <span>▶</span></button><small class="menu-hint">Arrow keys change lanes · Space accelerates</small></div>
           <div class="menu-panel-wrap">
@@ -22,6 +22,7 @@
             <section class="menu-panel" data-menu-panel="events"><div class="garage-heading"><div><small>RACE CALENDAR</small><strong>Choose an event</strong></div><b>3 EVENTS</b></div><div class="event-list"><button class="event-card selected" data-event="coastal"><span>🏁</span><div><strong>Coastal Sprint</strong><small>Five laps · Available now</small></div><b>PLAY</b></button><button class="event-card" data-event="nitro"><span>⚡</span><div><strong>Nitro Run</strong><small>Chain 3 nitros for overdrive</small></div><b>PLAY</b></button><button class="event-card locked"><span>🔒</span><div><strong>Sunset Championship</strong><small>Win one race to unlock</small></div><b>LOCKED</b></button></div></section>
             <section class="menu-panel" data-menu-panel="shop"><div class="garage-heading"><div><small>STORE</small><strong>Cosmetics & rewards</strong></div><b>🪙 2,450</b></div><div class="shop-grid"><button class="shop-card"><span>🔥</span><strong>Turbo Flame</strong><small>OWNED</small></button><button class="shop-card"><span>🌈</span><strong>Neon Trail</strong><small>800 🪙</small></button><button class="shop-card"><span>🏆</span><strong>Gold Runner</strong><small>5,000 🪙</small></button></div></section>
             <section class="menu-panel" data-menu-panel="weather"><div class="garage-heading"><div><small>RACE CONDITIONS</small><strong>Choose your weather</strong></div><b id="weatherStatus">SUNSET</b></div><div class="weather-grid"><button class="weather-card selected" data-weather="sunset"><span>🌅</span><strong>Sunset</strong><small>Warm light · clear road</small></button><button class="weather-card" data-weather="snow"><span>❄️</span><strong>Snow</strong><small>Falling snow · cool sky</small></button><button class="weather-card" data-weather="rain"><span>🌧️</span><strong>Rain</strong><small>Rainfall · storm light</small></button></div><div class="weather-note">Weather changes the sky, lighting, fog, and live particles around the circuit.</div></section>
+            <section class="menu-panel cars-panel" data-menu-panel="cars"><div class="garage-heading"><div><small>CAR SHOWROOM · 180° VIEW</small><strong>Choose your machine</strong></div><b id="previewCarStatus">LAMBORGHINI</b></div><div class="car-preview-stage"><canvas id="carPreviewCanvas" aria-label="Rotatable car preview"></canvas><span>DRAG TO ROTATE · 180° VIEW</span></div><div class="preview-car-list"><button class="preview-car-choice selected" data-preview-car="lambo"><span class="preview-swatch lambo-swatch"></span><div><strong>LAMBORGHINI AVENTADOR</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="ferrari288"><span class="preview-swatch ferrari-swatch"></span><div><strong>FERRARI 288 GTO</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="roma"><span class="preview-swatch ferrari-swatch roma-swatch"></span><div><strong>FERRARI ROMA</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="worksFerrari"><span class="preview-swatch ferrari-swatch dark-ferrari-swatch"></span><div><strong>LB WORKS FERRARI F40</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice locked" data-preview-car="nissan"><span class="preview-swatch nissan-swatch">🔒</span><div><strong>NISSAN GT-R GT3</strong><small>LOCKED · WIN EVENTS</small></div><b>LOCKED</b></button></div><button class="menu-secondary-button" id="useLamboButton">USE SELECTED CAR</button></section>
           </div>
         </div>
       </div>
@@ -42,6 +43,6 @@
     </section>
   </main>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script type="module" src="game.js?v=f1-circuit-weather-normal-fixed-field-v68"></script>
+  <script type="module" src="game.js?v=f1-circuit-all-cars-race-v77"></script>
 </body>
 </html>
