@@ -1,12 +1,12 @@
 /* Menu-only skin. The race canvas, HUD and drive controls keep their own styles. */
 .home-menu {
-  --acid:#e6ff57;
-  --aqua:#62f8ff;
-  --ink:#120d2e;
-  --rule:#b1a6ff38;
+  --acid:#e6ff73;
+  --aqua:#8df7e9;
+  --ink:#101b30;
+  --rule:#afc9ed38;
   padding:clamp(10px,2.6vw,40px);
-  background:radial-gradient(ellipse at 93% 0%,#57248d,transparent 48%),
-             radial-gradient(ellipse at 8% 96%,#103a60,transparent 52%),#100a24;
+  background:radial-gradient(ellipse at 90% 4%,#284b68,transparent 48%),
+             radial-gradient(ellipse at 8% 96%,#172c55,transparent 56%),#0b1428;
 }
 .menu-shell {
   display:flex;
@@ -17,8 +17,8 @@
   padding:clamp(12px,2vw,28px);
   border:1px solid var(--rule);
   border-radius:20px;
-  background:#16102f;
-  box-shadow:0 24px 80px #070417a0;
+  background:#112036;
+  box-shadow:0 24px 80px #030812a0;
 }
 .menu-topline { flex:none; gap:10px; margin-bottom:12px; }
 .menu-brand { display:flex; align-items:center; gap:12px; color:#fff; font-style:italic; font-size:clamp(12px,1.65vw,22px); line-height:1; letter-spacing:.06em; }
@@ -28,7 +28,7 @@
   background:conic-gradient(from 90deg,#ffffff 25%,#0000 0 50%,#ffffff 0 75%,#0000 0) 0 0/12px 12px;
   mask-image:linear-gradient(90deg,#000 72%,transparent);
 }
-.menu-account b { color:var(--acid); font-size:11px; white-space:nowrap; }
+.menu-account .menu-mode { color:#b7d1e8; font-size:10px; letter-spacing:.12em; white-space:nowrap; }
 .home-menu .start-race-button {
   padding:14px 24px; border-radius:4px 14px 4px 14px; color:#171031;
   background:linear-gradient(105deg,#faffaa,var(--acid) 52%,#aaff63);
@@ -37,22 +37,25 @@
 .home-menu .start-race-button:disabled { opacity:.6; cursor:wait; transform:none; }
 .home-menu .menu-quick-start { display:none; padding:8px 12px; font-size:11px; white-space:nowrap; }
 .non-home .menu-account .menu-quick-start { display:inline-block; }
-.menu-tabs { flex:none; padding:4px; gap:5px; margin:0 0 12px; background:#0d0a21; border:1px solid var(--rule); border-radius:9px; }
-.menu-tab { min-width:0; color:#cbc5ee; padding:10px 2px; border-radius:5px; font-size:clamp(9px,1.1vw,13px); letter-spacing:.07em; }
-.menu-tab:hover { color:#fff; background:#4b336a; }
+.menu-tabs { flex:none; padding:4px; gap:5px; margin:0 0 12px; background:#0a1426; border:1px solid var(--rule); border-radius:9px; }
+.menu-tab { min-width:0; color:#bdcfe8; padding:10px 2px; border-radius:5px; font-size:clamp(9px,1.1vw,13px); letter-spacing:.07em; }
+.menu-tab:hover { color:#fff; background:#294362; }
 .menu-tab.active { color:#150d2d; background:linear-gradient(115deg,#e9ff65,#bfff74); }
 .home-menu button:focus-visible { outline:2px solid var(--aqua); outline-offset:2px; }
 .menu-content { grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr); flex:1 1 0; gap:12px; }
 .menu-panel-wrap { overscroll-behavior:contain; }
-.home-menu .menu-panel { height:auto; min-height:100%; background:#201638; border-color:var(--rule); border-radius:12px; }
+.home-menu .menu-panel { height:auto; min-height:100%; background:#182942; border-color:var(--rule); border-radius:12px; }
 .menu-hero {
-  padding:clamp(16px,4vw,55px); border:1px solid var(--rule); border-radius:12px;
-  background:repeating-linear-gradient(125deg,#b171ff12 0 1px,transparent 1px 31px),linear-gradient(150deg,#502b7b,#241540 68%);
+  padding:clamp(16px,4vw,52px); border:1px solid var(--rule); border-radius:12px;
+  background:linear-gradient(90deg,#07192df2 0%,#0b233bd9 48%,#0e28445e),
+             linear-gradient(0deg,#09192c 0%,transparent 65%),
+             url('./media/coastal-menu.webp') 61% center / cover no-repeat #122c46;
 }
-.menu-badge { max-width:100%; border-radius:4px; background:#110b29; color:var(--aqua); font-size:clamp(8px,1vw,11px); }
+.menu-badge { max-width:100%; border-radius:4px; background:#091727; color:var(--aqua); font-size:clamp(8px,1vw,11px); }
+.menu-badge span { color:#e6ff73; padding:0 .2em; }
 .menu-hero h1 { margin:18px 0 12px; font-size:clamp(42px,6.9vw,108px); line-height:.86; letter-spacing:-.065em; font-style:italic; text-transform:uppercase; }
 .menu-hero h1 em { display:block; font-style:inherit; color:var(--acid); }
-.menu-hero p { color:#e8defb; }
+.menu-hero p { color:#e1ebf7; max-width:32ch; }
 .menu-hero .menu-hint { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; color:#e2d7f2; line-height:1.35; }
 .menu-hint span { white-space:nowrap; }
 .menu-hint kbd {
@@ -63,9 +66,9 @@
 .home-menu .home-panel { height:100%; min-height:0; padding:0; overflow:hidden; }
 .home-showcase,.home-menu .car-preview-stage,.home-menu .garage-preview-stage {
   position:relative; isolation:isolate; overflow:hidden;
-  background:linear-gradient(163deg,transparent 65%,#181035 65.2%,#0d0a20 92%),
-             radial-gradient(ellipse at 72% 40%,#ffb06d 0,transparent 44%),
-             linear-gradient(115deg,#3053ad,#974cb1 45%,#f46c91 94%);
+  background:linear-gradient(163deg,transparent 65%,#18283a 65.2%,#0a1426 92%),
+             radial-gradient(ellipse at 76% 34%,#c99176 0,transparent 43%),
+             linear-gradient(115deg,#1c4076,#36666e 55%,#658f92 94%);
 }
 .home-showcase { flex:1 1 0; min-height:120px; }
 .home-showcase::before,.home-menu .car-preview-stage::before,.home-menu .garage-preview-stage::before {
@@ -78,22 +81,28 @@
 .showcase-title strong { display:block; font-size:clamp(16px,2.7vw,38px); font-style:italic; text-shadow:0 2px 12px #160c32; }
 .showcase-number { position:absolute; z-index:-1; top:10%; right:5%; color:#fff3; font-size:clamp(60px,19vw,290px); line-height:1; font-weight:900; font-style:italic; }
 .home-menu .home-showcase #garagePreviewCanvas { position:absolute; inset:8% 0 0; height:92%; }
-.home-event-strip { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:clamp(8px,1.5vw,18px); background:#241943; border-top:1px solid var(--rule); }
+.home-event-strip { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto; gap:8px; padding:clamp(8px,1.35vw,16px); background:#17253d; border-top:1px solid var(--rule); }
 .home-event-button {
-  flex:1; min-width:0; padding:8px 10px; border:1px solid #bb9dff55; border-radius:8px;
-  background:#17102d; color:#fff; font-family:inherit; text-align:left; cursor:pointer;
+  min-width:0; padding:8px 10px; border:1px solid var(--rule); border-radius:8px;
+  background:#101d32; color:#fff; font-family:inherit; text-align:left; cursor:pointer;
 }
-.home-event-button:hover { border-color:var(--aqua); background:#2f2050; }
-.home-event-button strong { display:block; margin:4px 0 2px; font-size:clamp(16px,2vw,24px); }
-.home-event-button>span { display:block; font-size:11px; color:#e0d7f6; }
-.home-event-button .home-event-action { margin-top:4px; color:var(--aqua); font-weight:700; }
-.home-menu .menu-secondary-button { flex:none; margin:0; color:#f7f1ff; border-color:#bb9dff90; background:#452e6c; }
-.home-menu .menu-secondary-button:hover { background:#624391; }
+.home-event-button:hover { border-color:var(--aqua); background:#243e58; }
+.home-event-button small { display:flex; justify-content:space-between; gap:4px; }
+.home-event-button strong { display:block; margin:4px 0 2px; font-size:clamp(14px,1.65vw,22px); line-height:1.08; }
+.home-event-button>span { display:block; font-size:clamp(9px,1vw,11px); color:#cfdeef; }
+.home-menu .menu-secondary-button { align-self:center; margin:0; color:#f1faff; border-color:var(--rule); background:#263b56; }
+.home-menu .menu-secondary-button:hover { background:#395977; }
+@media (max-width:470px) {
+  .home-event-strip { gap:5px; }
+  .home-event-strip small { font-size:8px; letter-spacing:.07em; }
+  .home-event-button { padding:7px 6px; }
+  .home-menu .home-garage-button { padding:8px 6px; font-size:8px; }
+}
 .home-menu .garage-heading small { color:var(--aqua); }
 .home-menu .garage-heading>b { color:var(--acid); text-align:right; }
-.home-menu .event-card,.home-menu .shop-card,.home-menu .weather-card,.home-menu .preview-car-choice,.home-menu .car-card { background:#392753; border-color:var(--rule); }
+.home-menu .event-card,.home-menu .shop-card,.home-menu .weather-card,.home-menu .preview-car-choice,.home-menu .car-card { background:#243750; border-color:var(--rule); }
 .home-menu .event-card:hover,.home-menu .shop-card:hover,.home-menu .weather-card:hover,.home-menu .preview-car-choice:hover,.home-menu .car-card:hover { border-color:var(--aqua); }
-.home-menu .event-card.selected,.home-menu .weather-card.selected,.home-menu .preview-car-choice.selected,.home-menu .car-card.selected { border-color:var(--acid); background:#463666; }
+.home-menu .event-card.selected,.home-menu .weather-card.selected,.home-menu .preview-car-choice.selected,.home-menu .car-card.selected { border-color:var(--acid); background:#304855; }
 /* Give the two turntables more of the viewport without growing the car lists. */
 .home-menu:has(> .menu-shell:is(.cars-focus,.garage-focus)) { padding:clamp(5px,1vw,18px); }
 .home-menu .menu-shell:is(.cars-focus,.garage-focus) {
@@ -163,3 +172,82 @@
 }
 @media (max-width:390px) { .non-home .menu-account b { display:none; } }
 @media (prefers-reduced-motion:reduce) { .home-menu { transition:none; } }
+.menu-race-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.menu-race-actions .start-race-button { flex:none; white-space:nowrap; }
+@media (max-width:380px) {
+  .menu-race-actions { flex-wrap:nowrap; gap:7px; }
+  .menu-tabs { gap:3px; }
+  .menu-tab { font-size:8px; letter-spacing:.035em; }
+}
+.track-tour-button {
+  display:block; padding:5px 0; border:0; background:none;
+  color:#acf8f1; line-height:1.2; font-family:inherit; font-size:10px; font-weight:800;
+  letter-spacing:.08em; cursor:pointer;
+}
+.track-tour-button:hover,.track-tour-button:focus-visible { color:#fff; text-decoration:underline; }
+.tour-active .home-menu { display:none !important; }
+.tour-active .hud,.tour-active .drive-panel,.tour-active .race-message { visibility:hidden; }
+.track-tour[hidden],.osm-attribution[hidden] { display:none; }
+.track-tour {
+  position:absolute; inset:0; z-index:55; display:flex; align-items:flex-end; justify-content:space-between;
+  gap:12px; padding:clamp(14px,4vw,44px); pointer-events:none;
+  background:linear-gradient(0deg,#071120db,transparent 38%);
+  color:#fff5e6;
+}
+.track-tour-title { display:grid; gap:4px; }
+.track-tour-title small { color:#8ef0df; font-size:10px; font-weight:900; letter-spacing:.17em; }
+.track-tour-title strong { font-size:clamp(21px,5vw,52px); line-height:.96; font-style:italic; }
+.track-tour button {
+  pointer-events:auto; padding:9px 12px; border:1px solid #fff7; border-radius:7px;
+  background:#14223d; color:white; font-size:10px; font-weight:900; white-space:nowrap; cursor:pointer;
+}
+.track-tour button:focus-visible { outline:2px solid #caff79; outline-offset:3px; }
+
+/* Weather uses the race canvas and the actual course, framed like a track camera. */
+.home-menu .weather-panel { height:100%; padding:clamp(10px,2vw,22px); }
+.weather-preview-stage {
+  flex:1 1 auto; min-height:clamp(138px,36dvh,360px); margin:0 0 8px;
+  isolation:isolate; border-color:var(--rule); background:#162841;
+}
+.weather-preview-stage #gameCanvas { width:100%; height:100%; touch-action:auto; }
+.weather-preview-stage::after {
+  inset:0; height:auto; border-radius:0; filter:none; z-index:0;
+  background:linear-gradient(0deg,#081424ed 0%,transparent 40%),linear-gradient(180deg,#0814249c,transparent 24%);
+}
+.weather-live,.weather-preview-caption { position:absolute; z-index:1; left:clamp(10px,2vw,22px); pointer-events:none; }
+.weather-live {
+  top:clamp(10px,2vw,18px); border:1px solid #d6f6ff40; border-radius:5px; padding:5px 7px;
+  background:#0a1a2dd9; color:#f0fffa; font-size:9px; font-weight:900; letter-spacing:.11em;
+}
+.weather-live i { display:inline-block; width:6px; height:6px; margin-right:3px; border-radius:50%; background:var(--acid); vertical-align:1px; }
+.weather-preview-caption { bottom:clamp(9px,2vw,20px); display:grid; gap:4px; color:#fff; }
+.weather-preview-caption strong { font-size:clamp(22px,4vw,52px); line-height:.94; font-style:italic; }
+.weather-preview-caption small { color:#cfe9f1; font-size:clamp(9px,1.2vw,13px); }
+.weather-camera-row { flex:none; display:flex; align-items:center; gap:7px; }
+.weather-camera-row span { margin-right:2px; color:#a9c6dc; font-size:9px; font-weight:800; letter-spacing:.1em; }
+.weather-camera-row button {
+  border:1px solid var(--rule); border-radius:5px; padding:5px 9px;
+  background:#121f34; color:#e8f8ff; font:inherit; font-size:11px; cursor:pointer;
+}
+.weather-camera-row button[aria-pressed='true'] { color:#102433; background:var(--aqua); border-color:var(--aqua); font-weight:800; }
+.weather-grid { flex:none; margin:8px 0; gap:7px; }
+.home-menu .weather-card {
+  --weather-ink:#ffd592;
+  grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:center;
+  gap:3px 10px; min-height:64px; padding:8px 12px; text-align:left; box-shadow:none;
+}
+.weather-card[data-weather='rain'] { --weather-ink:#8bcfff; }
+.weather-card[data-weather='snow'] { --weather-ink:#d4eaff; }
+.weather-card span { grid-row:span 2; color:var(--weather-ink); font-size:clamp(17px,2.6vw,30px); line-height:1; }
+.weather-card strong { font-size:clamp(12px,1.6vw,18px); }
+.weather-card small { color:#c5d9ec; font-size:clamp(9px,1vw,12px); }
+.weather-note { margin:0; padding:4px 0 0; background:none; color:#c0d7e7; font-size:clamp(9px,1vw,12px); }
+@media (max-width:470px) {
+  .home-menu .weather-card { gap:3px 5px; min-height:53px; padding:5px; }
+  .weather-camera-row { gap:5px; }
+  .weather-camera-row button { padding:5px 7px; }
+}
+@media (max-height:520px) {
+  .weather-preview-stage { min-height:clamp(88px,31dvh,153px); margin-bottom:5px; }
+  .weather-grid { margin:5px 0; }
+}
