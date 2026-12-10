@@ -14,7 +14,7 @@ Then open <http://localhost:8000>.
 
 ## OpenStreetMap context
 
-`map.osm` is an OpenStreetMap extract of the supplied Chennai/Abhiramapuram area. The game loads it in the browser, converts mapped building footprints and streets into a stylized 3D district, and builds the race route from CP Ramaswamy Road, Abhiramapuram 4th Street, and Warren Road. The cars, boosts, HUD, and track markings remain custom game content. Map attribution is shown in the game: © OpenStreetMap contributors.
+`map.osm` is an OpenStreetMap extract of the supplied Chennai/Abhiramapuram area. The game renders mapped streets as scenery around the custom circuit. OSM building blocks are not rendered. The cars, boosts, HUD, and track markings remain custom game content. Map attribution is shown in the game: © OpenStreetMap contributors.
 
 The OSM data is available under the OpenStreetMap ODbL license. See <https://www.openstreetmap.org/copyright> for attribution and license details.
 

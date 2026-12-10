@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=showroom-zoom-v99" />
+  <link rel="stylesheet" href="menu.css?v=home-menu-preview-v2" />
 </head>
 <body>
   <main class="game-frame">
@@ -22,9 +22,13 @@
           <div class="menu-hero">
             <div class="menu-badge">SEASON 01 / COASTAL CUP</div>
             <h1>Own the <em>coast.</em></h1>
-            <p>Pick your ride, hit the nitro, and set a new best lap on the beach circuit.</p>
+            <p>Pick a car, choose an event, and beat your best lap.</p>
             <button type="button" class="start-race-button" id="startRaceButton" data-start-race>START RACE <span aria-hidden="true">▶</span></button>
-            <small class="menu-hint">Arrow keys to steer · Space to accelerate</small>
+            <div class="menu-hint" aria-label="Keyboard controls">
+              <span><kbd>Space</kbd> Accelerate</span>
+              <span><kbd aria-label="Left and right arrows">← →</kbd> Change lanes</span>
+              <span><kbd aria-label="Down arrow">↓</kbd> Brake</span>
+            </div>
           </div>
           <div class="menu-panel-wrap">
             <section class="menu-panel home-panel active" data-menu-panel="home">
@@ -33,7 +37,12 @@
                 <span class="showcase-number" aria-hidden="true">01</span>
               </div>
               <div class="home-event-strip">
-                <div><small>SELECTED EVENT</small><strong id="homeEventName">Coastal Sprint</strong><span id="homeEventDetails">5 laps · 1,076 m circuit</span></div>
+                <button type="button" class="home-event-button" data-menu-jump="events">
+                  <small>SELECTED EVENT</small>
+                  <strong id="homeEventName">Coastal Sprint</strong>
+                  <span id="homeEventDetails">5 laps · 1,076 m circuit</span>
+                  <span class="home-event-action">Change event <span aria-hidden="true">↗</span></span>
+                </button>
                 <button type="button" class="menu-secondary-button" data-menu-jump="garage">OPEN GARAGE <span aria-hidden="true">↗</span></button>
               </div>
             </section>
@@ -62,6 +71,6 @@
     </section>
   </main>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script type="module" src="game.js?v=showroom-zoom-v99"></script>
+  <script type="module" src="game.js?v=clear-circuit-curves-v1"></script>
 </body>
 </html>

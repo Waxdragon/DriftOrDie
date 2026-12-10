@@ -174,21 +174,64 @@ function addParkedCar(x,z,index){const g=new THREE.Group();g.position.set(x,.05,
 [[-45,-145,0],[-45,-335,1],[45,-190,2],[45,-370,3]].forEach(([x,z,i])=>addParkedCar(x,z,i));
 const propBarrierMat=new THREE.MeshStandardMaterial({color:'#f0c83d',roughness:.7});for(const [x,z] of [[-32,-150],[32,-225],[-32,-350],[32,-405]]){for(let i=0;i<4;i++){const barrier=box(1.6,.85,.18,i%2?mats.curbWhite:propBarrierMat,x+i*1.7-2.55,.43,z,propsRoot);barrier.rotation.y=.08;}}
 const trackRoot=new THREE.Group();scene.add(trackRoot);
+const trackHalfWidth=23,roadsideGap=.5;
 let trackPath=[new THREE.Vector3(0,0,startZ),new THREE.Vector3(0,0,finishZ)],trackDistances=[0,GOAL],trackLength=GOAL,trackClosed=false,circuitCurve=null;
 function createF1Circuit(){const points=[[0,-365],[48,-365],[88,-345],[112,-310],[114,-265],[92,-235],[48,-220],[72,-194],[111,-165],[120,-120],[92,-82],[38,-68],[-28,-68],[-86,-86],[-116,-120],[-116,-168],[-84,-194],[-38,-208],[-58,-238],[-96,-258],[-108,-300],[-86,-334],[-42,-355]].map(([x,z])=>new THREE.Vector3(x,0,z));circuitCurve=new THREE.CatmullRomCurve3(points,true,'centripetal',.5);circuitCurve.arcLengthDivisions=1024;trackClosed=true;const sampleCount=512;trackPath=Array.from({length:sampleCount},(_,index)=>circuitCurve.getPointAt(index/sampleCount));}
 function rebuildTrackMetrics(){trackDistances=[0];for(let i=1;i<trackPath.length;i++)trackDistances[i]=trackDistances[i-1]+trackPath[i].distanceTo(trackPath[i-1]);if(trackClosed)trackDistances.push(trackDistances[trackDistances.length-1]+trackPath[0].distanceTo(trackPath[trackPath.length-1]));trackLength=trackDistances[trackDistances.length-1]||GOAL;GOAL=Math.max(1,Math.round(trackLength));}
 function trackPose(distance,lane=0){const d=Math.max(0,Math.min(trackLength,distance)),u=trackClosed?d/trackLength:Math.min(1,d/trackLength),center=circuitCurve?circuitCurve.getPointAt(u):trackPath[0].clone(),tangent=circuitCurve?circuitCurve.getTangentAt(u).normalize():trackPath[1].clone().sub(trackPath[0]).normalize(),normal=new THREE.Vector3(-tangent.z,0,tangent.x),horizontalLength=Math.max(.001,Math.hypot(tangent.x,tangent.z));center.addScaledVector(normal,lanes[lane]??0);return{x:center.x,y:center.y,z:center.z,angle:Math.atan2(-tangent.x,-tangent.z),pitch:Math.atan2(tangent.y,horizontalLength)};}
 createF1Circuit();
+function pointSegmentDistanceSq(px,pz,ax,az,bx,bz){
+  const dx=bx-ax,dz=bz-az,lengthSq=dx*dx+dz*dz;
+  const t=lengthSq?clamp(((px-ax)*dx+(pz-az)*dz)/lengthSq,0,1):0;
+  return (px-ax-t*dx)**2+(pz-az-t*dz)**2;
+}
+// Test the entire footprint against every segment, including the closing bend.
+function overlapsTrackCorridor(ax,az,bx,bz,clearance){
+  const minX=Math.min(ax,bx)-clearance,maxX=Math.max(ax,bx)+clearance;
+  const minZ=Math.min(az,bz)-clearance,maxZ=Math.max(az,bz)+clearance;
+  const dx=bx-ax,dz=bz-az,limitSq=clearance*clearance;
+  const count=trackClosed?trackPath.length:trackPath.length-1;
+  for(let i=0;i<count;i++){
+    const c=trackPath[i],d=trackPath[(i+1)%trackPath.length];
+    if(Math.max(c.x,d.x)<minX||Math.min(c.x,d.x)>maxX||Math.max(c.z,d.z)<minZ||Math.min(c.z,d.z)>maxZ)continue;
+    const sx=d.x-c.x,sz=d.z-c.z,det=dx*sz-dz*sx;
+    if(Math.abs(det)>1e-9){
+      const x=c.x-ax,z=c.z-az,t=(x*sz-z*sx)/det,u=(x*dz-z*dx)/det;
+      if(t>=0&&t<=1&&u>=0&&u<=1)return true;
+    }
+    if(Math.min(pointSegmentDistanceSq(ax,az,c.x,c.z,d.x,d.z),pointSegmentDistanceSq(bx,bz,c.x,c.z,d.x,d.z),
+      pointSegmentDistanceSq(c.x,c.z,ax,az,bx,bz),pointSegmentDistanceSq(d.x,d.z,ax,az,bx,bz))<=limitSq)return true;
+  }
+  return false;
+}
 function addTrackSegment(a,b,material,width,y=.02,parent=trackRoot){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.1)return;const mesh=box(width,.12,len,material,(a.x+b.x)/2,y,(a.z+b.z)/2,parent);mesh.rotation.set(-Math.atan2(dy,len),Math.atan2(dx,dz),0);return mesh;}
 function addTrackRibbon(path,halfWidth,material,y=-.15,parent=trackRoot){if(path.length<2)return;const positions=[],indices=[],count=path.length;for(let i=0;i<count;i++){const previous=path[trackClosed?(i-1+count)%count:Math.max(0,i-1)],next=path[trackClosed?(i+1)%count:Math.min(count-1,i+1)],tangent=next.clone().sub(previous);tangent.y=0;tangent.normalize();const normal=new THREE.Vector3(-tangent.z,0,tangent.x),point=path[i];positions.push(point.x+normal.x*halfWidth,point.y+y,point.z+normal.z*halfWidth,point.x-normal.x*halfWidth,point.y+y,point.z-normal.z*halfWidth);if(i){const v=(i-1)*2;indices.push(v,v+2,v+1,v+1,v+2,v+3);}}if(trackClosed){const v=(count-1)*2;indices.push(v,0,v+1,v+1,0,1);}const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
 function addTrackEdge(path,offset,width,material,y=.08,parent=trackRoot){if(path.length<2)return;const positions=[],indices=[],count=path.length;for(let i=0;i<count;i++){const previous=path[trackClosed?(i-1+count)%count:Math.max(0,i-1)],next=path[trackClosed?(i+1)%count:Math.min(count-1,i+1)],tangent=next.clone().sub(previous);tangent.y=0;tangent.normalize();const normal=new THREE.Vector3(-tangent.z,0,tangent.x),center=path[i].clone().addScaledVector(normal,offset);positions.push(center.x+normal.x*width*.5,center.y+y,center.z+normal.z*width*.5,center.x-normal.x*width*.5,center.y+y,center.z-normal.z*width*.5);if(i){const v=(i-1)*2;indices.push(v,v+2,v+1,v+1,v+2,v+3);}}if(trackClosed){const v=(count-1)*2;indices.push(v,0,v+1,v+1,0,1);}const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
-function buildTrack(){trackRoot.clear();rebuildTrackMetrics();addTrackRibbon(trackPath,23,mats.asphalt,-.15);const segmentCount=trackClosed?trackPath.length:trackPath.length-1;for(let i=0;i<segmentCount;i++){const nextIndex=trackClosed?(i+1)%trackPath.length:i+1,a=trackPath[i],b=trackPath[nextIndex],direction=b.clone().sub(a).normalize(),normal=new THREE.Vector3(-direction.z,0,direction.x),leftA=a.clone().addScaledVector(normal,18.5),leftB=b.clone().addScaledVector(normal,18.5),rightA=a.clone().addScaledVector(normal,-18.5),rightB=b.clone().addScaledVector(normal,-18.5),segmentStart=trackDistances[i],segmentEnd=trackDistances[i+1];for(const offset of [-9.2,0,9.2])for(let d=segmentStart+7;d<segmentEnd-2;d+=14.5){const p=trackPose(d,0),q=trackPose(Math.min(trackLength,d+7),0),tangent=new THREE.Vector3(q.x-p.x,0,q.z-p.z).normalize(),markCenter=new THREE.Vector3(p.x,p.y+.025,p.z).add(new THREE.Vector3(-tangent.z,0,tangent.x).multiplyScalar(offset));const mark=box(.24,.035,7.2,mats.line,markCenter.x,markCenter.y,markCenter.z,trackRoot);mark.rotation.y=Math.atan2(tangent.x,tangent.z);}}
+function buildTrack(){trackRoot.clear();rebuildTrackMetrics();addTrackRibbon(trackPath,trackHalfWidth,mats.asphalt,-.15);const segmentCount=trackClosed?trackPath.length:trackPath.length-1;for(let i=0;i<segmentCount;i++){const nextIndex=trackClosed?(i+1)%trackPath.length:i+1,a=trackPath[i],b=trackPath[nextIndex],direction=b.clone().sub(a).normalize(),normal=new THREE.Vector3(-direction.z,0,direction.x),leftA=a.clone().addScaledVector(normal,18.5),leftB=b.clone().addScaledVector(normal,18.5),rightA=a.clone().addScaledVector(normal,-18.5),rightB=b.clone().addScaledVector(normal,-18.5),segmentStart=trackDistances[i],segmentEnd=trackDistances[i+1];for(const offset of [-9.2,0,9.2])for(let d=segmentStart+7;d<segmentEnd-2;d+=14.5){const p=trackPose(d,0),q=trackPose(Math.min(trackLength,d+7),0),tangent=new THREE.Vector3(q.x-p.x,0,q.z-p.z).normalize(),markCenter=new THREE.Vector3(p.x,p.y+.025,p.z).add(new THREE.Vector3(-tangent.z,0,tangent.x).multiplyScalar(offset));const mark=box(.24,.035,7.2,mats.line,markCenter.x,markCenter.y,markCenter.z,trackRoot);mark.rotation.y=Math.atan2(tangent.x,tangent.z);}}
 const finish=trackPose(trackLength,0),finishGroup=new THREE.Group();finishGroup.position.set(finish.x,finish.y,finish.z);finishGroup.rotation.y=finish.angle;trackRoot.add(finishGroup);box(.8,8,.8,mats.railDark,-30,4,0,finishGroup);box(.8,8,.8,mats.railDark,45,4,0,finishGroup);box(76,.85,1.2,mats.railDark,7.5,8,0,finishGroup);for(let row=0;row<2;row++)for(let col=0;col<22;col++)box(1.65,.85,1.3,(row+col)%2?mats.curbWhite:new THREE.MeshStandardMaterial({color:'#1c2733',roughness:.8}),-17.3+col*1.65,8.25+row*.87,1,finishGroup);}
 const adsRoot=new THREE.Group();scene.add(adsRoot);
 const adTextures=[['CHENNAI DRIVE','#d8473f','#ffe064'],['COASTAL CAFE','#196c8d','#f7d36a'],['RACE WEEKEND','#3c4d9d','#f4f1e9'],['CITY MOTORS','#3f7f55','#f5c84c']].map(([title,background,accent])=>{const canvas=document.createElement('canvas');canvas.width=768;canvas.height=320;const context=canvas.getContext('2d');context.fillStyle=background;context.fillRect(0,0,canvas.width,canvas.height);context.fillStyle=accent;context.fillRect(0,245,canvas.width,75);context.fillStyle='#ffffff';context.font='900 62px Arial';context.textAlign='center';context.textBaseline='middle';context.fillText(title,canvas.width/2,125);context.font='700 24px Arial';context.fillText('DRIVE SMART · DRIVE FAST',canvas.width/2,282);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;});
 function rebuildBillboards(){adsRoot.clear();if(trackLength<50)return;for(let distance=55,index=0;distance<trackLength-35;distance+=95,index++){const pose=trackPose(distance,0),forward=new THREE.Vector3(-Math.sin(pose.angle),0,-Math.cos(pose.angle)),lateral=new THREE.Vector3(-forward.z,0,forward.x),center=new THREE.Vector3(pose.x,pose.y,pose.z);for(const side of [-1,1]){const group=new THREE.Group();group.position.copy(center).addScaledVector(lateral,side*38);group.rotation.y=pose.angle+Math.PI/2;adsRoot.add(group);const poleMaterial=new THREE.MeshStandardMaterial({color:'#444b50',metalness:.55,roughness:.5});for(const x of [-4,4]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,5.8,8),poleMaterial);pole.position.set(x,2.9,0);pole.castShadow=true;group.add(pole);const foot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.18,10),poleMaterial);foot.position.set(x,.09,0);foot.castShadow=true;group.add(foot);}const board=new THREE.Mesh(new THREE.PlaneGeometry(9.5,4.2),new THREE.MeshStandardMaterial({map:adTextures[(index+(side>0?1:0))%adTextures.length],side:THREE.DoubleSide,roughness:.7}));board.position.y=5.1;board.castShadow=true;group.add(board);const trim=new THREE.Mesh(new THREE.BoxGeometry(9.8,.16,.16),mats.railDark);trim.position.set(0,3.02,0);group.add(trim);}}}
 const sideBarricadeRoot=new THREE.Group();scene.add(sideBarricadeRoot);let sideBarricadeAsset=null;
-function rebuildSideBarricades(){sideBarricadeRoot.clear();if(!sideBarricadeAsset||trackLength<50)return;for(let distance=0;distance<trackLength;distance+=5){const pose=trackPose(distance,null),forward=new THREE.Vector3(-Math.sin(pose.angle),0,-Math.cos(pose.angle)),lateral=new THREE.Vector3(-forward.z,0,forward.x);for(const side of [-1,1]){const sideOffset=24,sidePosition=new THREE.Vector3(pose.x,pose.y+.02,pose.z).addScaledVector(lateral,side*sideOffset);if(distanceToTrack(sidePosition.x,sidePosition.z)<23.5)continue;const barricade=sideBarricadeAsset.clone(true);barricade.scale.setScalar(1.35);barricade.position.copy(sidePosition);barricade.rotation.y=pose.angle+Math.PI/2;barricade.traverse(object=>{if(object.name==='Cube')object.visible=false;if(object.isMesh){object.castShadow=true;object.receiveShadow=true;const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material){material.side=THREE.DoubleSide;material.needsUpdate=true;}});}});sideBarricadeRoot.add(barricade);}}}
+function rebuildSideBarricades(){
+  sideBarricadeRoot.clear();
+  if(!sideBarricadeAsset||trackLength<50)return;
+  const scale=1.35,{min,max}=new THREE.Box3().setFromObject(sideBarricadeAsset);
+  // Enclose the rotated model's horizontal bounds, not just its anchor point.
+  const radius=Math.hypot(Math.max(Math.abs(min.x),Math.abs(max.x)),Math.max(Math.abs(min.z),Math.abs(max.z)))*scale*Math.SQRT2;
+  const clearance=trackHalfWidth+radius+roadsideGap,sideOffset=clearance+.5;
+  for(let distance=0;distance<trackLength;distance+=5){
+    const pose=trackPose(distance,null),lateral=new THREE.Vector3(Math.cos(pose.angle),0,-Math.sin(pose.angle));
+    for(const side of [-1,1]){
+      const position=new THREE.Vector3(pose.x,pose.y+.02,pose.z).addScaledVector(lateral,side*sideOffset);
+      if(overlapsTrackCorridor(position.x,position.z,position.x,position.z,clearance))continue;
+      const barricade=sideBarricadeAsset.clone(true);
+      barricade.scale.setScalar(scale);barricade.position.copy(position);barricade.rotation.y=pose.angle+Math.PI/2;
+      barricade.traverse(object=>{if(object.name==='Cube')object.visible=false;if(object.isMesh){object.castShadow=true;object.receiveShadow=true;const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material){material.side=THREE.DoubleSide;material.needsUpdate=true;}});}});
+      sideBarricadeRoot.add(barricade);
+    }
+  }
+}
 new GLTFLoader().load('./low_poly_barricade_game_ready_ii.glb',gltf=>{sideBarricadeAsset=gltf.scene;rebuildSideBarricades();},undefined,error=>console.warn('Side barricade model unavailable.',error));
 buildTrack();
 const trackLandRoot=new THREE.Group();scene.add(trackLandRoot);
@@ -196,25 +239,18 @@ function addTracksideLand(startDistance,endDistance,outerOffset=58){const landMa
 addTracksideLand(400,580);addTracksideLand(580,720,120);
 const osmContext=new THREE.Group();osmContext.position.set(0,0,-245);scene.add(osmContext);
 const roadObstacles=[];
-function distanceToTrack(x,z){let nearest=Infinity;for(let distance=0;distance<trackLength;distance+=3){const pose=trackPose(distance,null);nearest=Math.min(nearest,Math.hypot(x-pose.x,z-pose.z));}return nearest;}
 function obstacleIntersectsTrack(object,clearance=55){const bounds=new THREE.Box3().setFromObject(object),center=bounds.getCenter(new THREE.Vector3());bounds.expandByScalar(clearance);for(let distance=0;distance<trackLength;distance+=8){const pose=trackPose(distance,0);if(bounds.containsPoint(new THREE.Vector3(pose.x,center.y,pose.z)))return true;}return false;}
-function removeRoadsideObstaclesFromTrack(){roadObstacles.length=0;const start=trackPose(0,0),startClearRadius=80;for(const object of propsRoot.children){const bounds=new THREE.Box3().setFromObject(object),center=bounds.getCenter(new THREE.Vector3()),nearStart=Math.hypot(center.x-start.x,center.z-start.z)<startClearRadius;if(obstacleIntersectsTrack(object)||nearStart)object.visible=false;else roadObstacles.push(object);}for(const object of osmContext.children){if(!object.userData.osmBuilding)continue;const bounds=new THREE.Box3().setFromObject(object),center=bounds.getCenter(new THREE.Vector3()),nearStart=Math.hypot(center.x-start.x,center.z-start.z)<startClearRadius;if(obstacleIntersectsTrack(object)||nearStart)object.visible=false;else roadObstacles.push(object);}}
+function removeRoadsideObstaclesFromTrack(){roadObstacles.length=0;const start=trackPose(0,0),startClearRadius=80;for(const object of propsRoot.children){const bounds=new THREE.Box3().setFromObject(object),center=bounds.getCenter(new THREE.Vector3()),nearStart=Math.hypot(center.x-start.x,center.z-start.z)<startClearRadius;if(obstacleIntersectsTrack(object)||nearStart)object.visible=false;else roadObstacles.push(object);}}
 function obstacleAhead(distance,lane){const pose=trackPose(Math.min(trackLength,distance),lane),point=new THREE.Vector3(pose.x,pose.y+1,pose.z);for(const object of roadObstacles){if(!object.visible)continue;const bounds=new THREE.Box3().setFromObject(object);bounds.expandByScalar(-.35);if(bounds.distanceToPoint(point)<2.8)return true;}return false;}
-const osmRoadMaterials={main:new THREE.MeshStandardMaterial({color:'#34383b',roughness:.92}),minor:new THREE.MeshStandardMaterial({color:'#55534c',roughness:.96}),sidewalk:new THREE.MeshStandardMaterial({color:'#c8bfae',roughness:1})};
-const osmBuildingMaterials=['#c7a77d','#d9c39b','#b7a68b','#c78e72','#b6c29c','#8c9189'].map(color=>new THREE.MeshStandardMaterial({color,roughness:.9}));
-const osmRoadSegments=[],osmBuildingObjects=[];
+const osmRoadMaterials={main:new THREE.MeshStandardMaterial({color:'#34383b',roughness:.92}),minor:new THREE.MeshStandardMaterial({color:'#55534c',roughness:.96})};
 function osmProjection(lat,lon,bounds){const metersPerLon=111320*Math.cos((bounds.minLat+bounds.maxLat)*Math.PI/360);return new THREE.Vector2((lon-(bounds.minLon+bounds.maxLon)/2)*metersPerLon*.35,-(lat-(bounds.minLat+bounds.maxLat)/2)*111320*.65);}
-function addOsmRoad(points,highway){if(points.length<2)return;const material=['secondary','tertiary','primary'].includes(highway)?osmRoadMaterials.main:osmRoadMaterials.minor;const width=['secondary','tertiary'].includes(highway)?2.2:1.25;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.y-a.y,len=Math.hypot(dx,dz),midX=(a.x+b.x)/2;if(len<.1)continue;osmRoadSegments.push({a:a.clone(),b:b.clone(),width});if(Math.min(a.x,b.x)<22&&Math.max(a.x,b.x)>-22)continue;const segment=box(width,.045,len,material,midX,.015,(a.y+b.y)/2,osmContext);segment.rotation.y=Math.atan2(dx,dz);}}
-function addOsmBuilding(points,index){if(points.length<3)return;let minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x));const minZ=Math.min(...points.map(p=>p.y)),maxZ=Math.max(...points.map(p=>p.y));if(minX<22&&maxX>-22){const shift=(minX+maxX)/2>=0?22-minX:-22-maxX;minX+=shift;maxX+=shift;}const width=Math.max(1.2,maxX-minX),depth=Math.max(1.2,maxZ-minZ),height=1.8+(index%5)*.7;const building=box(width,height,depth,osmBuildingMaterials[index%osmBuildingMaterials.length],(minX+maxX)/2,height/2,(minZ+maxZ)/2,osmContext);building.userData.osmBuilding=true;const roof=box(width+.12,.08,depth+.12,mats.curbWhite,(minX+maxX)/2,height+.04,(minZ+maxZ)/2,osmContext);roof.userData.osmBuilding=true;osmBuildingObjects.push({building,roof});}
-
-function removeBuildingsOverOsmRoads(){for(const pair of osmBuildingObjects){const bounds=new THREE.Box3().setFromObject(pair.building);bounds.min.z-=osmContext.position.z;bounds.max.z-=osmContext.position.z;const centerY=bounds.getCenter(new THREE.Vector3()).y;let overlaps=false;for(const road of osmRoadSegments){const roadBounds=bounds.clone().expandByScalar(road.width*.5+.2),steps=Math.max(1,Math.ceil(road.a.distanceTo(road.b)));for(let step=0;step<=steps;step++){const t=step/steps,x=road.a.x+(road.b.x-road.a.x)*t,z=road.a.y+(road.b.y-road.a.y)*t;if(roadBounds.containsPoint(new THREE.Vector3(x,centerY,z))){overlaps=true;break;}}if(overlaps)break;}pair.building.visible=!overlaps;pair.roof.visible=!overlaps;}}
-let osmRouteLocal=[];
-function removeOsmBuildingsFromRoute(){for(const object of osmContext.children){if(!object.userData.osmBuilding)continue;const p=new THREE.Vector2(object.position.x,object.position.z);let nearest=Infinity;for(let i=1;i<osmRouteLocal.length;i++){const a=osmRouteLocal[i-1],b=osmRouteLocal[i],ab=b.clone().sub(a),t=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/Math.max(.001,ab.lengthSq()))),q=a.clone().addScaledVector(ab,t);nearest=Math.min(nearest,p.distanceTo(q));}object.visible=nearest>23;}}
-async function loadOsmContext(){try{const xml=await fetch('./map.osm').then(response=>{if(!response.ok)throw new Error(`map.osm ${response.status}`);return response.text();});const doc=new DOMParser().parseFromString(xml,'application/xml'),boundsNode=doc.querySelector('bounds');if(!boundsNode)throw new Error('OSM bounds missing');const bounds={minLat:+boundsNode.getAttribute('minlat'),minLon:+boundsNode.getAttribute('minlon'),maxLat:+boundsNode.getAttribute('maxlat'),maxLon:+boundsNode.getAttribute('maxlon')},nodes=new Map();doc.querySelectorAll('node').forEach(node=>nodes.set(node.getAttribute('id'),osmProjection(+node.getAttribute('lat'),+node.getAttribute('lon'),bounds)));let buildingIndex=0;const ways=[];doc.querySelectorAll('way').forEach(way=>{const tags={};way.querySelectorAll(':scope > tag').forEach(tag=>tags[tag.getAttribute('k')]=tag.getAttribute('v'));const refs=[...way.querySelectorAll(':scope > nd')].map(nd=>nd.getAttribute('ref')).filter(ref=>nodes.has(ref));const points=refs.map(ref=>nodes.get(ref));ways.push({tags,refs,points});if(tags.building)addOsmBuilding(points,buildingIndex++);if(tags.highway)addOsmRoad(points,tags.highway);});
-  const graph=new Map(),ignoredHighways=new Set(['footway','path','steps','pedestrian','cycleway','corridor','construction']);for(const way of ways){if(!way.tags.highway||ignoredHighways.has(way.tags.highway)||way.refs.length<2)continue;for(let i=1;i<way.refs.length;i++){const a=way.refs[i-1],b=way.refs[i],pa=nodes.get(a),pb=nodes.get(b),weight=pa.distanceTo(pb);if(!graph.has(a))graph.set(a,[]);if(!graph.has(b))graph.set(b,[]);graph.get(a).push({to:b,weight});graph.get(b).push({to:a,weight});}}
+function addOsmRoad(points,highway){if(points.length<2)return;const material=['secondary','tertiary','primary'].includes(highway)?osmRoadMaterials.main:osmRoadMaterials.minor;const width=['secondary','tertiary'].includes(highway)?2.2:1.25;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.y-a.y,len=Math.hypot(dx,dz),midX=(a.x+b.x)/2;if(len<.1||Math.min(a.x,b.x)<22&&Math.max(a.x,b.x)>-22)continue;if(overlapsTrackCorridor(a.x,a.y+osmContext.position.z,b.x,b.y+osmContext.position.z,trackHalfWidth+width/2+roadsideGap))continue;const segment=box(width,.045,len,material,midX,.015,(a.y+b.y)/2,osmContext);segment.rotation.y=Math.atan2(dx,dz);}}
+// Render imported streets only; the OSM building blocks are not part of the circuit.
+async function loadOsmContext(){try{const xml=await fetch('./map.osm').then(response=>{if(!response.ok)throw new Error(`map.osm ${response.status}`);return response.text();});const doc=new DOMParser().parseFromString(xml,'application/xml'),boundsNode=doc.querySelector('bounds');if(!boundsNode)throw new Error('OSM bounds missing');const bounds={minLat:+boundsNode.getAttribute('minlat'),minLon:+boundsNode.getAttribute('minlon'),maxLat:+boundsNode.getAttribute('maxlat'),maxLon:+boundsNode.getAttribute('maxlon')},nodes=new Map();doc.querySelectorAll('node').forEach(node=>nodes.set(node.getAttribute('id'),osmProjection(+node.getAttribute('lat'),+node.getAttribute('lon'),bounds)));const ways=[];doc.querySelectorAll('way').forEach(way=>{const highway=way.querySelector(':scope > tag[k="highway"]')?.getAttribute('v');if(!highway)return;const refs=[...way.querySelectorAll(':scope > nd')].map(nd=>nd.getAttribute('ref')).filter(ref=>nodes.has(ref));ways.push({highway,refs});addOsmRoad(refs.map(ref=>nodes.get(ref)),highway);});
+  const graph=new Map(),ignoredHighways=new Set(['footway','path','steps','pedestrian','cycleway','corridor','construction']);for(const way of ways){if(ignoredHighways.has(way.highway)||way.refs.length<2)continue;for(let i=1;i<way.refs.length;i++){const a=way.refs[i-1],b=way.refs[i],pa=nodes.get(a),pb=nodes.get(b),weight=pa.distanceTo(pb);if(!graph.has(a))graph.set(a,[]);if(!graph.has(b))graph.set(b,[]);graph.get(a).push({to:b,weight});graph.get(b).push({to:a,weight});}}
   function farthestFrom(start){const distances=new Map([[start,0]]),previous=new Map(),queue=[[0,start]];while(queue.length){queue.sort((a,b)=>a[0]-b[0]);const [distance,node]=queue.shift();if(distance!==distances.get(node))continue;for(const edge of graph.get(node)||[]){const next=distance+edge.weight;if(next<(distances.get(edge.to)??Infinity)){distances.set(edge.to,next);previous.set(edge.to,node);queue.push([next,edge.to]);}}}let farthest=start;for(const [node,distance] of distances)if(distance>distances.get(farthest))farthest=node;return{farthest,distances,previous};}
   let route=[];if(graph.size){const first=graph.keys().next().value,endA=farthestFrom(first).farthest,result=farthestFrom(endA),endB=result.farthest;for(let node=endB;node!=null;node=result.previous.get(node))route.push(nodes.get(node));route.reverse();}
-  if(route.length>4){osmRouteLocal=route.map(point=>new THREE.Vector2(point.x,point.y));createF1Circuit();buildTrack();rebuildSideBarricades();removeBuildingsOverOsmRoads();removeOsmBuildingsFromRoute();removeRoadsideObstaclesFromTrack();rebuildRoutePickups();positionCarsOnTrack();}console.info(`Loaded OSM context: ${nodes.size} nodes, ${buildingIndex} buildings, ${route.length} OSM route points, ${Math.round(trackLength)}m five-lap F1 circuit`);}catch(error){console.warn('OSM context unavailable; keeping the stylized district.',error);}}
+  if(route.length>4){createF1Circuit();buildTrack();rebuildSideBarricades();removeRoadsideObstaclesFromTrack();rebuildRoutePickups();positionCarsOnTrack();}console.info(`Loaded OSM road context: ${ways.length} ways, ${osmContext.children.length} street segments`);}catch(error){console.warn('OSM context unavailable; keeping the stylized district.',error);}}
 loadOsmContext();
 // Route pickups are created after the real OSM route has been assembled.
 // Glowing road pickups like the blue speed chevrons and gold bolt in the image.
@@ -262,8 +298,10 @@ function createTurboFx(parent){
   return{root,plumes};
 }
 function updateTurboFx(now,dt,strength){if(!turboFx)return;const power=clamp(Math.max(strength,accelerating?.22:0),0,1);turboFx.root.visible=power>.015;if(!turboFx.root.visible)return;for(const plume of turboFx.plumes){const pulse=.92+Math.sin(now*.045+plume.phase)*.08;for(let i=0;i<plume.layers.length;i++){const layer=plume.layers[i];layer.mesh.scale.y=pulse*power;layer.material.opacity=layer.opacity*power;}plume.glow.intensity=(3.2+Math.sin(now*.05+plume.phase)*1.2)*power;}}
+const primaryColors={blue:'#087ce9',red:'#e63348',green:'#2fa85b',orange:'#f07822',purple:'#8f4bd6'};
+const secondaryColors={blue:'#064a9b',red:'#951c30',green:'#17683b',orange:'#a83b12',purple:'#57258f'};
 function installConceptCar(parent,source,color,isPlayer=true){
-  const isBlue=color==='blue',primaryColors={blue:'#087ce9',red:'#e63348',green:'#2fa85b',orange:'#f07822',purple:'#8f4bd6'},secondaryColors={blue:'#064a9b',red:'#951c30',green:'#17683b',orange:'#a83b12',purple:'#57258f'},primaryColor=primaryColors[color]||primaryColors.blue,secondaryColor=secondaryColors[color]||secondaryColors.blue,model=source.clone(true),wheelGroups=[];model.rotation.y=Math.PI;
+  const isBlue=color==='blue',primaryColor=primaryColors[color]||primaryColors.blue,secondaryColor=secondaryColors[color]||secondaryColors.blue,model=source.clone(true),wheelGroups=[];model.rotation.y=Math.PI;
   model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;if(object.material){const original=Array.isArray(object.material)?object.material:[object.material];const updated=original.map(material=>{const copy=material.clone(),name=(copy.name||'').toLowerCase();if(name.includes('paint 1')){copy.color.set(primaryColor);copy.metalness=.18;copy.roughness=.27;copy.clearcoat=.72;}else if(name.includes('paint 2')){copy.color.set(secondaryColor);copy.metalness=.16;copy.roughness=.31;copy.clearcoat=.55;}else if(isBlue&&name.includes('carmine'))copy.color.set('#172b42');return copy;});object.material=Array.isArray(object.material)?updated:updated[0];}}if(/^Wheel(Front|Rear)[LR]$/.test(object.name))wheelGroups.push(object);});
   const scale=isPlayer?1.75:1.4,wheelData=[];model.updateMatrixWorld(true);
   for(const wheelGroup of wheelGroups){
@@ -278,16 +316,27 @@ function installConceptCar(parent,source,color,isPlayer=true){
   model.updateMatrixWorld(true);const wheelBounds=new THREE.Box3();for(const wheel of wheelData)wheelBounds.expandByObject(wheel.pivot);parent.userData.groundOffset=-wheelBounds.min.y+.04;parent.userData.exhaustXs=[-.72,.72];parent.userData.exhaustY=.43;parent.userData.exhaustZ=3.84;
   console.info(`Loaded detailed ${color} sports car`,size.toArray());
 }
+// Keep the preview visible while the detailed car downloads, or if it fails to load.
+const fallbackPreviewPaint=mats.blue.clone(),fallbackPreviewAccent=mats.blueLight.clone();
+const fallbackPreviewCar=makeCar(fallbackPreviewPaint,fallbackPreviewAccent);
 function showGaragePreview(color){
-  if(!conceptCarSource)return;
-  const materials=new Set();
-  garagePreviewRoot.traverse(object=>{
-    if(object.isMesh)for(const material of [object.material].flat())materials.add(material);
-  });
-  materials.forEach(material=>material.dispose());
+  const previous=garagePreviewRoot.children[0];
+  if(previous&&previous!==fallbackPreviewCar){
+    const materials=new Set();
+    previous.traverse(object=>{
+      if(object.isMesh)for(const material of [object.material].flat())materials.add(material);
+    });
+    materials.forEach(material=>material.dispose());
+  }
   garagePreviewRoot.clear();
-  const holder=new THREE.Group();
-  installConceptCar(holder,conceptCarSource,color,true);
+  let holder=fallbackPreviewCar;
+  if(conceptCarSource){
+    holder=new THREE.Group();
+    installConceptCar(holder,conceptCarSource,color,true);
+  }else{
+    fallbackPreviewPaint.color.set(primaryColors[color]||primaryColors.blue);
+    fallbackPreviewAccent.color.set(secondaryColors[color]||secondaryColors.blue);
+  }
   garagePreviewBounds=new THREE.Box3().setFromObject(holder);
   garagePreviewRoot.add(holder);
   garagePreviewRoot.rotation.y=0;
@@ -354,6 +403,7 @@ function selectShowroomCar(key){
   loadShowroomCar(key);
   showPreviewCar(key);
 }
+showGaragePreview(selectedCar);
 new GLTFLoader().load('./assets/models/car-concept.glb',gltf=>{
   conceptCarSource=gltf.scene;
   const garageSelected=!showroomCars[selectedCar];
@@ -383,7 +433,7 @@ function resize(){
   if(menuTab==='weather')resizeTurntable(weatherPreviewRenderer,weatherPreviewCamera);
 }
 function setMessage(text,duration=2200){const message=byId('raceMessage');message.textContent=text;message.classList.add('show');clearTimeout(messageTimer);messageTimer=setTimeout(()=>message.classList.remove('show'),duration);}
-function selectMenuCar(color){pendingShowroomCar=null;selectedCar=color;updateShowroomSelection();document.querySelectorAll('.car-card[data-car]').forEach(card=>{card.classList.toggle('selected',card.dataset.car===color);const action=card.querySelector('b');if(action)action.textContent=card.dataset.car===color?'SELECTED':'USE CAR';});if(conceptCarSource){if(turboFx?.root)turboFx.root.remove();installConceptCar(playerCar,conceptCarSource,color,true);turboFx=createTurboFx(playerCar);showGaragePreview(color);}const carNames={blue:'Ocean GT',red:'Sunset GT',green:'Emerald GT',orange:'Orange GT',purple:'Purple GT'};setMessage(`${carNames[color]||'Car'} selected.`,1400);}
+function selectMenuCar(color){pendingShowroomCar=null;selectedCar=color;updateShowroomSelection();document.querySelectorAll('.car-card[data-car]').forEach(card=>{card.classList.toggle('selected',card.dataset.car===color);const action=card.querySelector('b');if(action)action.textContent=card.dataset.car===color?'SELECTED':'USE CAR';});if(conceptCarSource){if(turboFx?.root)turboFx.root.remove();installConceptCar(playerCar,conceptCarSource,color,true);turboFx=createTurboFx(playerCar);}showGaragePreview(color);const carNames={blue:'Ocean GT',red:'Sunset GT',green:'Emerald GT',orange:'Orange GT',purple:'Purple GT'};setMessage(`${carNames[color]||'Car'} selected.`,1400);}
 function beginRace(){
   if(!menuOpen||pendingShowroomCar)return;
   const car=showroomCars[selectedCar];
