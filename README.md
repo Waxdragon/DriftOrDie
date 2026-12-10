@@ -10,11 +10,13 @@ Three.js is included locally in `vendor/`, so no package install or build step i
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>.
+Then open <http://localhost:8000> in a regular browser tab. Don't open `index.html` directly from disk. Start Race takes you to the grid; hold **Space**, **↑**, or the on-screen **Accelerate** button to move.
 
 ## Coastal Cup circuit
 
 The closed circuit runs through the Beachfront Sweep, Marina S-Bends, and Lighthouse Hairpin. **Watch Track Intro** on Home plays a four-second, skippable in-engine tour. **Start Race** still goes straight to the grid. The separate [MP4 tour](media/coastal-cup-track-intro.mp4) is not loaded by the game. The **Weather** tab shows live Marina and Lighthouse camera views of the actual track; the weather you choose there carries into the race without changing grip.
+
+You can race without browser storage or optional car downloads. If a showroom car is still loading, **Start Race** uses the currently equipped car. If the game reports that 3D graphics are unavailable, enable WebGL/hardware acceleration in your browser or try another browser.
 
 ## Optional OpenStreetMap context
 
@@ -36,6 +38,10 @@ The **Cars** showroom loads the following optional GLB assets from the same dire
 
 If a file is missing or fails to load, the showroom reports the failure and lets you click the car to retry. The Garage cars work without these optional files.
 
+## Settings
+
+Open **Settings** (⚙) from the main menu to choose a chase camera, graphics preset, motion preference, speed units, auto-throttle, and separate audio levels. Settings are saved in this browser. **Reset Defaults** restores the starting settings without touching lap records or the master mute switch. When auto-throttle is on, press Drive once to engage it, then hold **Brake** or **↓** to slow down. Pausing or switching away from the game disengages auto-throttle until you press Drive again.
+
 ## Playtest controls
 
 - Hold **Accelerate**, **Space**, or **↑** to build speed and drive forward continuously; release to coast.
@@ -44,6 +50,7 @@ If a file is missing or fails to load, the showroom reports the failure and lets
 - Lanes 3 and 4 are reserved for the red AI rival as a visual opponent placeholder.
 - Collect blue speed boosts for an instant speed increase and yellow nitro pickups for a temporary speed burst.
 - Click **Reset** to repeat the playtest.
+- Opening Garage or Cars plays a short rev. Use **Rev Engine** to hear it again, or the sound button (♫) to mute both the menu and race. Audio starts after the first interaction and needs no sound downloads.
 - The close chase camera keeps the moving car visible as the 3D course passes around it.
 
 Team multiplayer can be reconsidered after the visual/game-design prototype has been reviewed.
