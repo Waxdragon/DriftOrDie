@@ -3,7 +3,7 @@ import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import { TRACK_HALF_WIDTH, TOUR_SECONDS, TOUR_LABELS, createCoastalCircuit, sampleCircuit, buildCircuitSurface, buildCircuitScenery, tourView } from './circuit.js?v=coastal-sectors-v1';
 import { buildShowroomModel, frameTurntable, showroomCars } from './showroom.js?v=showroom-zoom-v99';
 
-import {createRaceAudio} from './audio.js?v=audio-mix-v1';
+import {createRaceAudio} from './audio.js?v=coastal-foley-v1';
 import {bindSettings,loadSettings} from './settings.js?v=1';
 
 const frame=document.querySelector('.game-frame');
@@ -545,7 +545,7 @@ function beginRace(){
   byId('homeMenu').inert=true;
   byId('driveButton').focus({preventScroll:true});
   resize();
-  gameAudio.stopEngine();gameAudio.setCarPitch(carPitch[selectedCar]??1);gameAudio.play('grid');
+  gameAudio.stopEngine();gameAudio.setCarPitch(carPitch[selectedCar]??1);gameAudio.play('grid');gameAudio.prepareRace(weatherMode);
   setMessage(`${usingEquippedCar?'Using equipped car. ':''}${readyToDriveText()}`,3500);
 }
 function revPreviewCar(){
@@ -726,7 +726,7 @@ function frameLoop(now){
     hudAccumulator+=dt;if(running&&hudAccumulator>=.1){hudAccumulator=0;updateHud();}
   }else{if(!paused)playerOffset=dampValue(playerOffset,lanes[targetLane],10,dt);const pose=trackPose(playerDistance,null,playerOffset);playerCar.position.x=pose.x;playerCar.position.z=pose.z;playerCar.position.y=pose.y+(playerCar.userData.groundOffset||.12);playerCar.rotation.x=dampValue(playerCar.rotation.x,pose.pitch,10,dt);playerCar.rotation.y=dampAngle(playerCar.rotation.y,pose.angle,12,dt);}
   const boostStrength=running&&!finished&&!paused?getNitroStrength(now):0;updateTurboFx(now,boostStrength);
-  gameAudio.drive(gameStarted&&!finished&&!paused&&timeLeft>0,speed/MAX_SPEED,throttleActive(),boostStrength,braking);
+  gameAudio.drive(gameStarted&&!finished&&!paused&&timeLeft>0,speed/MAX_SPEED,throttleActive(),boostStrength,braking,weatherMode);
   const targetFov=chaseProfiles[settings.camera].fov+(reducedMotion.matches?0:8*boostStrength);if(Math.abs(camera.fov-targetFov)>.01){camera.fov=dampValue(camera.fov,targetFov,4,dt);camera.updateProjectionMatrix();}
   updateChaseCamera(dt);
   updateWeather(now,dt);

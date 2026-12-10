@@ -1,4 +1,10 @@
-// Synthesized locally: no audio downloads or playback before a user gesture.
+// Optional local foley samples with a synthesized fallback. No playback before a user gesture.
+const foleyRoot=new URL('./media/coastal-foley/4-real-plus-code-mix/',import.meta.url);
+const sampleCues={
+  tab:['menu-select',.27],select:['menu-select',.41],grid:['grid',.60],
+  lane:['lane-swish',.48],boost:['nitro',.66],lap:['lap',.57],finish:['finish',.64],shift:['gear-shift',.34],
+};
+const raceFiles=['engine-loop','grid','coastal-wind','surf','lane-swish','nitro','gear-shift','lap','finish'];
 const preferenceKey='beachside-sound-muted';
 const limit=(value,min,max)=>Math.max(min,Math.min(max,value));
 const note=semitones=>440*2**(semitones/12);
@@ -18,6 +24,42 @@ export function createRaceAudio(){
   try{muted=localStorage.getItem(preferenceKey)==='1';}catch{}
   let visible=!document.hidden,context=null,master=null,motorBus=null,fxBus=null,noise=null,engine=null,resuming=false,unavailable=false;
   let engineMode='off',lastDriveUpdate=-Infinity,carPitch=1,masterLevel=1,motorLevel=1,fxLevel=1;
+  let previewVoice=null,lastGear=0,lastShift=-Infinity,downloading=0,racePrepared=false;
+  const buffers=new Map(),requested=new Set(),queue=[],ambience=new Map();
+
+  function loadSamples(...names){
+    if(!context||muted||!visible)return;
+    for(const name of names)if(!requested.has(name)){requested.add(name);queue.push(name);}
+    pumpDownloads();
+  }
+  function pumpDownloads(){
+    while(visible&&!muted&&downloading<3&&queue.length){
+      const name=queue.shift(),abort=new AbortController();
+      const deadline=setTimeout(()=>abort.abort(),6500);
+      downloading++;
+      fetch(new URL(`${name}.wav`,foleyRoot),{signal:abort.signal})
+        .then(response=>{if(!response.ok)throw Error(`Audio HTTP ${response.status}`);return response.arrayBuffer();})
+        .then(data=>context.decodeAudioData(data))
+        .then(buffer=>buffers.set(name,buffer)).catch(()=>{})
+        .finally(()=>{clearTimeout(deadline);downloading--;pumpDownloads();});
+    }
+  }
+  function prepareRace(weather){
+    if(!context||muted||!visible)return;
+    if(!racePrepared){racePrepared=true;loadSamples(...raceFiles);}
+    if(weather==='rain')loadSamples('rain');
+  }
+  function sample(name,bus,level,rate=1,pan=0,loop=false){
+    const buffer=buffers.get(name);
+    if(!buffer)return null;
+    const source=context.createBufferSource(),volume=context.createGain();
+    const panner=pan&&context.createStereoPanner?context.createStereoPanner():null;
+    source.buffer=buffer;source.loop=loop;source.playbackRate.value=rate;volume.gain.value=level;
+    source.connect(volume);
+    if(panner){panner.pan.value=pan;volume.connect(panner).connect(bus);}else volume.connect(bus);
+    source.onended=()=>{source.disconnect();volume.disconnect();panner?.disconnect();};
+    source.start();return {source,volume};
+  }
 
   function unlock(){
     if(muted||!visible||unavailable)return;
@@ -32,7 +74,9 @@ export function createRaceAudio(){
       const limiter=context.createDynamicsCompressor();
       limiter.threshold.value=-15;limiter.knee.value=14;limiter.ratio.value=4;
       master.connect(limiter).connect(context.destination);
+      loadSamples('menu-select');
     }
+    pumpDownloads();
     if(context.state!=='running'&&!resuming){
       resuming=true;
       context.resume().catch(()=>{}).finally(()=>{resuming=false;});
@@ -56,7 +100,7 @@ export function createRaceAudio(){
   }
   function setVisible(next){
     visible=next;
-    if(!visible)stopEngine();
+    if(!visible)stopEngine();else pumpDownloads();
     updateMaster();
   }
   function hold(param,time){
@@ -82,22 +126,45 @@ export function createRaceAudio(){
     const rumble=context.createGain();rumble.gain.value=.32;
     const filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.value=310;filter.Q.value=.65;
     const volume=context.createGain();volume.gain.value=0;
-    motor.connect(filter);idle.connect(rumble).connect(filter);
+    const synth=context.createGain();
+    motor.connect(synth);idle.connect(rumble).connect(synth);synth.connect(filter);
     filter.connect(volume).connect(motorBus);
     motor.start();idle.start();
-    engine={motor,idle,filter,volume};return engine;
+    engine={motor,idle,filter,volume,synth,bed:null};return engine;
+  }
+  function stopPreview(now){
+    if(!previewVoice)return;
+    target(previewVoice.volume.gain,0,now,.018);
+    previewVoice.source.stop(now+.08);previewVoice=null;
   }
   function stopEngine(){
-    if(!engine||engineMode==='off')return;
+    if(!context||engineMode==='off')return;
     const now=context.currentTime;
-    for(const param of [engine.motor.frequency,engine.idle.frequency,engine.filter.frequency,engine.volume.gain])hold(param,now);
-    engine.volume.gain.setTargetAtTime(0,now,.040);
-    engineMode='off';lastDriveUpdate=-Infinity;
+    stopPreview(now);
+    if(engine){
+      for(const param of [engine.motor.frequency,engine.idle.frequency,engine.filter.frequency,engine.volume.gain])hold(param,now);
+      engine.volume.gain.setTargetAtTime(0,now,.040);
+      if(engine.bed){engine.bed.source.stop(now+.18);engine.bed=null;}
+    }
+    for(const layer of ambience.values()){
+      target(layer.volume.gain,0,now,.045);
+      layer.source.stop(now+.25);
+    }
+    ambience.clear();
+    engineMode='off';lastDriveUpdate=-Infinity;lastGear=0;lastShift=-Infinity;
   }
   function rev(pitch=1){
     if(!canPlay())return;
-    const {motor,idle,filter,volume}=getEngine(),now=context.currentTime;
+    const now=context.currentTime;
+    loadSamples('garage-rev');stopPreview(now);
     engineMode='preview';
+    previewVoice=sample('garage-rev',motorBus,.76,pitch);
+    if(previewVoice){
+      if(engine)target(engine.volume.gain,0,now,.035);
+      return;
+    }
+    const {motor,idle,filter,volume,synth}=getEngine();
+    synth.gain.setValueAtTime(1,now);
     for(const param of [motor.frequency,idle.frequency,filter.frequency,volume.gain])hold(param,now);
     const stages=[
       // Seconds, combustion frequency, open-throttle filter, volume.
@@ -112,12 +179,22 @@ export function createRaceAudio(){
       volume.gain.linearRampToValueAtTime(gain,at);
     }
   }
-  function drive(active,speed,throttle,boost,braking){
+  function updateAmbience(now,pace,weather){
+    for(const [name,gain] of [['coastal-wind',.20+pace*.24],['surf',.24/(1+pace*.8)],['rain',weather==='rain'?.46:0]]){
+      if(gain>0&&!ambience.has(name)){
+        const loop=sample(name,fxBus,0,1,0,true);
+        if(loop)ambience.set(name,loop);
+      }
+      if(ambience.has(name))target(ambience.get(name).volume.gain,gain,now,.22);
+    }
+  }
+  function drive(active,speed,throttle,boost,braking,weather){
     if(!canPlay()||!active){stopEngine();return;}
     const now=context.currentTime;
     if(now-lastDriveUpdate<.032)return;
     lastDriveUpdate=now;
-    const {motor,idle,filter,volume}=getEngine();
+    prepareRace(weather);
+    const {motor,idle,filter,volume,synth}=getEngine();
     if(engineMode!=='race'){
       for(const param of [motor.frequency,idle.frequency,filter.frequency,volume.gain])hold(param,now);
       engineMode='race';
@@ -125,9 +202,18 @@ export function createRaceAudio(){
     const pace=limit(speed,0,1.8),power=throttle?1:0;
     const gear=Math.min(3,Math.floor(pace/.33));
     const hz=(42+pace*78-gear*9+power*8+boost*7)*carPitch;
+    if(!engine.bed)engine.bed=sample('engine-loop',filter,0,hz/60,0,true);
+    if(engine.bed){
+      target(engine.bed.source.playbackRate,hz/60,now);
+      target(engine.bed.volume.gain,2.7+power*.55,now,.10);
+      target(synth.gain,.55,now,.10);
+    }else target(synth.gain,1,now);
     target(motor.frequency,hz,now);target(idle.frequency,hz*.5,now);
-    target(filter.frequency,310+pace*510+power*240+boost*230,now);
+    target(filter.frequency,370+pace*550+power*280+boost*230,now);
     target(volume.gain,.061+pace*.063+power*.069+boost*.042-(braking ? .023 : 0),now);
+    if(gear>lastGear&&throttle&&now-lastShift>.4){lastShift=now;play('shift');}
+    lastGear=gear;
+    updateAmbience(now,pace,weather);
   }
 
   function tone(hz,delay,length,gain,type='triangle',sweep=hz){
@@ -160,6 +246,14 @@ export function createRaceAudio(){
   }
   function play(cue,level=0){
     if(!canPlay())return;
+    const mapped=sampleCues[cue];
+    if(mapped){
+      const [name,gain]=mapped;
+      loadSamples(name);
+      const rate=cue==='boost'?1+level*.07:cue==='tab'?.93:1;
+      if(sample(name,fxBus,gain,rate,cue==='lane'?level*.57:0))return;
+    }
+    if(cue==='shift'){rush(.08,.095,330,930);return;}
     if(cue==='lane'){rush(.15,.115,490,1040,level*.57);return;}
     if(cue==='boost'){
       const lift=1+level*.085;
@@ -171,5 +265,5 @@ export function createRaceAudio(){
     }
     for(const entry of cues[cue]||[])tone(...entry);
   }
-  return {unlock,setMuted,setVisible,setMix,play,rev,drive,stopEngine,setCarPitch:pitch=>{carPitch=pitch;},get muted(){return muted;}};
+  return {unlock,setMuted,setVisible,setMix,play,rev,drive,prepareRace,stopEngine,setCarPitch:pitch=>{carPitch=pitch;},get muted(){return muted;}};
 }

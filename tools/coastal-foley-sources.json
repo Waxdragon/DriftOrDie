@@ -1,0 +1,14 @@
+{
+  "engine-loop": {"source":"Racing Car Engine Sound Loops", "author":"domasx2; public-domain pdsounds.org source", "page":"racing-car-engine-sound-loops", "file":"loop_1_0.wav", "description":"Steady close-miked sports-car engine at low RPM, loopable, no other vehicles, no music"},
+  "garage-rev": {"source":"Car Acceleration", "author":"mikeask", "page":"car-acceleration", "file":"car%20acceleration.ogg", "description":"Isolated sports-car throttle blip, growl rising and falling back to idle, no music"},
+  "coastal-wind": {"source":"Mild Wind Background Noise", "author":"Bashar3A", "page":"mild-wind-background-noise", "file":"wind%20background%20noise%202_01.mp3", "description":"Soft steady seaside breeze, no whistling, no music, suitable for looping"},
+  "surf": {"source":"Beach Ocean Waves", "author":"jasinski; packaged by qubodup", "page":"beach-ocean-waves", "file":"wave_01_cc0-18363__jasinski__alkaibeach.flac", "description":"A distant gentle wave washing onto a beach, no voices, birds or music, suitable for looping"},
+  "rain": {"source":"amb rain loop 1", "author":"Kresiek The Furry", "page":"amb-rain-loop-1", "file":"amb_rain_loop_1.ogg", "description":"Steady soft rain hitting paved road, no wind, thunder or music, suitable for looping"},
+  "lane-swish": {"source":"Short Wind Sound", "author":"remaxim", "page":"short-wind-sound", "file":"short%20wind%20sound.wav", "description":"Single short airy passing swish, no background, under half a second"},
+  "nitro": {"source":"Boost or Launch or Thruster sound effect", "author":"EZduzziteh", "page":"boost-or-launch-or-thruster-sound-effect", "file":"boost.mp3", "description":"Short escalating mechanical turbo boost and clean burst of pressurized air, no music"},
+  "gear-shift": {"source":"Car Sound Effects Pack (Low Quality)", "author":"GGBotNet", "page":"car-sound-effects-pack-low-quality", "file":"car_parking_brake_0.ogg", "description":"One mechanical gear-change click and clunk, dry and close, no background"},
+  "menu-select": {"source":"Interface Sounds", "author":"Kenney", "page":"interface-sounds", "file":"kenney_interfaceSounds.zip", "member":"click_003.ogg", "description":"Single dry, subtle bright arcade button click, no background"},
+  "grid": {"source":"Race start countdown", "author":"kheetor", "page":"race-start-countdown", "file":"countdown.ogg", "description":"Two evenly spaced short electronic beeps and a brighter high go beep, no other sound"},
+  "lap": {"source":"Interface Sounds", "author":"Kenney", "page":"interface-sounds", "file":"kenney_interfaceSounds.zip", "member":"confirmation_001.ogg", "description":"A very short two-tone rising arcade chime for finishing a lap, no accompaniment"},
+  "finish": {"source":"Interface Sounds", "author":"Kenney", "page":"interface-sounds", "file":"kenney_interfaceSounds.zip", "member":"confirmation_004.ogg", "description":"A bright, short three-note arcade victory stinger, no voice or accompaniment"}
+}
