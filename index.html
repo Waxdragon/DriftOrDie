@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=fit-home-v1" />
+  <link rel="stylesheet" href="menu.css?v=race-ready-v2" />
 </head>
 <body>
   <main class="game-frame">
     <canvas id="gameCanvas" aria-label="3D beachside racing course"></canvas>
-    <section class="home-menu" id="homeMenu" aria-label="Race home screen">
+    <section class="home-menu" id="homeMenu" aria-label="Race home screen" inert>
       <div class="menu-shell">
         <div class="menu-topline">
           <span class="menu-brand"><i aria-hidden="true"></i><span>BEACHSIDE <strong>GRAND PRIX</strong></span></span>
-          <div class="menu-account"><b class="menu-mode">SOLO RACING</b><button type="button" class="start-race-button menu-quick-start" data-start-race>START RACE <span aria-hidden="true">▶</span></button></div>
+          <div class="menu-account"><button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button><button type="button" class="sound-toggle settings-toggle" data-menu-jump="settings" aria-label="Settings" title="Settings"><span class="settings-icon" aria-hidden="true">⚙</span><span class="settings-label" aria-hidden="true">SETTINGS</span></button><button type="button" class="start-race-button menu-quick-start" data-start-race>START RACE <span aria-hidden="true">▶</span></button></div>
         </div>
         <nav class="menu-tabs" aria-label="Main menu"><button class="menu-tab active" data-menu-tab="home">HOME</button><button class="menu-tab" data-menu-tab="garage">GARAGE</button><button class="menu-tab" data-menu-tab="cars">CARS</button><button class="menu-tab" data-menu-tab="events">EVENTS</button><button class="menu-tab" data-menu-tab="shop">SHOP</button><button class="menu-tab" data-menu-tab="weather">WEATHER</button></nav>
         <div class="menu-content">
@@ -53,7 +53,7 @@
                 <button type="button" class="menu-secondary-button home-garage-button" data-menu-jump="garage">GARAGE <span aria-hidden="true">↗</span></button>
               </div>
             </section>
-            <section class="menu-panel garage-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE · 360° PREVIEW</small><strong>Choose your racer</strong></div><b>5 OWNED</b></div><div class="garage-preview-stage"><canvas id="garagePreviewCanvas" aria-label="Rotatable selected default car preview"></canvas><span>DRAG TO ROTATE · 360° VIEW</span></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card" data-car="green" aria-label="Use Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>USE CAR</b></button><button class="car-card" data-car="orange" aria-label="Use Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>USE CAR</b></button><button class="car-card" data-car="purple" aria-label="Use Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
+            <section class="menu-panel garage-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE · 360° PREVIEW</small><strong>Choose your racer</strong></div><b>5 OWNED</b></div><div class="garage-preview-stage"><canvas id="garagePreviewCanvas" aria-label="Rotatable selected default car preview"></canvas><span>DRAG TO ROTATE · 360° VIEW</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Garage car engine">REV ENGINE</button></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card" data-car="green" aria-label="Use Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>USE CAR</b></button><button class="car-card" data-car="orange" aria-label="Use Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>USE CAR</b></button><button class="car-card" data-car="purple" aria-label="Use Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
             <section class="menu-panel" data-menu-panel="events"><div class="garage-heading"><div><small>RACE CALENDAR</small><strong>Choose an event</strong></div><b>3 EVENTS</b></div><div class="event-list"><button class="event-card selected" data-event="coastal"><span>🏁</span><div><strong>Coastal Sprint</strong><small>Five laps · Available now</small></div><b>PLAY</b></button><button class="event-card" data-event="nitro"><span>⚡</span><div><strong>Nitro Run</strong><small>Chain 3 nitros for overdrive</small></div><b>PLAY</b></button><button class="event-card locked"><span>🔒</span><div><strong>Sunset Championship</strong><small>Win one race to unlock</small></div><b>LOCKED</b></button></div></section>
             <section class="menu-panel" data-menu-panel="shop"><div class="garage-heading"><div><small>STORE</small><strong>Cosmetics & rewards</strong></div><b>🪙 2,450</b></div><div class="shop-grid"><button class="shop-card"><span>🔥</span><strong>Turbo Flame</strong><small>OWNED</small></button><button class="shop-card"><span>🌈</span><strong>Neon Trail</strong><small>800 🪙</small></button><button class="shop-card"><span>🏆</span><strong>Gold Runner</strong><small>5,000 🪙</small></button></div></section>
             <section class="menu-panel weather-panel" data-menu-panel="weather" aria-label="Race weather">
@@ -74,7 +74,33 @@
               </div>
               <p class="weather-note">Your selection applies to the next race. Weather changes visibility, not grip.</p>
             </section>
-            <section class="menu-panel cars-panel" data-menu-panel="cars"><div class="garage-heading"><div><small>CAR SHOWROOM / 360° VIEW</small><strong id="previewCarStatus">Lamborghini Aventador</strong></div><b id="showroomEquipped">GARAGE GT EQUIPPED</b></div><div class="car-preview-stage"><canvas id="carPreviewCanvas" aria-label="Rotatable car preview"></canvas><span>DRAG TO ROTATE</span><div class="preview-feedback" id="previewFeedback" role="status" hidden></div></div><div class="preview-car-list"><button class="preview-car-choice selected" data-preview-car="lambo"><span class="preview-swatch lambo-swatch"></span><div><strong>LAMBORGHINI AVENTADOR</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="ferrari288"><span class="preview-swatch ferrari-swatch"></span><div><strong>FERRARI 288 GTO</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="roma"><span class="preview-swatch ferrari-swatch roma-swatch"></span><div><strong>FERRARI ROMA</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="worksFerrari"><span class="preview-swatch ferrari-swatch dark-ferrari-swatch"></span><div><strong>LB WORKS FERRARI F40</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice locked" data-preview-car="nissan"><span class="preview-swatch nissan-swatch">🔒</span><div><strong>NISSAN GT-R GT3</strong><small>LOCKED · WIN EVENTS</small></div><b>LOCKED</b></button></div></section>
+            <section class="menu-panel settings-panel" data-menu-panel="settings" aria-labelledby="settingsTitle">
+              <div class="garage-heading settings-heading"><div><small>PREFERENCES / COASTAL CUP</small><strong id="settingsTitle">Game settings</strong></div><b>SAVED ON THIS DEVICE</b></div>
+              <form id="gameSettings" class="settings-form">
+                <div class="settings-grid">
+                  <fieldset class="settings-group">
+                    <legend>Driving</legend>
+                    <label class="setting-row"><span><strong>Chase camera</strong><small>Change how much of the road you can see.</small></span><select name="camera" data-setting><option value="close">Close chase</option><option value="wide">Wide chase</option><option value="high">High chase</option></select></label>
+                    <label class="setting-row"><span><strong>Auto-throttle</strong><small>Press Accelerate once. Braking still takes priority.</small></span><input type="checkbox" name="autoThrottle" data-setting /></label>
+                    <label class="setting-row"><span><strong>Speed display</strong><small>Choose the units on your race HUD.</small></span><select name="units" data-setting><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+                  </fieldset>
+                  <fieldset class="settings-group">
+                    <legend>Display</legend>
+                    <label class="setting-row"><span><strong>Graphics preset</strong><small>Performance lowers resolution and disables shadows.</small></span><select name="graphics" data-setting><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="quality">High quality</option></select></label>
+                    <label class="setting-row"><span><strong>Motion</strong><small>Reduced removes boost zoom and stops auto-rotation in previews.</small></span><select name="motion" data-setting><option value="system">System default</option><option value="reduced">Reduced</option><option value="full">Full</option></select></label>
+                  </fieldset>
+                  <fieldset class="settings-group settings-audio">
+                    <legend>Audio mix</legend>
+                    <label class="setting-row"><span><strong>Master volume</strong></span><input type="range" name="masterVolume" min="0" max="100" data-setting /><output data-setting-value="masterVolume">100%</output></label>
+                    <label class="setting-row"><span><strong>Engine volume</strong></span><input type="range" name="engineVolume" min="0" max="100" data-setting /><output data-setting-value="engineVolume">100%</output></label>
+                    <label class="setting-row"><span><strong>Sound effects</strong></span><input type="range" name="effectsVolume" min="0" max="100" data-setting /><output data-setting-value="effectsVolume">100%</output></label>
+                    <p class="settings-note">The ♫ button still mutes all sound without changing your mix.</p>
+                  </fieldset>
+                </div>
+                <div class="settings-footer"><button type="button" class="menu-secondary-button" data-settings-reset>RESET DEFAULTS</button><span role="status" data-settings-status></span></div>
+              </form>
+            </section>
+            <section class="menu-panel cars-panel" data-menu-panel="cars"><div class="garage-heading"><div><small>CAR SHOWROOM / 360° VIEW</small><strong id="previewCarStatus">Lamborghini Aventador</strong></div><b id="showroomEquipped">GARAGE GT EQUIPPED</b></div><div class="car-preview-stage"><canvas id="carPreviewCanvas" aria-label="Rotatable car preview"></canvas><span>DRAG TO ROTATE</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Showroom car engine">REV ENGINE</button><div class="preview-feedback" id="previewFeedback" role="status" hidden></div></div><div class="preview-car-list"><button class="preview-car-choice selected" data-preview-car="lambo"><span class="preview-swatch lambo-swatch"></span><div><strong>LAMBORGHINI AVENTADOR</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="ferrari288"><span class="preview-swatch ferrari-swatch"></span><div><strong>FERRARI 288 GTO</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="roma"><span class="preview-swatch ferrari-swatch roma-swatch"></span><div><strong>FERRARI ROMA</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="worksFerrari"><span class="preview-swatch ferrari-swatch dark-ferrari-swatch"></span><div><strong>LB WORKS FERRARI F40</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice locked" data-preview-car="nissan"><span class="preview-swatch nissan-swatch">🔒</span><div><strong>NISSAN GT-R GT3</strong><small>LOCKED · WIN EVENTS</small></div><b>LOCKED</b></button></div></section>
           </div>
         </div>
       </div>
@@ -85,6 +111,7 @@
     </aside>
     <header class="hud">
       <div class="distance-card"><small>RACE DISTANCE</small><strong id="distance">0 <i>/ 445</i></strong><em id="lapStatus">LAP 1 / 5</em><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 1</em></div>
+      <button type="button" class="sound-toggle race-sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button>
     </header>
     <div class="race-message" id="raceMessage">Hold Accelerate or Space to drive down the coast.</div>
     <div class="osm-attribution" hidden>Map context © OpenStreetMap contributors</div>
@@ -95,10 +122,31 @@
         <button class="drive-button" id="driveButton">ACCELERATE <kbd>SPACE</kbd></button>
         <button class="lane-button" id="laneRight" aria-label="Move to lane 2"><span>LANE 2</span> ▶</button>
       </div>
-      <div class="utility-actions"><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button></div>
+      <div class="utility-actions"><button type="button" class="reset-button brake-button" id="brakeButton" aria-label="Hold to brake" hidden>BRAKE</button><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button></div>
     </section>
   </main>
+  <aside class="game-status" id="gameStatus" aria-label="Game status">
+    <div><strong id="gameStatusTitle">Loading Coastal Cup…</strong>
+      <p id="gameStatusMessage" role="status">The game needs JavaScript and WebGL to run.</p>
+      <a href="" class="menu-secondary-button">RELOAD GAME</a>
+    </div>
+  </aside>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script type="module" src="game.js?v=compact-home-v1"></script>
+  <script>
+    (() => {
+      const title = document.getElementById('gameStatusTitle');
+      const message = document.getElementById('gameStatusMessage');
+      const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
+      import('./game.js?v=race-ready-v3').catch(error => {
+        console.error('Could not start Coastal Cup:', error);
+        title.textContent = 'Could not start Coastal Cup';
+        message.textContent = location.protocol === 'file:'
+          ? 'Open the game through a local web server instead of opening index.html directly. See README.md for instructions.'
+          : /webgl|context creation/i.test(error.message)
+            ? '3D graphics are unavailable. Enable WebGL or hardware acceleration, then reload, or try another browser.'
+            : 'The game did not initialize. Reload the page. If it still fails, try opening the game link in a regular browser tab.';
+      }).finally(() => clearTimeout(slow));
+    })();
+  </script>
 </body>
 </html>

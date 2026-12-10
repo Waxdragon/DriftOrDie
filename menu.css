@@ -28,7 +28,25 @@
   background:conic-gradient(from 90deg,#ffffff 25%,#0000 0 50%,#ffffff 0 75%,#0000 0) 0 0/12px 12px;
   mask-image:linear-gradient(90deg,#000 72%,transparent);
 }
-.menu-account .menu-mode { color:#b7d1e8; font-size:10px; letter-spacing:.12em; white-space:nowrap; }
+.sound-toggle {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:32px;
+  padding:4px 8px; border:1px solid #d8e8ff55; border-radius:7px; background:#172a43;
+  color:#eaf7ff; font:800 9px/1.1 system-ui,sans-serif; letter-spacing:.07em; white-space:nowrap; cursor:pointer;
+}
+.sound-toggle:hover { border-color:#8df7e9; }
+.sound-toggle:focus-visible { outline:2px solid #e6ff73; outline-offset:2px; }
+.sound-icon { position:relative; color:#8df7e9; font-size:17px; line-height:1; }
+.sound-toggle[aria-pressed='false'] .sound-icon { color:#9eb8d3; }
+.sound-toggle[aria-pressed='false'] .sound-icon::after { content:''; position:absolute; width:110%; height:1px; background:currentColor; left:-4%; top:54%; transform:rotate(-40deg); }
+.race-sound-toggle { grid-column:3; justify-self:end; pointer-events:auto; background:#102b49ed; }
+.settings-icon { color:#8df7e9; font-size:17px; line-height:1; }
+.settings-toggle[aria-current='page'] { border-color:#e6ff73; background:#2c4557; }
+@media (max-width:510px) { .sound-toggle :is(.sound-label,.settings-label) { display:none; } }
+@media (max-width:370px) {
+  .menu-account { gap:4px; }
+  .menu-account .sound-toggle { min-height:29px; padding:3px 5px; }
+  .non-home .menu-account .menu-quick-start { padding-inline:6px; font-size:9px; }
+}
 .home-menu .start-race-button {
   padding:14px 24px; border-radius:4px 14px 4px 14px; color:#171031;
   background:linear-gradient(105deg,#faffaa,var(--acid) 52%,#aaff63);
@@ -129,6 +147,13 @@
 .home-menu .menu-shell:is(.cars-focus,.garage-focus) :is(#carPreviewCanvas,#garagePreviewCanvas) { position:absolute; inset:0; height:100%; }
 .home-menu :is(.car-preview-stage,.garage-preview-stage)::after { display:none; }
 .home-menu :is(.car-preview-stage,.garage-preview-stage)>span { padding:4px 6px; border-radius:4px; background:#140d2ccc; pointer-events:none; }
+.rev-button {
+  position:absolute; z-index:3; left:8px; bottom:7px; min-height:29px; padding:4px 8px;
+  border:1px solid #b8fcf48c; border-radius:5px; background:#10233cd9; color:#eafffb;
+  font:800 9px/1.1 system-ui,sans-serif; letter-spacing:.08em; cursor:pointer;
+}
+.rev-button:hover:not(:disabled) { background:#24455f; }
+.rev-button:disabled { opacity:.65; cursor:default; }
 .home-menu :is(.cars-panel,.garage-panel) { height:100%; }
 .home-menu .menu-shell:is(.cars-focus,.garage-focus) :is(.preview-car-list,.car-options) { flex:none; gap:6px; }
 .home-menu .preview-car-choice.locked { opacity:.78; cursor:pointer; }
@@ -168,8 +193,8 @@
   }
   .home-menu .car-card small,.home-menu .preview-car-choice small { display:none; }
 }
-@media (max-width:390px) { .non-home .menu-account b { display:none; } }
-@media (prefers-reduced-motion:reduce) { .home-menu { transition:none; } }
+@media (prefers-reduced-motion:reduce) { :root:not([data-motion='full']) .home-menu { transition:none; } }
+:root[data-motion='reduced'] .home-menu { transition:none; }
 .menu-race-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
 .menu-race-actions .start-race-button { flex:none; white-space:nowrap; }
 @media (max-width:380px) {
@@ -256,3 +281,51 @@
   .weather-preview-stage { min-height:clamp(88px,31dvh,153px); margin-bottom:5px; }
   .weather-grid { margin:5px 0; }
 }
+
+.home-menu:has(.settings-panel.active) { overflow-x:hidden; }
+.menu-panel-wrap:has(.settings-panel.active) { overflow-x:hidden; scrollbar-width:thin; }
+.settings-form { display:flex; flex-direction:column; gap:13px; flex:1 0 auto; }
+.settings-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.settings-group {
+  min-inline-size:0; margin:0; padding:6px 12px 10px; border:1px solid var(--rule); border-radius:9px;
+  background:#101f35; color:#ecf6ff;
+}
+.settings-group legend { padding:0 6px; color:var(--aqua); font-size:11px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+.setting-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center;
+  min-height:45px; padding:7px 0; border-bottom:1px solid #bdd6f325;
+}
+.setting-row:last-of-type { border-bottom:0; }
+.setting-row strong,.setting-row small { display:block; line-height:1.24; }
+.setting-row strong { font-size:13px; }
+.setting-row small,.settings-note { margin-top:3px; color:#bdd1e6; font-size:11px; line-height:1.35; }
+.setting-row select {
+  color:#effaff; background:#203b57; border:1px solid #9fd7ef57; border-radius:5px;
+  min-width:0; max-width:100%; padding:4px; min-height:30px; color-scheme:dark; font:inherit; font-size:11px;
+}
+.setting-row input { margin:0; accent-color:#b5f78d; }
+.setting-row input[type='checkbox'] { width:19px; height:19px; }
+.setting-row :is(select,input):focus-visible { outline:2px solid var(--acid); outline-offset:2px; }
+.settings-audio .setting-row { grid-template-columns:minmax(0,1fr) minmax(60px,1fr) 38px; }
+.settings-audio input[type='range'] { width:100%; min-width:0; }
+.settings-audio output { color:var(--aqua); font-size:11px; text-align:right; font-variant-numeric:tabular-nums; }
+.settings-note { margin:6px 0 0; }
+.settings-footer { display:flex; align-items:center; gap:9px; color:#bdd1e6; font-size:11px; }
+.settings-footer .menu-secondary-button { padding:7px 11px; }
+@media (max-width:1050px) { .settings-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px) {
+  .settings-grid { grid-template-columns:minmax(0,1fr); }
+  .settings-heading>b { display:none; }
+  .setting-row { min-height:38px; padding:5px 0; }
+}
+.brake-button { border-color:#ffbbab80; color:#ffe2d9; touch-action:none; }
+.brake-button:active { background:#953b37; }
+.brake-button[hidden] { display:none; }
+.drive-button { touch-action:none; }
+.game-status { position:fixed; z-index:100; inset:0; display:grid; place-items:center; padding:16px; background:#081629e8; }
+.game-status[hidden] { display:none; }
+.game-status>div { max-width:430px; padding:24px; border-radius:14px; border:1px solid #9fd7ef57; background:#142b42; }
+.game-status strong { font-size:20px; }
+.game-status p { margin:10px 0 22px; color:#d4e9ff; font-size:14px; line-height:1.45; }
+.game-status a { display:inline-block; text-decoration:none; }
+.race-message { white-space:normal; width:max-content; }
