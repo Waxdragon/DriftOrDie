@@ -46,31 +46,43 @@
 .menu-panel-wrap { overscroll-behavior:contain; }
 .home-menu .menu-panel { height:auto; min-height:100%; background:#182942; border-color:var(--rule); border-radius:12px; }
 .menu-hero {
-  padding:clamp(16px,4vw,52px); border:1px solid var(--rule); border-radius:12px;
+  min-width:0; padding:clamp(12px,min(3vw,4dvh),34px); overflow:visible;
+  justify-content:safe center; gap:clamp(6px,1.25dvh,12px);
+  border:1px solid var(--rule); border-radius:12px;
   background:linear-gradient(90deg,#07192df2 0%,#0b233bd9 48%,#0e28445e),
              linear-gradient(0deg,#09192c 0%,transparent 65%),
              url('./media/coastal-menu.webp') 61% center / cover no-repeat #122c46;
 }
 .menu-badge { max-width:100%; border-radius:4px; background:#091727; color:var(--aqua); font-size:clamp(8px,1vw,11px); }
 .menu-badge span { color:#e6ff73; padding:0 .2em; }
-.menu-hero h1 { margin:18px 0 12px; font-size:clamp(42px,6.9vw,108px); line-height:.86; letter-spacing:-.065em; font-style:italic; text-transform:uppercase; }
+.menu-hero > * { flex:none; }
+.menu-hero h1 { margin:0; font-size:clamp(28px,min(6.1vw,11dvh),112px); line-height:1.04; letter-spacing:-.055em; font-style:italic; text-transform:uppercase; overflow-wrap:anywhere; }
 .menu-hero h1 em { display:block; font-style:inherit; color:var(--acid); }
-.menu-hero p { color:#e1ebf7; max-width:32ch; }
-.menu-hero .menu-hint { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; color:#e2d7f2; line-height:1.35; }
+.menu-hero p { margin:0; color:#e1ebf7; max-width:36ch; font-size:clamp(11px,1.1vw,14px); line-height:1.35; }
+.menu-hero .menu-hint { display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px; margin:2px 0 0; color:#e2d7f2; line-height:1.35; }
 .menu-hint span { white-space:nowrap; }
 .menu-hint kbd {
   display:inline-block; min-width:19px; padding:2px 4px; border:1px solid #c8b2ee70;
   border-radius:4px; background:#1b1137; color:#f9f3ff; font-family:inherit; font-size:10px;
   font-weight:700; line-height:1.1; text-align:center;
 }
+/* Home fills the viewport but can grow if text or controls need more room. */
+.home-menu:has(.home-panel.active) {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+  padding:clamp(5px,min(1.4vw,1.6dvh),20px); overflow:auto;
+}
+.home-menu:has(.home-panel.active) .menu-shell { flex:1 0 auto; width:100%; height:auto; }
+.home-menu .menu-content:has(.home-panel.active) { flex:1 0 auto; grid-template-rows:auto; }
+.home-menu .menu-panel-wrap:has(.home-panel.active) { overflow:visible; }
 .home-menu .home-panel { height:100%; min-height:0; padding:0; overflow:hidden; }
+.menu-hero .start-race-button { padding:10px clamp(12px,2vw,22px); font-size:clamp(12px,1.2vw,16px); }
 .home-showcase,.home-menu .car-preview-stage,.home-menu .garage-preview-stage {
   position:relative; isolation:isolate; overflow:hidden;
   background:linear-gradient(163deg,transparent 65%,#18283a 65.2%,#0a1426 92%),
              radial-gradient(ellipse at 76% 34%,#c99176 0,transparent 43%),
              linear-gradient(115deg,#1c4076,#36666e 55%,#658f92 94%);
 }
-.home-showcase { flex:1 1 0; min-height:120px; }
+.home-showcase { flex:1 0 auto; min-height:clamp(130px,34dvh,330px); }
 .home-showcase::before,.home-menu .car-preview-stage::before,.home-menu .garage-preview-stage::before {
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:repeating-linear-gradient(128deg,transparent 0 40px,#ffedfb24 41px 43px,transparent 44px 84px);
@@ -126,16 +138,18 @@
 .home-menu .preview-feedback:not([hidden]) { display:grid; position:absolute; inset:0; z-index:2; place-items:center; padding:18px; text-align:center; background:#140d2ce0; color:#fff; font-size:14px; pointer-events:none; }
 @media (max-width:640px) {
   .menu-content { grid-template-columns:1fr; }
-  .home-menu .menu-content:has(.home-panel.active) { grid-template-rows:auto minmax(0,1fr); }
-  .home-menu .menu-hero { min-height:0; }
-  .menu-hero h1 { font-size:clamp(34px,10vw,60px); margin:10px 0; }
+  .home-menu .menu-content:has(.home-panel.active) { grid-template-rows:minmax(min-content,.85fr) minmax(min-content,1.15fr); gap:8px; }
+  .home-menu .menu-hero { min-height:0; padding:10px 12px; }
+  .menu-hero h1 { font-size:clamp(22px,min(8vw,8.5dvh),46px); }
   .menu-hero h1 em { display:inline; }
-  .menu-hero p { margin-bottom:10px; }
-  .menu-hero .menu-hint { margin-top:10px; }
-  .home-menu .home-panel { min-height:224px; }
+  .home-showcase { min-height:clamp(106px,28dvh,215px); }
   .home-menu .menu-shell.cars-focus .preview-car-list,.home-menu .menu-shell.garage-focus .car-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .home-menu .menu-shell.cars-focus .preview-car-choice,.home-menu .menu-shell.garage-focus .car-card { display:flex; flex-direction:column; text-align:center; padding:6px 3px; gap:3px; }
   .home-menu .car-card small,.home-menu .preview-car-choice small { display:none; }
+}
+@media (min-width:500px) and (max-width:640px) and (min-aspect-ratio:4/3) {
+  .home-menu .menu-content:has(.home-panel.active) { grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); grid-template-rows:auto; }
+  .menu-hero h1 em { display:block; }
 }
 @media (max-height:520px) {
   .home-menu { padding:8px; }
@@ -143,24 +157,8 @@
   .menu-topline,.menu-tabs,.home-menu .garage-heading { margin-bottom:7px; }
   .menu-tab { padding:6px 2px; }
   .menu-content { gap:8px; }
-  .menu-hero { padding:12px 16px; }
-  .menu-hero h1 { font-size:clamp(34px,7vw,54px); margin:8px 0; }
-  .menu-hero p,.menu-hint { margin-bottom:6px; margin-top:4px; }
   .home-menu .start-race-button { padding:9px 12px; }
   .home-menu .menu-shell:is(.cars-focus,.garage-focus) :is(.car-preview-stage,.garage-preview-stage) { min-height:clamp(88px,28dvh,150px); }
-}
-/* Keep the car above the fold on short phones; scroll the whole Home view if needed. */
-@media (max-width:640px) and (max-height:520px) {
-  .home-menu:has(.home-panel.active) { display:block; }
-  .home-menu:has(.home-panel.active) .menu-shell { height:auto; margin:auto; }
-  .home-menu .menu-content:has(.home-panel.active) { flex:none; grid-template-rows:auto auto; }
-  .home-menu .menu-panel-wrap:has(.home-panel.active) { overflow:visible; }
-  .home-menu .home-panel { min-height:0; height:auto; }
-  .home-menu .home-showcase { flex:none; height:clamp(124px,32dvh,168px); }
-  .home-menu .menu-hero { padding:10px 12px; }
-  .home-menu .menu-hero h1 { font-size:clamp(22px,8vw,36px); }
-  .home-menu .menu-hero p { margin:0 0 6px; }
-  .home-menu .menu-hint { margin:6px 0 0; }
 }
 @media (max-height:440px) and (min-width:540px) {
   .home-menu .menu-shell.cars-focus .preview-car-list { grid-template-columns:repeat(5,minmax(0,1fr)); }
@@ -175,9 +173,16 @@
 .menu-race-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
 .menu-race-actions .start-race-button { flex:none; white-space:nowrap; }
 @media (max-width:380px) {
-  .menu-race-actions { flex-wrap:nowrap; gap:7px; }
+  .menu-race-actions { flex-wrap:nowrap; gap:5px 8px; }
+  .menu-race-actions .track-tour-button { min-width:0; }
+  .menu-race-actions .track-tour-button span { display:none; }
   .menu-tabs { gap:3px; }
   .menu-tab { font-size:8px; letter-spacing:.035em; }
+}
+@media (max-width:470px) and (max-height:500px) {
+  .home-menu:has(.home-panel.active) .menu-shell { padding:7px; }
+  .home-showcase { min-height:clamp(95px,23dvh,120px); }
+  .home-event-strip { padding:6px; }
 }
 .track-tour-button {
   display:block; padding:5px 0; border:0; background:none;
