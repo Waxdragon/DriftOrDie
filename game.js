@@ -487,6 +487,7 @@ function openMenuTab(tab){
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });
   document.querySelectorAll('.menu-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.menuPanel===tab));
+  byId('homeMenu').scrollTop=0;
   document.querySelector('.menu-panel-wrap').scrollTop=0;
   if(tab==='home')byId('homeShowcase').append(garagePreviewCanvas);
   if(tab==='garage')previewGarageStage.prepend(garagePreviewCanvas);
