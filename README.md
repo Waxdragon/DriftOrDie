@@ -12,9 +12,13 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-## OpenStreetMap context
+## Coastal Cup circuit
 
-`map.osm` is an OpenStreetMap extract of the supplied Chennai/Abhiramapuram area. The game renders mapped streets as scenery around the custom circuit. OSM building blocks are not rendered. The cars, boosts, HUD, and track markings remain custom game content. Map attribution is shown in the game: © OpenStreetMap contributors.
+The closed circuit runs through the Beachfront Sweep, Marina S-Bends, and Lighthouse Hairpin. **Watch Track Intro** on Home plays a four-second, skippable in-engine tour. **Start Race** still goes straight to the grid. The separate [MP4 tour](media/coastal-cup-track-intro.mp4) is not loaded by the game. The **Weather** tab shows live Marina and Lighthouse camera views of the actual track; the weather you choose there carries into the race without changing grip.
+
+## Optional OpenStreetMap context
+
+The circuit does not require map data. If you supply a local `map.osm` extract in the project root, open `http://localhost:8000/?osm=1` to show its streets outside the driving surface. Building footprints are not rendered and map loading does not reset the race. Attribution appears when streets are shown: © OpenStreetMap contributors.
 
 The OSM data is available under the OpenStreetMap ODbL license. See <https://www.openstreetmap.org/copyright> for attribution and license details.
 
