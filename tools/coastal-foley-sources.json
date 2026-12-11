@@ -1,6 +1,7 @@
 {
   "engine-loop": {"source":"Racing Car Engine Sound Loops", "author":"domasx2; public-domain pdsounds.org source", "page":"racing-car-engine-sound-loops", "file":"loop_1_0.wav", "description":"Steady close-miked sports-car engine at low RPM, loopable, no other vehicles, no music"},
   "garage-rev": {"source":"Car Acceleration", "author":"mikeask", "page":"car-acceleration", "file":"car%20acceleration.ogg", "description":"Isolated sports-car throttle blip, growl rising and falling back to idle, no music"},
+  "menu-throttle": {"source":"Lotus Elise start rev idle.aif", "author":"victormalloy", "license":"CC0 1.0", "pageUrl":"https://freesound.org/people/victormalloy/sounds/113205/", "url":"https://cdn.freesound.org/previews/113/113205_137116-hq.mp3", "file":"113205_137116-hq.mp3"},
   "coastal-wind": {"source":"Mild Wind Background Noise", "author":"Bashar3A", "page":"mild-wind-background-noise", "file":"wind%20background%20noise%202_01.mp3", "description":"Soft steady seaside breeze, no whistling, no music, suitable for looping"},
   "surf": {"source":"Beach Ocean Waves", "author":"jasinski; packaged by qubodup", "page":"beach-ocean-waves", "file":"wave_01_cc0-18363__jasinski__alkaibeach.flac", "description":"A distant gentle wave washing onto a beach, no voices, birds or music, suitable for looping"},
   "rain": {"source":"amb rain loop 1", "author":"Kresiek The Furry", "page":"amb-rain-loop-1", "file":"amb_rain_loop_1.ogg", "description":"Steady soft rain hitting paved road, no wind, thunder or music, suitable for looping"},

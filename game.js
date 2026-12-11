@@ -3,7 +3,7 @@ import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import { TRACK_HALF_WIDTH, TOUR_SECONDS, TOUR_LABELS, createCoastalCircuit, sampleCircuit, buildCircuitSurface, buildCircuitScenery, tourView } from './circuit.js?v=coastal-sectors-v1';
 import { buildShowroomModel, frameTurntable, showroomCars } from './showroom.js?v=showroom-zoom-v99';
 
-import {createRaceAudio} from './audio.js?v=coastal-foley-v1';
+import {createRaceAudio} from './audio.js?v=lotus-throttle-v1';
 import {bindSettings,loadSettings} from './settings.js?v=1';
 
 const frame=document.querySelector('.game-frame');

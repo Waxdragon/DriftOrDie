@@ -97,7 +97,8 @@ def synth(key, t):
 def source_asset(info, cache):
     asset = cache / info['file']
     if not asset.is_file():
-        with urllib.request.urlopen('https://opengameart.org/sites/default/files/' + info['file'], timeout=25) as response:
+        url = info.get('url', 'https://opengameart.org/sites/default/files/' + info['file'])
+        with urllib.request.urlopen(url, timeout=45) as response:
             asset.write_bytes(response.read())
     if 'member' in info:
         with zipfile.ZipFile(asset) as pack:
@@ -175,15 +176,30 @@ def scene_mix(directory, clips):
     draft.unlink()
 
 
+def menu_throttle(cache):
+    asset = source_asset(SOURCES['menu-throttle'], cache)
+    output = ROOT / 'media/coastal-foley/menu/lotus-throttle.mp3'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    sp.run(['ffmpeg', '-v', 'error', '-y', '-ss', '16.34', '-i', str(asset), '-t', '2.20',
+            '-af', 'highpass=f=42,bass=g=1.5:f=110,volume=4dB,alimiter=limit=0.77:level=false:latency=1,'
+                   'afade=t=in:st=0:d=0.04,afade=t=out:st=1.94:d=0.26',
+            '-ar', str(RATE), '-ac', '1', '-b:a', '128k', str(output)], check=True)
+    print('menu: recorded Lotus Elise throttle preview', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, default=Path('/tmp/coastal-foley-source'))
+    parser.add_argument('--menu-rev-only', action='store_true', help='Rebuild just the live Garage/Cars rev.')
     parser.add_argument('--ai-raw', type=Path, help='Optional reviewed/cropped input WAVs named by cue; needs all 12 to build the AI comparison.')
     args = parser.parse_args()
     if args.ai_raw:
         missing = [cue for cue in CUES if not (args.ai_raw / f'{cue}.wav').is_file()]
         if missing: parser.error('Missing AI source WAVs: ' + ', '.join(missing))
     args.cache.mkdir(parents=True, exist_ok=True)
+    menu_throttle(args.cache)
+    if args.menu_rev_only:
+        return
     packs = {name:{} for name in ('1-code','3-real-recording','4-real-plus-code-mix')}
     if args.ai_raw: packs['2-ai'] = {}
     for key, (length, target_db, overlap) in CUES.items():

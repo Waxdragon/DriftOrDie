@@ -1,6 +1,10 @@
 # Coastal Cup foley
 
-This adapts the production workflow in [the supplied carnival foley reference](../README.md) to a late-afternoon race along the coast. The game uses the hybrid pack. The comparison mixes are for listening only and never load in-game.
+This adapts the production workflow in [the supplied carnival foley reference](../README.md) to a late-afternoon race along the coast. The game uses the hybrid pack for racing. Garage and Cars use a separate recording. The comparison mixes are for listening only and never load in-game.
+
+## Live Garage and Cars throttle
+
+[`lotus-throttle.mp3`](menu/lotus-throttle.mp3) is a 2.20-second excerpt of [Lotus Elise start rev idle.aif](https://freesound.org/people/victormalloy/sounds/113205/) by **victormalloy** on Freesound, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The excerpt preserves the real throttle rise and release to idle. It was trimmed, lightly EQ’d and faded, with no synthesized layer. Both menus, car selection and **Rev Engine** use this sample. Playback pitch varies slightly with the car selection; it is not a recording of each model.
 
 | Approach | 24-second stereo comparison |
 | --- | --- |
@@ -16,7 +20,7 @@ All listed sources are **CC0** on OpenGameArt. The precise download filenames ar
 | Cue | WAV length | Source for the sample layer |
 | --- | ---: | --- |
 | `engine-loop` | 0.60 s, loop | [Racing Car Engine Sound Loops](https://opengameart.org/content/racing-car-engine-sound-loops), domasx2, based on a public-domain pdsounds.org recording |
-| `garage-rev` | 1.48 s | [Car Acceleration](https://opengameart.org/content/car-acceleration), mikeask; cropped and filtered |
+| `garage-rev` | 1.48 s | [Car Acceleration](https://opengameart.org/content/car-acceleration), mikeask; a voice impression, retained only in the comparison packs |
 | `coastal-wind` | 4.00 s, loop | [Mild Wind Background Noise](https://opengameart.org/content/mild-wind-background-noise), Bashar3A |
 | `surf` | 3.00 s, loop | [Beach Ocean Waves](https://opengameart.org/content/beach-ocean-waves), jasinski, packaged by qubodup |
 | `rain` | 4.00 s, loop | [amb rain loop 1](https://opengameart.org/content/amb-rain-loop-1), Kresiek The Furry |
@@ -30,7 +34,7 @@ All listed sources are **CC0** on OpenGameArt. The precise download filenames ar
 
 WAVs are 48 kHz, 16-bit PCM; short cues and the engine are mono, ambience and mixes are stereo. Each cue is RMS-matched across approaches. The atmosphere beds use 0.5-second crossfades; the short engine loop uses 65 ms. The 24-second comparison mixes target −24 LUFS and use only cues from their own folder. Mix timeline: grid, pull away, coast, rain, lap, nitro and finish. These are first-pass mixes; measurements do not replace a listening pass.
 
-In the game, the engine pitch and tone follow speed, gear and throttle. Wind increases with speed; surf stays low; rain is only audible when selected. Garage/Cars play the rev preview. Master, Engine, Effects and the mute switch still work. Missing or slow samples never delay starting or driving; synthesized engine and action sounds remain available.
+In the game, the engine pitch and tone follow speed, gear and throttle. Wind increases with speed; surf stays low; rain is only audible when selected. Garage/Cars play the separate Lotus Elise preview. Master, Engine, Effects and the mute switch still work. Missing or slow samples never delay starting or driving; synthesized engine and action sounds remain available.
 
 ## Rebuild
 
@@ -38,6 +42,8 @@ From the project root, with Python (NumPy and SciPy) and FFmpeg:
 
 ```sh
 python3 tools/build-coastal-foley.py
+# Rebuild just the live throttle recording:
+python3 tools/build-coastal-foley.py --menu-rev-only
 ```
 
 Sources are cached under `/tmp/coastal-foley-source` by default. When an AI provider is available, use the `description` for each cue in the manifest, trim and review the twelve raw WAVs, then pass `--ai-raw /path/to/reviewed-wavs` to build the additional comparison set. The build script does not make paid model requests.

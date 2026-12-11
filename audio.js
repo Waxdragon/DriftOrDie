@@ -1,5 +1,7 @@
 // Optional local foley samples with a synthesized fallback. No playback before a user gesture.
 const foleyRoot=new URL('./media/coastal-foley/4-real-plus-code-mix/',import.meta.url);
+const previewRev='lotus-throttle';
+const previewRevUrl=new URL('./media/coastal-foley/menu/lotus-throttle.mp3?v=1',import.meta.url);
 const sampleCues={
   tab:['menu-select',.27],select:['menu-select',.41],grid:['grid',.60],
   lane:['lane-swish',.48],boost:['nitro',.66],lap:['lap',.57],finish:['finish',.64],shift:['gear-shift',.34],
@@ -24,24 +26,31 @@ export function createRaceAudio(){
   try{muted=localStorage.getItem(preferenceKey)==='1';}catch{}
   let visible=!document.hidden,context=null,master=null,motorBus=null,fxBus=null,noise=null,engine=null,resuming=false,unavailable=false;
   let engineMode='off',lastDriveUpdate=-Infinity,carPitch=1,masterLevel=1,motorLevel=1,fxLevel=1;
-  let previewVoice=null,lastGear=0,lastShift=-Infinity,downloading=0,racePrepared=false;
-  const buffers=new Map(),requested=new Set(),queue=[],ambience=new Map();
+  let previewVoice=null,previewTicket=0,lastGear=0,lastShift=-Infinity,downloading=0,racePrepared=false;
+  const buffers=new Map(),requests=new Map(),queue=[],ambience=new Map();
 
+  function requestSample(name){
+    if(!requests.has(name)){
+      requests.set(name,new Promise(resolve=>queue.push({name,resolve})));
+      pumpDownloads();
+    }
+    return requests.get(name);
+  }
   function loadSamples(...names){
     if(!context||muted||!visible)return;
-    for(const name of names)if(!requested.has(name)){requested.add(name);queue.push(name);}
-    pumpDownloads();
+    for(const name of names)requestSample(name);
   }
   function pumpDownloads(){
     while(visible&&!muted&&downloading<3&&queue.length){
-      const name=queue.shift(),abort=new AbortController();
-      const deadline=setTimeout(()=>abort.abort(),6500);
+      const {name,resolve}=queue.shift(),abort=new AbortController();
+      const deadline=setTimeout(()=>abort.abort(),name===previewRev?1700:6500);
+      const url=name===previewRev?previewRevUrl:new URL(`${name}.wav`,foleyRoot);
       downloading++;
-      fetch(new URL(`${name}.wav`,foleyRoot),{signal:abort.signal})
+      fetch(url,{signal:abort.signal})
         .then(response=>{if(!response.ok)throw Error(`Audio HTTP ${response.status}`);return response.arrayBuffer();})
         .then(data=>context.decodeAudioData(data))
         .then(buffer=>buffers.set(name,buffer)).catch(()=>{})
-        .finally(()=>{clearTimeout(deadline);downloading--;pumpDownloads();});
+        .finally(()=>{clearTimeout(deadline);resolve();downloading--;pumpDownloads();});
     }
   }
   function prepareRace(weather){
@@ -74,7 +83,7 @@ export function createRaceAudio(){
       const limiter=context.createDynamicsCompressor();
       limiter.threshold.value=-15;limiter.knee.value=14;limiter.ratio.value=4;
       master.connect(limiter).connect(context.destination);
-      loadSamples('menu-select');
+      loadSamples(previewRev,'menu-select');
     }
     pumpDownloads();
     if(context.state!=='running'&&!resuming){
@@ -139,6 +148,7 @@ export function createRaceAudio(){
   }
   function stopEngine(){
     if(!context||engineMode==='off')return;
+    previewTicket++;
     const now=context.currentTime;
     stopPreview(now);
     if(engine){
@@ -155,14 +165,21 @@ export function createRaceAudio(){
   }
   function rev(pitch=1){
     if(!canPlay())return;
-    const now=context.currentTime;
-    loadSamples('garage-rev');stopPreview(now);
+    const ticket=++previewTicket;
+    stopPreview(context.currentTime);
     engineMode='preview';
-    previewVoice=sample('garage-rev',motorBus,.76,pitch);
-    if(previewVoice){
-      if(engine)target(engine.volume.gain,0,now,.035);
-      return;
-    }
+    const playRev=()=>{
+      if(ticket!==previewTicket||engineMode!=='preview'||!canPlay())return;
+      const now=context.currentTime;
+      previewVoice=sample(previewRev,motorBus,.90,pitch);
+      if(previewVoice){
+        if(engine)target(engine.volume.gain,0,now,.035);
+      }else synthRev(pitch,now);
+    };
+    // Wait for the tiny recording on the first visit instead of immediately playing the old synth.
+    if(buffers.has(previewRev))playRev();else requestSample(previewRev).then(playRev);
+  }
+  function synthRev(pitch,now){
     const {motor,idle,filter,volume,synth}=getEngine();
     synth.gain.setValueAtTime(1,now);
     for(const param of [motor.frequency,idle.frequency,filter.frequency,volume.gain])hold(param,now);

@@ -50,7 +50,7 @@ Open **Settings** (⚙) from the main menu to choose a chase camera, graphics pr
 - Lanes 3 and 4 are reserved for the red AI rival as a visual opponent placeholder.
 - Collect blue speed boosts for an instant speed increase and yellow nitro pickups for a temporary speed burst.
 - Click **Reset** to repeat the playtest.
-- Opening Garage or Cars plays a short rev. **Rev Engine** replays it and **♫** mutes menu and race audio. The game loads its local [Coastal Cup foley pack](media/coastal-foley/README.md) only after interaction and falls back to synthesis while a cue loads or if a file is missing.
+- Opening Garage or Cars plays a short throttle recording from a real Lotus Elise. **Rev Engine** replays it and **♫** mutes menu and race audio. The [audio credits](media/coastal-foley/README.md) list the source. Audio loads after interaction, with synthesized cues if a file is missing.
 - The close chase camera keeps the moving car visible as the 3D course passes around it.
 
 Team multiplayer can be reconsidered after the visual/game-design prototype has been reviewed.
