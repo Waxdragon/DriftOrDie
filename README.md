@@ -44,11 +44,16 @@ The car follows the circuit automatically; steering input changes lanes rather t
 - **Home:** preview the equipped car, check the selected event and weather, watch the track intro, or start a race.
 - **Garage:** choose from five paint variants of the bundled Car Concept: Ocean, Sunset, Emerald, Orange, or Purple GT. Drag the preview to rotate it. These variants share the same driving model.
 - **Cars:** rotate and equip supported optional GLB models. The Nissan GT-R GT3 is preview-only. If a model is still loading, starting a race uses the currently equipped car; if a load fails, select the model again to retry.
+- **Shop (Coastal Customs):** view a style or tune against your current setup. Buy with race coins, then **Equip** to use it. Garage GTs support Marina Motors stripes with a door number and the Gold Runner paint; all playable cars support colored nitro flames and one tune at a time. **Test Nitro** previews the flame without changing the car.
 - **Weather:** choose **Sunset**, **Rain**, or **Snow** and see the live circuit from the **Marina** or **Lighthouse** camera. Weather carries into the race and changes lighting, visibility, and particles, not grip.
 - **Settings (⚙):** select a close, wide, or high chase camera; a Performance, Balanced, or Quality graphics preset; System, Reduced, or Full motion; km/h or mph; and separate Master, Engine, and Effects levels. Performance lowers rendering resolution and disables shadows. Reduced motion removes boost zoom and stops automatic preview rotation.
 - **Auto-throttle:** off by default. When enabled, press **Space** or **Drive** once to engage it. Braking takes priority. Pausing, changing tabs, or leaving the game window releases the input; press **Drive** again to re-engage.
 
 Settings, the separate mute toggle, and the best lap are stored locally in the browser when storage is available. **Reset Defaults** changes the settings only; it does not clear the best lap or unmute the game.
+
+## Coastal Customs economy
+
+Start with **500 coins**. A completed Coastal Sprint pays **200**, and a completed Nitro Run pays **150**; restarting or timing out does not pay. Use **Shop** on the finish screen to spend those coins without reloading. Purchases, equipped parts, and coins are saved in the current browser. Stock setup is always free, and tuned lap records do not overwrite the existing stock record.
 
 ## Audio
 
@@ -63,7 +68,7 @@ Garage and Cars play a short, real **Lotus Elise** throttle recording. **Rev Eng
 | **HTML, CSS, vanilla JavaScript (ES modules)** | Static entry point, responsive menus and HUD, input, and game state. Native browser import maps resolve the vendored Three.js modules. |
 | **Three.js r165 + WebGL 2** | Real-time 3D scene, lighting, shadows, chase cameras, weather, and rotating car previews. The included `GLTFLoader` reads glTF 2.0 binary models (`.glb`). |
 | **Web Audio API** | Local WAV/MP3 playback, synthesized fallback sounds, and volume mixing. |
-| **Web Storage API (`localStorage`)** | Browser-local preferences, mute state, and best lap. No server-side storage. |
+| **Web Storage API (`localStorage`)** | Browser-local preferences, mute state, lap records, and Shop wallet/loadout. No server-side storage. |
 | **Python 3, NumPy, SciPy, FFmpeg** | Optional offline foley asset generation. None are game runtime dependencies. |
 
 | Path | Responsibility |
@@ -71,6 +76,7 @@ Garage and Cars play a short, real **Lotus Elise** throttle recording. **Rev Eng
 | [`index.html`](index.html), [`style.css`](style.css), [`menu.css`](menu.css) | Entry point, startup/error screen, menus, HUD, and responsive layout. |
 | [`game.js`](game.js) | Race loop, input, vehicles, pickups, HUD, chase camera, weather, and optional OSM import. |
 | [`circuit.js`](circuit.js) | Closed route built from straight and cubic Bézier segments, distance-based sampling, road and scenery meshes, and tour cameras. The road and cars use the same route. |
+| [`shop.js`](shop.js), [`customs-paint.js`](customs-paint.js) | Shop catalog, local wallet, equipment selection, and Garage GT livery rendering. |
 | [`showroom.js`](showroom.js) | Optional model catalog, orientation and framing, and geometry batching for compatible meshes. |
 | [`settings.js`](settings.js), [`audio.js`](audio.js) | Preference storage and controls; sound loading, mixing, and synthesis. |
 | [`vendor/`](vendor/), [`assets/models/`](assets/models/), [`media/`](media/) | Local Three.js runtime, bundled vehicle, menu artwork, tour video, and audio. |
@@ -99,7 +105,7 @@ Place a local `map.osm` XML extract with bounds, nodes, and highway ways alongsi
 - **Game does not start:** use the HTTP URL instead of `file://`. If 3D graphics are unavailable, enable hardware acceleration or try another WebGL 2-capable browser. On slower devices, try the **Performance** preset once the menu loads.
 - **No sound:** interact with the page first, then check the **♫** toggle and Settings volume levels.
 - **Car preview is missing:** check the exact GLB filename and its location. The Garage cars still work without those optional files.
-- **Not implemented:** online multiplayer, a competitive opponent, a working shop or currency system, and unlock progression. The Shop, Gold Runner, and Sunset Championship are prototype UI, not playable or purchasable content.
+- **Not implemented:** online multiplayer, a competitive opponent, and event unlock progression. The Garage’s locked Gold Runner car and the Sunset Championship are placeholders. The Gold Runner paint is a separate, purchasable Shop item.
 
 ## Credits
 

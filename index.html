@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=race-ready-v2" />
+  <link rel="stylesheet" href="menu.css?v=coastal-customs-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -55,7 +55,37 @@
             </section>
             <section class="menu-panel garage-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE · 360° PREVIEW</small><strong>Choose your racer</strong></div><b>5 OWNED</b></div><div class="garage-preview-stage"><canvas id="garagePreviewCanvas" aria-label="Rotatable selected default car preview"></canvas><span>DRAG TO ROTATE · 360° VIEW</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Garage car engine">REV ENGINE</button></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card" data-car="green" aria-label="Use Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>USE CAR</b></button><button class="car-card" data-car="orange" aria-label="Use Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>USE CAR</b></button><button class="car-card" data-car="purple" aria-label="Use Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
             <section class="menu-panel" data-menu-panel="events"><div class="garage-heading"><div><small>RACE CALENDAR</small><strong>Choose an event</strong></div><b>3 EVENTS</b></div><div class="event-list"><button class="event-card selected" data-event="coastal"><span>🏁</span><div><strong>Coastal Sprint</strong><small>Five laps · Available now</small></div><b>PLAY</b></button><button class="event-card" data-event="nitro"><span>⚡</span><div><strong>Nitro Run</strong><small>Chain 3 nitros for overdrive</small></div><b>PLAY</b></button><button class="event-card locked"><span>🔒</span><div><strong>Sunset Championship</strong><small>Win one race to unlock</small></div><b>LOCKED</b></button></div></section>
-            <section class="menu-panel" data-menu-panel="shop"><div class="garage-heading"><div><small>STORE</small><strong>Cosmetics & rewards</strong></div><b>🪙 2,450</b></div><div class="shop-grid"><button class="shop-card"><span>🔥</span><strong>Turbo Flame</strong><small>OWNED</small></button><button class="shop-card"><span>🌈</span><strong>Neon Trail</strong><small>800 🪙</small></button><button class="shop-card"><span>🏆</span><strong>Gold Runner</strong><small>5,000 🪙</small></button></div></section>
+            <section class="menu-panel customs-panel" data-menu-panel="shop" aria-labelledby="customs-title">
+              <div class="customs-heading">
+                <div><small>COASTAL CUP / PARTS COUNTER</small><h2 id="customs-title">Coastal <em>Customs</em></h2><p>Change the look. Tune the drive.</p></div>
+                <div class="customs-wallet"><small>YOUR BALANCE</small><strong data-customs-balance></strong><span>Earn coins by finishing races</span></div>
+              </div>
+              <div class="customs-layout">
+                <div class="customs-showcase">
+                  <div class="customs-stage" id="customsStage">
+                    <div class="customs-stage-caption"><small data-customs-status></small><strong data-customs-car></strong></div>
+                  </div>
+                  <div class="customs-stage-controls" aria-label="Car preview controls">
+                    <button type="button" data-customs-view="current" aria-pressed="false">Current</button>
+                    <button type="button" data-customs-view="preview" aria-pressed="true">Preview</button>
+                    <button type="button" data-customs-test aria-pressed="false">⚡ Test Nitro</button>
+                  </div>
+                  <p class="customs-fit" data-customs-fit></p>
+                </div>
+                <div class="customs-counter">
+                  <div class="customs-categories" aria-label="Shop categories"><button type="button" data-customs-category="style" aria-pressed="true">Style</button><button type="button" data-customs-category="performance" aria-pressed="false">Performance</button></div>
+                  <div class="customs-items" data-customs-list aria-label="Available parts"></div>
+                  <div class="customs-details">
+                    <small data-customs-tag></small><h3 data-customs-name></h3><p data-customs-description></p>
+                    <label class="customs-option" data-customs-number-field hidden>Door number <input data-customs-number type="number" min="0" max="99" step="1" inputmode="numeric" /></label>
+                    <label class="customs-option" data-customs-flame-field hidden>Flame color <select data-customs-flame><option value="amber">Sunset Amber</option><option value="violet">Ultraviolet</option><option value="mint">Sea Glass</option></select></label>
+                    <table class="customs-compare" data-customs-compare hidden><caption class="customs-sr">Performance on standard nitro</caption><thead><tr><th scope="col">Stat</th><th scope="col">Current</th><th scope="col">With part</th></tr></thead><tbody><tr><th scope="row">Acceleration</th><td></td><td></td></tr><tr><th scope="row">Top speed</th><td></td><td></td></tr><tr><th scope="row">Nitro time</th><td></td><td></td></tr><tr><th scope="row">Nitro top speed</th><td></td><td></td></tr></tbody></table>
+                    <div class="customs-action"><button type="button" data-customs-buy>Buy</button><button type="button" data-customs-equip hidden>Equip</button><p data-customs-rule></p></div>
+                    <p class="customs-notice" data-customs-notice role="status"></p>
+                  </div>
+                </div>
+              </div>
+            </section>
             <section class="menu-panel weather-panel" data-menu-panel="weather" aria-label="Race weather">
               <div class="garage-heading"><div><small>COASTAL CUP / RACE CONDITIONS</small><strong>Set the race weather</strong></div><b id="weatherStatus" role="status">SUNSET</b></div>
               <div class="weather-preview-stage" id="weatherPreviewStage">
@@ -122,7 +152,7 @@
         <button class="drive-button" id="driveButton">ACCELERATE <kbd>SPACE</kbd></button>
         <button class="lane-button" id="laneRight" aria-label="Move to lane 2"><span>LANE 2</span> ▶</button>
       </div>
-      <div class="utility-actions"><button type="button" class="reset-button brake-button" id="brakeButton" aria-label="Hold to brake" hidden>BRAKE</button><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button></div>
+      <div class="utility-actions"><button type="button" class="reset-button brake-button" id="brakeButton" aria-label="Hold to brake" hidden>BRAKE</button><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button><button type="button" class="reset-button race-shop-button" id="finishShopButton" hidden>SHOP</button></div>
     </section>
   </main>
   <aside class="game-status" id="gameStatus" aria-label="Game status">
@@ -137,7 +167,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=lotus-throttle-v1').catch(error => {
+      import('./game.js?v=coastal-customs-v2').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
