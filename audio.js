@@ -1,7 +1,14 @@
 // Optional local foley samples with a synthesized fallback. No playback before a user gesture.
 const foleyRoot=new URL('./media/coastal-foley/4-real-plus-code-mix/',import.meta.url);
-const previewRev='lotus-throttle';
-const previewRevUrl=new URL('./media/coastal-foley/menu/lotus-throttle.mp3?v=1',import.meta.url);
+const revRoot=new URL('./media/coastal-foley/menu/',import.meta.url);
+// Filename, fallback pitch, fallback filter scale, fallback duration scale.
+const revs={
+  blue:['lotus-throttle',1,1,1],red:['sunset-gt',.76,.80,1.24],green:['emerald-gt',.90,.88,1.08],
+  orange:['orange-gt',1.14,1.12,.92],purple:['purple-gt',1.33,1.20,1.15],
+  lambo:['aventador-sv',1.46,1.32,1.16],ferrari288:['ferrari-288-gto',.98,.86,1.28],
+  roma:['ferrari-roma',1.08,.95,1.04],worksFerrari:['ferrari-f40',1.21,1.13,1.28],
+  nissan:['nissan-gtr-gt3',.94,1.20,1.38],
+};
 const sampleCues={
   tab:['menu-select',.27],select:['menu-select',.41],grid:['grid',.60],
   lane:['lane-swish',.48],boost:['nitro',.66],lap:['lap',.57],finish:['finish',.64],shift:['gear-shift',.34],
@@ -26,7 +33,7 @@ export function createRaceAudio(){
   try{muted=localStorage.getItem(preferenceKey)==='1';}catch{}
   let visible=!document.hidden,context=null,master=null,motorBus=null,fxBus=null,noise=null,engine=null,resuming=false,unavailable=false;
   let engineMode='off',lastDriveUpdate=-Infinity,carPitch=1,masterLevel=1,motorLevel=1,fxLevel=1;
-  let previewVoice=null,previewTicket=0,lastGear=0,lastShift=-Infinity,downloading=0,racePrepared=false;
+  let previewVoice=null,previewRequest=null,previewTicket=0,lastGear=0,lastShift=-Infinity,downloading=0,racePrepared=false;
   const buffers=new Map(),requests=new Map(),queue=[],ambience=new Map();
 
   function requestSample(name){
@@ -43,8 +50,8 @@ export function createRaceAudio(){
   function pumpDownloads(){
     while(visible&&!muted&&downloading<3&&queue.length){
       const {name,resolve}=queue.shift(),abort=new AbortController();
-      const deadline=setTimeout(()=>abort.abort(),name===previewRev?1700:6500);
-      const url=name===previewRev?previewRevUrl:new URL(`${name}.wav`,foleyRoot);
+      const deadline=setTimeout(()=>abort.abort(),6500);
+      const url=new URL(`${name}.wav`,foleyRoot);
       downloading++;
       fetch(url,{signal:abort.signal})
         .then(response=>{if(!response.ok)throw Error(`Audio HTTP ${response.status}`);return response.arrayBuffer();})
@@ -52,6 +59,23 @@ export function createRaceAudio(){
         .then(buffer=>buffers.set(name,buffer)).catch(()=>{})
         .finally(()=>{clearTimeout(deadline);resolve();downloading--;pumpDownloads();});
     }
+  }
+  function cancelPreviewRequest(){
+    if(previewRequest){previewRequest.abort.abort();previewRequest=null;}
+  }
+  function loadPreview(name){
+    if(buffers.has(name))return Promise.resolve();
+    if(previewRequest?.name===name)return previewRequest.done;
+    cancelPreviewRequest();
+    const abort=new AbortController(),request={abort,name};
+    previewRequest=request;
+    const deadline=setTimeout(()=>abort.abort(),1700);
+    request.done=fetch(new URL(`${name}.mp3?v=1`,revRoot),{signal:abort.signal})
+      .then(response=>{if(!response.ok)throw Error(`Rev HTTP ${response.status}`);return response.arrayBuffer();})
+      .then(data=>context.decodeAudioData(data))
+      .then(buffer=>{if(!abort.signal.aborted)buffers.set(name,buffer);}).catch(()=>{})
+      .finally(()=>{clearTimeout(deadline);if(previewRequest===request)previewRequest=null;});
+    return request.done;
   }
   function prepareRace(weather){
     if(!context||muted||!visible)return;
@@ -83,7 +107,8 @@ export function createRaceAudio(){
       const limiter=context.createDynamicsCompressor();
       limiter.threshold.value=-15;limiter.knee.value=14;limiter.ratio.value=4;
       master.connect(limiter).connect(context.destination);
-      loadSamples(previewRev,'menu-select');
+      loadSamples('menu-select');
+      loadPreview(revs.blue[0]);
     }
     pumpDownloads();
     if(context.state!=='running'&&!resuming){
@@ -147,6 +172,7 @@ export function createRaceAudio(){
     previewVoice.source.stop(now+.08);previewVoice=null;
   }
   function stopEngine(){
+    cancelPreviewRequest();
     if(!context||engineMode==='off')return;
     previewTicket++;
     const now=context.currentTime;
@@ -163,23 +189,23 @@ export function createRaceAudio(){
     ambience.clear();
     engineMode='off';lastDriveUpdate=-Infinity;lastGear=0;lastShift=-Infinity;
   }
-  function rev(pitch=1){
+  function rev(car='blue'){
     if(!canPlay())return;
-    const ticket=++previewTicket;
-    stopPreview(context.currentTime);
+    const [name,pitch,tone,length]=Object.hasOwn(revs,car)?revs[car]:revs.blue;
+    const ticket=++previewTicket,now=context.currentTime;
+    stopPreview(now);
+    if(engine)target(engine.volume.gain,0,now,.035);
+    if(previewRequest?.name!==name)cancelPreviewRequest();
     engineMode='preview';
     const playRev=()=>{
       if(ticket!==previewTicket||engineMode!=='preview'||!canPlay())return;
-      const now=context.currentTime;
-      previewVoice=sample(previewRev,motorBus,.90,pitch);
-      if(previewVoice){
-        if(engine)target(engine.volume.gain,0,now,.035);
-      }else synthRev(pitch,now);
+      previewVoice=sample(name,motorBus,.90);
+      if(!previewVoice)synthRev(pitch,tone,length,context.currentTime);
     };
-    // Wait for the tiny recording on the first visit instead of immediately playing the old synth.
-    if(buffers.has(previewRev))playRev();else requestSample(previewRev).then(playRev);
+    // Play just the latest selection. Missing assets fall back without touching race audio.
+    if(buffers.has(name))playRev();else loadPreview(name).then(playRev);
   }
-  function synthRev(pitch,now){
+  function synthRev(pitch,tone,length,now){
     const {motor,idle,filter,volume,synth}=getEngine();
     synth.gain.setValueAtTime(1,now);
     for(const param of [motor.frequency,idle.frequency,filter.frequency,volume.gain])hold(param,now);
@@ -189,10 +215,10 @@ export function createRaceAudio(){
       [.42,118,950,.30],[.56,142,1320,.31],[.73,83,600,.19],[1.05,46,295,0],
     ];
     for(const [seconds,hz,cutoff,gain] of stages){
-      const at=now+seconds;
+      const at=now+seconds*length;
       motor.frequency.linearRampToValueAtTime(hz*pitch,at);
       idle.frequency.linearRampToValueAtTime(hz*pitch*.5,at);
-      filter.frequency.linearRampToValueAtTime(cutoff,at);
+      filter.frequency.linearRampToValueAtTime(cutoff*tone,at);
       volume.gain.linearRampToValueAtTime(gain,at);
     }
   }
