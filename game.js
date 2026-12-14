@@ -1,12 +1,13 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
-import { TRACK_HALF_WIDTH, TOUR_SECONDS, TOUR_LABELS, createCoastalCircuit, sampleCircuit, buildCircuitSurface, buildCircuitScenery, tourView } from './circuit.js?v=golden-hour-v2';
+import { TRACK_HALF_WIDTH, TOUR_SECONDS, TOUR_LABELS, createCoastalCircuit, sampleCircuit, buildCircuitSurface, buildCircuitScenery, tourView } from './circuit.js?v=winter-lights-v1';
+import {createPrecipitation} from './precipitation.js?v=1';
 import {createContactShadow,createJet,createRaceLighting} from './race-look.js?v=2';
 import { buildShowroomModel, frameTurntable, showroomCars } from './showroom.js?v=showroom-zoom-v99';
 
 import {createRaceAudio} from './audio.js?v=showroom-revs-v1';
 import {bindSettings,loadSettings} from './settings.js?v=1';
-import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,tuneFor} from './shop.js?v=1';
+import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tuneFor} from './shop.js?v=1';
 import {applyCustomsPaint} from './customs-paint.js?v=2';
 import {bindDuel,duelResults} from './multiplayer.js?v=2';
 import {createSoloRival,soloRaceResult} from './rival.js?v=1';
@@ -90,10 +91,18 @@ function turntableShadow(stage){
 }
 const previewShadow=turntableShadow(previewScene),garageShadow=turntableShadow(garagePreviewScene);
 byId('homeShowcase').append(garagePreviewCanvas);
-const weatherPreviewStage=byId('weatherPreviewStage');
-const weatherPreviewCamera=new THREE.PerspectiveCamera(53,1,.1,1100);
+const trackPreviewStages={events:byId('eventPreviewStage'),weather:byId('weatherPreviewStage')};
+const trackPreviewCamera=new THREE.PerspectiveCamera(53,1,.1,1100);
 const weatherViews={marina:1.62,lighthouse:2.68};
-let weatherView='marina',weatherPreviewDirty=true,weatherPreviewDelta=0;
+const events={
+  coastal:{name:'Coastal Sprint',laps:LAP_COUNT,view: .56,shot:'SECTOR 01 / BEACHFRONT SWEEP',description:'Five laps, one red rival. Pick your line through the Marina S-bends and fight for the flag.'},
+  nitro:{name:'Nitro Run',laps:3,view:1.62,shot:'SECTOR 02 / MARINA S-BENDS',description:'Catch the next nitro within three seconds to build a chain. Three in a row kicks in Overdrive.'},
+  winter:{name:'Winter Lights Cup',laps:3,view:3.46,shot:'FESTIVAL EDITION / STARTING GRID',description:'Race three laps through falling snow, past a lit gantry and festive trackside lanterns. Snow changes visibility, not grip.'},
+};
+// A seasonal preset overrides the live race, not the player's Weather selection.
+const raceWeather=()=>duel?'sunset':raceMode==='winter'?'snow':weatherMode;
+const previewPaused={weather:false,events:false};
+let weatherView='marina',trackPreviewDirty=true,trackPreviewDelta=0,eventPreviewTime=0,lastPreviewReduced;
 const garageNames={blue:'Ocean GT',red:'Sunset GT',green:'Emerald GT',orange:'Orange GT',purple:'Purple GT'};
 let garageColor='blue';
 
@@ -181,23 +190,16 @@ box(6,.45,1.6,new THREE.MeshStandardMaterial({color:'#f2f1df'}),-105,.2,-118);bo
 // Replace the fictional beach scene with the supplied real-world OSM district.
 const legacyWorld=scene.children.filter(child=>!child.isLight);legacyWorld.forEach(child=>child.visible=false);
 const lighting=createRaceLighting(scene);
-const weatherRoot=new THREE.Group();weatherRoot.renderOrder=30;weatherRoot.frustumCulled=false;scene.add(weatherRoot);const weatherParticles={rain:null,snow:null};
-function createWeatherParticles(){const rainPositions=new Float32Array(900*6);for(let i=0;i<900;i++){const x=(Math.random()-.5)*300,y=Math.random()*90+8,z=(Math.random()-.5)*600;rainPositions[i*6]=x;rainPositions[i*6+1]=y;rainPositions[i*6+2]=z;rainPositions[i*6+3]=x+1.2;rainPositions[i*6+4]=y-5.5;rainPositions[i*6+5]=z+1.2;}const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.Float32BufferAttribute(rainPositions,3));const rain=new THREE.LineSegments(rainGeometry,new THREE.LineBasicMaterial({color:'#9fc7dd',transparent:true,opacity:.5,depthWrite:false}));rain.visible=false;weatherRoot.add(rain);weatherParticles.rain={mesh:rain,positions:rainPositions};const snowPositions=new Float32Array(1200*3);for(let i=0;i<1200;i++){snowPositions[i*3]=(Math.random()-.5)*300;snowPositions[i*3+1]=Math.random()*90-5;snowPositions[i*3+2]=(Math.random()-.5)*600;}const snowGeometry=new THREE.BufferGeometry();snowGeometry.setAttribute('position',new THREE.Float32BufferAttribute(snowPositions,3));const snow=new THREE.Points(snowGeometry,new THREE.PointsMaterial({color:'#ffffff',size:1.25,transparent:true,opacity:.9,depthWrite:false,sizeAttenuation:true}));snow.visible=false;weatherRoot.add(snow);weatherParticles.snow={mesh:snow,positions:snowPositions};}
+const precipitation=createPrecipitation(scene);
 const weatherPresets={
   sunset:{name:'Sunset',detail:'Golden hour',summary:'Golden light · soft sea haze',top:'#326e9a',horizon:'#efb888',fog:'#d4bbb0',near:112,far:610,cloud:'#f6cfb8',cloudOpacity:.76,sun:1,light:3.05,key:'#ffe0b6',fill:.80,skyFill:'#a1cbea',ambient:1.47,wet:0,sea:1},
-  rain:{name:'Rain',detail:'Wet road · low visibility',summary:'Driving rain · wet asphalt sheen',top:'#25374f',horizon:'#7d94a8',fog:'#7890a2',near:80,far:465,cloud:'#485970',cloudOpacity:.85,sun:0,light:1.22,key:'#dce9ff',fill:.46,skyFill:'#9bb1c8',ambient:1.55,wet:1,sea:.62},
-  snow:{name:'Snow',detail:'Falling flurries',summary:'Snow flurries · cool overcast',top:'#7f9bb4',horizon:'#e4eef7',fog:'#bacbd9',near:102,far:550,cloud:'#eef5ff',cloudOpacity:.82,sun:.09,light:1.55,key:'#eef5ff',fill:.58,skyFill:'#c2d9ef',ambient:1.70,wet:.15,sea:.76},
+  rain:{name:'Rain',detail:'Wet road · low visibility',summary:'Wind-driven rain · wet asphalt sheen',top:'#25374f',horizon:'#7d94a8',fog:'#7890a2',near:80,far:465,cloud:'#485970',cloudOpacity:.85,sun:0,light:1.22,key:'#dce9ff',fill:.46,skyFill:'#9bb1c8',ambient:1.55,wet:1,sea:.62},
+  snow:{name:'Snow',detail:'Falling flurries',summary:'Drifting flakes · frosted verges',top:'#7f9bb4',horizon:'#e4eef7',fog:'#bacbd9',near:102,far:550,cloud:'#eef5ff',cloudOpacity:.82,sun:.09,light:1.55,key:'#eef5ff',fill:.58,skyFill:'#c2d9ef',ambient:1.70,wet:.15,sea:.76},
 };
 function applyWeather(mode){
   const preset=weatherPresets[mode];
   if(!preset)return;
   weatherMode=mode;
-  lighting.apply(preset);
-  scene.fog.color.set(preset.fog);scene.fog.near=preset.near;scene.fog.far=preset.far;
-  roadFinish.setWet(preset.wet);trackLandmarks.userData.seaLight.value=preset.sea;
-  weatherRoot.visible=mode!=='sunset';
-  weatherParticles.rain.mesh.visible=mode==='rain';
-  weatherParticles.snow.mesh.visible=mode==='snow';
   for(const card of document.querySelectorAll('.weather-card')){
     const selected=card.dataset.weather===mode;
     card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));
@@ -205,12 +207,22 @@ function applyWeather(mode){
   byId('weatherStatus').textContent=preset.name.toUpperCase();
   byId('weatherPreviewLabel').textContent=preset.name;
   byId('weatherPreviewSummary').textContent=preset.summary;
-  byId('homeWeatherName').textContent=preset.name;
-  byId('homeWeatherDetail').textContent=preset.detail;
-  weatherPreviewDirty=true;
+  syncEventPanel();
+  syncPreviewControls();
+  trackPreviewDirty=true;
 }
-function updateWeather(now,dt){if(weatherMode==='sunset')return;if(weatherMode==='rain'){const p=weatherParticles.rain.positions;for(let i=0;i<p.length;i+=6){p[i+1]-=82*dt;p[i+4]-=82*dt;p[i]+=3*dt;p[i+3]+=3*dt;if(p[i+1]<-6){const x=(Math.random()-.5)*300,z=(Math.random()-.5)*600,y=Math.random()*85+55;p[i]=x;p[i+1]=y;p[i+2]=z;p[i+3]=x+1.2;p[i+4]=y-5.5;p[i+5]=z+1.2;}}weatherParticles.rain.mesh.geometry.attributes.position.needsUpdate=true;}else{const p=weatherParticles.snow.positions;for(let i=0;i<p.length;i+=3){p[i+1]-=7*dt;p[i]+=Math.sin(now*.001+i)*.018;p[i+2]+=Math.cos(now*.001+i)*.012;if(p[i+1]<-3){p[i]=(Math.random()-.5)*300;p[i+1]=Math.random()*85+55;p[i+2]=(Math.random()-.5)*600;}}weatherParticles.snow.mesh.geometry.attributes.position.needsUpdate=true;}}
-createWeatherParticles();weatherRoot.position.set(0,0,-200);
+let drawnWeather,drawnFestival;
+function setSceneConditions(mode,festival){
+  if(drawnWeather!==mode){
+    const preset=weatherPresets[mode];
+    lighting.apply(preset);
+    scene.fog.color.set(preset.fog);scene.fog.near=preset.near;scene.fog.far=preset.far;
+    roadFinish.setWet(preset.wet);trackLandmarks.userData.seaLight.value=preset.sea;
+    trackLandmarks.userData.frost.value=Number(mode==='snow');
+    drawnWeather=mode;
+  }
+  if(drawnFestival!==festival){trackLandmarks.userData.setFestival(festival);drawnFestival=festival;}
+}
 const trackRoot=new THREE.Group();scene.add(trackRoot);
 const circuit=createCoastalCircuit(),trackLength=circuit.length;
 GOAL=Math.round(trackLength);
@@ -310,7 +322,9 @@ function fitRaceShadow(car,width,length){
   shadow.fit(width,length,tires);
 }
 for(const car of raceContacts.keys())fitRaceShadow(car,2.55,5.45);
-function drawRaceScene(view){
+function drawRaceScene(view,dt,{mode=raceWeather(),festival=!duel&&raceMode==='winter'}={}){
+  setSceneConditions(mode,festival);
+  precipitation.update(mode,dt,settings.graphics,reducedMotion.matches);
   lighting.aim(view);
   for(const [car,shadow] of raceContacts)shadow.follow(car);
   renderer.render(scene,view);
@@ -340,7 +354,6 @@ function positionCarsOnTrack(){
 }
 positionCarsOnTrack();
 rebuildRoutePickups();
-byId('homeEventDetails').textContent=`${LAP_COUNT} laps · ${GOAL.toLocaleString('en-US')} m circuit`;
 let turboFx=createTurboFx(playerCar);
 function createTurboFx(parent,hardware=true){
   const root=new THREE.Group();root.renderOrder=20;parent.add(root);
@@ -562,22 +575,21 @@ function resizeTurntable(viewRenderer,viewCamera,bounds){
   if(bounds)frameTurntable(viewCamera,bounds,width/height,menuTab==='home' ? .87 : .96);
   else{viewCamera.aspect=width/height;viewCamera.updateProjectionMatrix();}
 }
-function dockWeatherCanvas(inWeather){
+function dockTrackCanvas(tab){
   const canvas=renderer.domElement;
-  const parent=inWeather?weatherPreviewStage:frame;
+  const parent=trackPreviewStages[tab]||frame;
   if(canvas.parentElement===parent)return;
   parent.prepend(canvas);
-  canvas.setAttribute('aria-label',inWeather?'Live preview of weather on the Coastal Cup circuit':'3D beachside racing course');
-  if(!inWeather)weatherRoot.position.set(0,0,-200);
-  weatherPreviewDirty=true;
+  canvas.setAttribute('aria-label',tab==='events'?'Live race event preview':tab==='weather'?'Live weather on the Coastal Cup circuit':'3D beachside racing course');
+  trackPreviewDirty=true;trackPreviewDelta=0;
 }
 function resize(){
-  const previewingWeather=renderer.domElement.parentElement===weatherPreviewStage;
-  const {width,height}=(previewingWeather?weatherPreviewStage:frame).getBoundingClientRect();
+  const stage=renderer.domElement.parentElement;
+  const {width,height}=stage.getBoundingClientRect();
   if(width>0&&height>0){
-    const activeCamera=previewingWeather?weatherPreviewCamera:camera;
+    const activeCamera=stage===frame?camera:trackPreviewCamera;
     renderer.setSize(width,height,false);activeCamera.aspect=width/height;activeCamera.updateProjectionMatrix();
-    weatherPreviewDirty=true;
+    trackPreviewDirty=true;
   }
   if(!menuOpen)return;
   if(menuTab==='cars')resizeTurntable(previewRenderer,previewCamera,showroomCars[previewSelectedCar].bounds);
@@ -595,7 +607,7 @@ function applySettings(key){
   if(!key||key.endsWith('Volume'))gameAudio.setMix(settings.masterVolume/100,settings.engineVolume/100,settings.effectsVolume/100);
   if(!key||key==='motion'){
     document.documentElement.dataset.motion=settings.motion;
-    weatherPreviewDirty=true;
+    syncPreviewControls();trackPreviewDirty=true;
   }
   if(!key||key==='autoThrottle'){
     autoThrottleEngaged=false;
@@ -643,7 +655,7 @@ function beginRace(){
     turboFx=createTurboFx(playerCar);
   }
   applyRaceOutfit();
-  dockWeatherCanvas(false);
+  dockTrackCanvas();
   positionCarsOnTrack();
   byId('rivalHud').hidden=Boolean(duel);updateHud();
   camera.fov=chaseProfiles[settings.camera].fov;
@@ -654,7 +666,7 @@ function beginRace(){
   byId('homeMenu').inert=true;
   byId('driveButton').focus({preventScroll:true});
   resize();
-  gameAudio.stopEngine();gameAudio.setCarPitch(carPitch[selectedCar]??1);gameAudio.play('grid');gameAudio.prepareRace(weatherMode);
+  gameAudio.stopEngine();gameAudio.setCarPitch(carPitch[selectedCar]??1);gameAudio.play('grid');gameAudio.prepareRace(raceWeather());
   setMessage(`${usingEquippedCar?'Using equipped car. ':''}${readyToDriveText()}`,3500);
 }
 function revPreviewCar(){
@@ -689,7 +701,7 @@ function openMenuTab(tab){
     byId('customsStage').prepend(garagePreviewCanvas);
     customsUI.open();
   }
-  dockWeatherCanvas(tab==='weather');
+  dockTrackCanvas(tab);
   if(tab==='cars'){
     if(!showroomCars[previewSelectedCar].error)loadShowroomCar(previewSelectedCar);
     showPreviewCar(previewSelectedCar);
@@ -700,7 +712,32 @@ function openMenuTab(tab){
     else{gameAudio.stopEngine();gameAudio.play('tab');}
   }
 }
-function selectEvent(mode){gameAudio.play('select');raceMode=mode;activeLapCount=mode==='nitro'?3:LAP_COUNT;byId('homeEventName').textContent=mode==='nitro'?'Nitro Run':'Coastal Sprint';byId('homeEventDetails').textContent=mode==='nitro'?'3 laps · chain nitro pickups':`${LAP_COUNT} laps · ${GOAL.toLocaleString('en-US')} m circuit`;timeLeft=RACE_SECONDS*activeLapCount;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;document.querySelectorAll('.event-card[data-event]').forEach(card=>card.classList.toggle('selected',card.dataset.event===mode));rebuildRoutePickups();updateHud();setMessage(mode==='nitro'?'Nitro Run selected — chain 2 or 3 nitros for super boost!':'Coastal Sprint selected.',1800);}
+function syncEventPanel(){
+  const event=events[raceMode],preset=weatherPresets[raceWeather()];
+  byId('homeEventName').textContent=byId('eventPreviewTitle').textContent=event.name;
+  byId('homeEventDetails').textContent=raceMode==='nitro'?'3 laps · chain nitro pickups':raceMode==='winter'?'3 laps · Winter Festival':`${event.laps} laps · ${GOAL.toLocaleString('en-US')} m circuit`;
+  byId('homeWeatherName').textContent=preset.name;
+  byId('homeWeatherDetail').textContent=raceMode==='winter'?'Winter Lights event preset':preset.detail;
+  byId('weatherRaceNote').textContent=raceMode==='winter'?'Winter Lights Cup uses Snow. This selection is kept for Coastal Sprint and Nitro Run.':'Applies to Coastal Sprint and Nitro Run. Weather changes visibility, not grip.';
+  byId('eventFeature').dataset.feature=raceMode;
+  byId('eventPreviewShot').textContent=event.shot;
+  byId('eventLaps').textContent=`${event.laps} LAPS`;
+  byId('eventConditions').textContent=raceMode==='winter'?'SNOW · FESTIVAL PRESET':preset.name.toUpperCase();
+  byId('eventReward').textContent=`+${rewardFor(raceMode)} COINS ON FINISH`;
+  byId('eventDescription').textContent=event.description;
+  for(const card of document.querySelectorAll('.event-card[data-event]')){
+    const selected=card.dataset.event===raceMode;
+    card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));
+    card.querySelector('b').textContent=selected?'SELECTED':card.dataset.event==='winter'?'FESTIVAL':'PREVIEW';
+  }
+}
+function selectEvent(mode){
+  if(!Object.hasOwn(events,mode)||mode===raceMode)return;
+  gameAudio.play('select');raceMode=mode;activeLapCount=events[mode].laps;
+  timeLeft=RACE_SECONDS*activeLapCount;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;
+  eventPreviewTime=0;trackPreviewDirty=true;trackPreviewDelta=0;
+  syncEventPanel();rebuildRoutePickups();updateHud();
+}
 function formatRaceTime(seconds){const total=Math.max(0,Math.ceil(seconds)),minutes=Math.floor(total/60),remaining=total%60;return `${String(minutes).padStart(2,'0')}:${String(remaining).padStart(2,'0')}`;}
 function recordLapTime(){
   if(duel||lapElapsed<=0||(bestLapTime&&lapElapsed>=bestLapTime))return;
@@ -720,7 +757,7 @@ function updateRivalHud(){
     :Math.abs(gap)<2?'Side by side':`${gap>0?'1st · '+gap+' m ahead':'2nd · '+(-gap)+' m behind'}`;
   const element=byId('rivalPosition');if(element.textContent!==label)element.textContent=label;
 }
-function updateHud(){updateRivalHud();updateSpeedometer();const distance=clamp(playerDistance,0,GOAL),boost=getNitroStrength(performance.now());byId('distance').innerHTML=`${Math.floor(distance)} <i>/ ${GOAL}</i>`;byId('lapStatus').textContent=`LAP ${Math.min(activeLapCount,completedLaps+1)} / ${activeLapCount}`;byId('lapTime').textContent=`LAP ${formatRaceTime(lapElapsed)}`;byId('bestLap').textContent=bestLapTime?`BEST ${formatRaceTime(bestLapTime)}`:'BEST --:--';byId('boostFill').style.width=`${Math.round(boost*100)}%`;byId('boostLabel').textContent=boost>.12?'NITRO ACTIVE':'BOOST READY';byId('laneStatus').textContent=`LANE ${currentLane+1}`;byId('laneLeft').classList.toggle('active',currentLane===0);byId('laneRight').classList.toggle('active',currentLane===1);byId('driverStatus').textContent=finished?(duel?'Duel finished':raceMode==='nitro'?'Nitro Run complete!':'5-lap finish reached!'):duel&&!duel.go?'Hold Accelerate for the green light':paused?'Race paused — press P or Resume':running?(nitroChain>1?`Nitro chain ×${nitroChain}`:boost>.12?'Turbo engaged':braking?'Braking':throttleActive()?(settings.autoThrottle?'Auto-throttle on':'Accelerating'):'Coasting'):timeLeft<=0?'Time is up — press Restart':readyToDriveText();}
+function updateHud(){updateRivalHud();updateSpeedometer();const distance=clamp(playerDistance,0,GOAL),boost=getNitroStrength(performance.now());byId('distance').innerHTML=`${Math.floor(distance)} <i>/ ${GOAL}</i>`;byId('lapStatus').textContent=`LAP ${Math.min(activeLapCount,completedLaps+1)} / ${activeLapCount}`;byId('lapTime').textContent=`LAP ${formatRaceTime(lapElapsed)}`;byId('bestLap').textContent=bestLapTime?`BEST ${formatRaceTime(bestLapTime)}`:'BEST --:--';byId('boostFill').style.width=`${Math.round(boost*100)}%`;byId('boostLabel').textContent=boost>.12?'NITRO ACTIVE':'BOOST READY';byId('laneStatus').textContent=`LANE ${currentLane+1}`;byId('laneLeft').classList.toggle('active',currentLane===0);byId('laneRight').classList.toggle('active',currentLane===1);byId('driverStatus').textContent=finished?(duel?'Duel finished':`${events[raceMode].name} complete!`):duel&&!duel.go?'Hold Accelerate for the green light':paused?'Race paused — press P or Resume':running?(nitroChain>1?`Nitro chain ×${nitroChain}`:boost>.12?'Turbo engaged':braking?'Braking':throttleActive()?(settings.autoThrottle?'Auto-throttle on':'Accelerating'):'Coasting'):timeLeft<=0?'Time is up — press Restart':readyToDriveText();}
 function changeLane(lane){if(duel&&(!duel.go||finished))return;if(lane<0||lane>1||lane===currentLane)return;currentLane=lane;targetLane=lane;gameAudio.play('lane',lane===0?-1:1);setMessage(`Moving to lane ${lane+1} — collect the glowing pickups!`);updateHud();}
 function activateNitro(now,duration,power=1){gameAudio.play('boost',raceMode==='nitro'?nitroChain:0);if(now>=nitroUntil){nitroStartedAt=now;nitroBoostLevel=power;}else nitroBoostLevel=Math.max(nitroBoostLevel,power);nitroUntil=Math.max(nitroUntil,now+duration*raceTune.duration);}
 function raceSpeedLimit(boost){return MAX_SPEED*raceTune.top*(1+.65*boost)*(1+(raceTune.peak-1)*Math.min(boost,1));}
@@ -771,7 +808,7 @@ function returnToMenu(tab){
   byId('homeMenu').classList.remove('hidden');byId('homeMenu').inert=false;
   openMenuTab(tab);document.querySelector(`[data-menu-tab=${tab}]`).focus({preventScroll:true});
 }
-function resetRace({silent=false}={}){installRaceConceptCars();autoThrottleEngaged=false;gameAudio.stopEngine();if(!silent)gameAudio.play('grid');running=false;finished=false;paused=false;accelerating=false;braking=false;speed=0;playerDistance=0;completedLaps=0;lapElapsed=0;hudAccumulator=0;timeLeft=RACE_SECONDS*activeLapCount;currentLane=1;targetLane=1;nitroStartedAt=0;nitroUntil=0;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;positionCarsOnTrack();for(const pickup of pickups){pickup.userData.collected=false;pickup.visible=true;}byId('finishShopButton').hidden=true;byId('driveButton').disabled=false;syncDriveLabel();byId('pauseButton').textContent='PAUSE';setMessage(settings.autoThrottle?'Press Space or Drive once to engage auto-throttle.':raceMode==='nitro'?'Hold Accelerate and chain nitros for overdrive!':'Hold Accelerate or Space. Complete five laps and use ← / → to change lanes.');updateHud();}
+function resetRace({silent=false}={}){installRaceConceptCars();autoThrottleEngaged=false;gameAudio.stopEngine();if(!silent)gameAudio.play('grid');running=false;finished=false;paused=false;accelerating=false;braking=false;speed=0;playerDistance=0;completedLaps=0;lapElapsed=0;hudAccumulator=0;timeLeft=RACE_SECONDS*activeLapCount;currentLane=1;targetLane=1;nitroStartedAt=0;nitroUntil=0;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;positionCarsOnTrack();for(const pickup of pickups){pickup.userData.collected=false;pickup.visible=true;}byId('finishShopButton').hidden=true;byId('driveButton').disabled=false;syncDriveLabel();byId('pauseButton').textContent='PAUSE';setMessage(settings.autoThrottle?'Press Space or Drive once to engage auto-throttle.':raceMode==='nitro'?'Hold Accelerate and chain nitros for overdrive!':`Hold Accelerate or Space. Complete ${activeLapCount} laps and use ← / → to change lanes.`);updateHud();}
 function showDuelBanner(text){
   const banner=byId('duelBanner');banner.hidden=!text;
   if(banner.textContent!==text)banner.textContent=text;
@@ -807,7 +844,7 @@ function receiveDuel(state,clock){
       if(tourStartedAt!==null)endTrackTour();
       duel={seat:state.seat,round:state.round,startAt:clock.startAt,go:false,result:false,
         rivalDistance:0,peer:null,lastLabel:0,solo:{mode:raceMode,laps:activeLapCount,weather:weatherMode}};
-      raceMode='coastal';activeLapCount=1;applyWeather('sunset');rebuildRoutePickups();resetRace({silent:true});
+      raceMode='coastal';activeLapCount=1;rebuildRoutePickups();resetRace({silent:true});
       beginRace();duelRaceControls(true);byId('duelPosition').textContent='On the grid';showDuelBanner('Get ready');
     }
     duel.retrying=false;
@@ -864,28 +901,40 @@ function renderMenuPreview(dt){
     if(shopFx&&menuTab==='shop')updateTurboFx(lastFrame,shopNitroActive?.78:0,shopFx);
     if(!shopNitroActive&&!garagePreviewDragging&&!reducedMotion.matches)garagePreviewRoot.rotation.y+=dt*.28;
     drawTurntable(garagePreviewRenderer,garagePreviewScene,garagePreviewCamera,garagePreviewRoot,garageShadow,garagePreviewBounds);
-  }else if(menuTab==='weather'){
-    renderWeatherPreview(dt);
+  }else if(trackPreviewStages[menuTab]){
+    renderTrackPreview(dt);
   }
 }
 function selectWeatherView(view){
-  if(!Object.prototype.hasOwnProperty.call(weatherViews,view))return;
-  if(view!==weatherView)gameAudio.play('tab');
-  weatherView=view;weatherPreviewDirty=true;
+  if(!Object.hasOwn(weatherViews,view)||view===weatherView)return;
+  gameAudio.play('tab');weatherView=view;trackPreviewDirty=true;
   for(const button of document.querySelectorAll('[data-weather-view]'))
     button.setAttribute('aria-pressed',String(button.dataset.weatherView===view));
 }
-function renderWeatherPreview(dt){
-  const animate=weatherMode!=='sunset'&&!reducedMotion.matches;
-  if(animate)weatherPreviewDelta+=dt;
-  if(!weatherPreviewDirty&&(!animate||weatherPreviewDelta<1/30))return;
-  const {position,target}=tourView(circuit,weatherViews[weatherView]);
-  weatherPreviewCamera.position.copy(position);weatherPreviewCamera.lookAt(target);
-  // Keep the same rainfall and flakes in range of either preview viewpoint.
-  weatherRoot.position.set(position.x,0,position.z);
-  if(animate)updateWeather(lastFrame,weatherPreviewDelta);
-  drawRaceScene(weatherPreviewCamera);
-  weatherPreviewDirty=false;weatherPreviewDelta=0;
+function syncPreviewControls(){
+  const reduced=reducedMotion.matches;
+  lastPreviewReduced=reduced;
+  for(const [tab,prefix] of [['weather','weather'],['events','event']]){
+    const weather=tab==='weather',paused=previewPaused[tab],still=reduced||paused;
+    const button=byId(`${prefix}PreviewMotion`),status=byId(`${prefix}PreviewStatus`);
+    button.hidden=reduced||(weather&&weatherMode==='sunset');
+    button.textContent=weather?(paused?'Play weather':'Pause weather'):(paused?'Play preview':'Pause preview');
+    status.textContent=reduced?'STILL PREVIEW':paused&&(!weather||weatherMode!=='sunset')?'PREVIEW PAUSED':weather?'LIVE CIRCUIT PREVIEW':'LIVE EVENT PREVIEW';
+  }
+}
+function renderTrackPreview(dt){
+  if(lastPreviewReduced!==reducedMotion.matches){syncPreviewControls();trackPreviewDirty=true;}
+  const event=menuTab==='events',mode=event?raceWeather():weatherMode;
+  const animate=!previewPaused[menuTab]&&!reducedMotion.matches&&(event||mode!=='sunset');
+  if(animate)trackPreviewDelta+=dt;
+  if(!trackPreviewDirty&&(!animate||trackPreviewDelta<1/30))return;
+  if(event&&animate)eventPreviewTime+=trackPreviewDelta;
+  const drift=reducedMotion.matches?0:Math.sin(eventPreviewTime*.5)*.15;
+  const shot=event?events[raceMode].view+drift:weatherViews[weatherView];
+  const {position,target}=tourView(circuit,shot);
+  trackPreviewCamera.position.copy(position);trackPreviewCamera.lookAt(target);
+  drawRaceScene(trackPreviewCamera,animate?trackPreviewDelta:0,{mode,festival:event&&raceMode==='winter'});
+  trackPreviewDirty=false;trackPreviewDelta=0;
 }
 function updateChaseCamera(dt){
   cameraForward.set(-Math.sin(playerCar.rotation.y),0,-Math.cos(playerCar.rotation.y));
@@ -920,14 +969,14 @@ function endTrackTour(){
   byId('homeMenu').inert=false;
   watchTrack.focus();
 }
-function renderTrackTour(elapsed){
+function renderTrackTour(elapsed,dt){
   const view=tourView(circuit,elapsed);
   camera.position.copy(view.position);camera.lookAt(view.target);
   if(view.shot!==tourShot){
     tourShot=view.shot;
     byId('trackTourTitle').textContent=TOUR_LABELS[tourShot];
   }
-  drawRaceScene(camera);
+  drawRaceScene(camera,dt);
 }
 function placePlayer(dt,bounce=0){
   if(!paused)playerOffset=dampValue(playerOffset,lanes[targetLane],10,dt);
@@ -973,7 +1022,7 @@ function frameLoop(now){
   if(tourStartedAt!==null){
     const elapsed=Math.max(0,(now-tourStartedAt)/1000);
     if(elapsed>=TOUR_SECONDS)endTrackTour();
-    else renderTrackTour(reducedMotion.matches?Math.min(3.9,Math.floor(elapsed)+.3):elapsed);
+    else renderTrackTour(reducedMotion.matches?Math.min(3.9,Math.floor(elapsed)+.3):elapsed,dt);
     return;
   }
   if(menuOpen){renderMenuPreview(dt);return;}
@@ -987,11 +1036,10 @@ function frameLoop(now){
     }else stepRace(now,dt);
   }else placePlayer(dt);
   const boostStrength=running&&!finished&&!paused?getNitroStrength(now):0;updateTurboFx(now,Math.max(boostStrength,throttleActive()?.22:0));
-  gameAudio.drive(gameStarted&&!finished&&!paused&&timeLeft>0,speed/MAX_SPEED,throttleActive(),boostStrength,braking,weatherMode);
+  gameAudio.drive(gameStarted&&!finished&&!paused&&timeLeft>0,speed/MAX_SPEED,throttleActive(),boostStrength,braking,raceWeather());
   const targetFov=chaseProfiles[settings.camera].fov+(reducedMotion.matches?0:8*boostStrength);if(Math.abs(camera.fov-targetFov)>.01){camera.fov=dampValue(camera.fov,targetFov,4,dt);camera.updateProjectionMatrix();}
   updateChaseCamera(dt);
-  updateWeather(now,dt);
-  drawRaceScene(camera);
+  drawRaceScene(camera,paused?0:dt);
 }
 
 const driveButton=byId('driveButton');driveButton.addEventListener('pointerdown',event=>{if(event.button!==undefined&&event.button!==0)return;event.preventDefault();driveButton.setPointerCapture?.(event.pointerId);startDriving();});driveButton.addEventListener('pointerup',stopDriving);driveButton.addEventListener('pointercancel',stopDriving);driveButton.addEventListener('lostpointercapture',stopDriving);
@@ -1046,6 +1094,9 @@ for(const button of soundToggles)button.addEventListener('click',()=>{
 for(const button of revButtons)button.addEventListener('click',revPreviewCar);
 syncSoundControls();
 document.querySelectorAll('[data-weather-view]').forEach(button=>button.addEventListener('click',()=>selectWeatherView(button.dataset.weatherView)));
+for(const [tab,id] of [['weather','weatherPreviewMotion'],['events','eventPreviewMotion']])byId(id).addEventListener('click',()=>{
+  previewPaused[tab]=!previewPaused[tab];trackPreviewDelta=0;trackPreviewDirty=true;syncPreviewControls();
+});
 watchTrack.addEventListener('click',startTrackTour);closeTrackTour.addEventListener('click',endTrackTour);
 document.addEventListener('keydown',event=>{if(tourStartedAt!==null&&event.key==='Escape'){event.preventDefault();endTrackTour();return;}if(menuOpen||event.target===byId('duelExit')&&['Space','Enter'].includes(event.code))return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code))event.preventDefault();if((event.code==='Space'||event.code==='ArrowUp')&&!event.repeat)startDriving();if(event.code==='ArrowDown'&&!event.repeat)startBraking();if(event.key==='ArrowLeft'||event.key.toLowerCase()==='a')changeLane(0);if(event.key==='ArrowRight'||event.key.toLowerCase()==='d')changeLane(1);if(event.key.toLowerCase()==='p'&&!event.repeat)togglePause();if(event.key==='Enter'&&finished&&!duel)resetRace();});document.addEventListener('keyup',event=>{if(event.code==='Space'||event.code==='ArrowUp')stopDriving();if(event.code==='ArrowDown')stopBraking();});window.addEventListener('blur',releaseDriveInputs);window.addEventListener('resize',resize);
 customsUI=bindCustoms(document.querySelector('.customs-panel'),customs,{
