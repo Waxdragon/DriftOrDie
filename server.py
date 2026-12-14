@@ -22,7 +22,7 @@ MAX_BODY = 1536
 # Progress is a fraction of the ~1,236 m loop. Stock nitro stays below 90 m/s.
 MAX_PROGRESS_PER_MS = .000075
 FILES = set('index.html style.css menu.css game.js settings.js audio.js circuit.js showroom.js '
-            'shop.js customs-paint.js multiplayer.js rival.js README.md map.osm '
+            'shop.js customs-paint.js multiplayer.js rival.js race-look.js README.md map.osm '
             'lamborghini_aventador_sv_police_dubai.glb ferrari_288_gto.glb 2020_ferrari_roma.glb '
             'lb-works_ferrari_f40_-__free.glb nissan_r35_gt3_from_gran_turismo.glb'.split())
 
