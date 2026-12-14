@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=solo-rival-v1" />
+  <link rel="stylesheet" href="menu.css?v=golden-hour-v2" />
 </head>
 <body>
   <main class="game-frame">
@@ -165,12 +165,17 @@
       <div class="track-tour-title"><small>COASTAL CUP / TRACK INTRO</small><strong id="trackTourTitle">Beachfront Sweep</strong></div>
       <button type="button" id="closeTrackTour">SKIP INTRO <kbd>ESC</kbd></button>
     </aside>
-    <header class="hud">
-      <div class="distance-card"><small>RACE DISTANCE</small><strong id="distance">0 <i>/ 445</i></strong><em id="lapStatus">LAP 1 / 5</em><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 1</em></div>
-      <button type="button" class="sound-toggle race-sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button>
+    <header class="hud race-hud">
+      <div class="race-speed-stack">
+        <div class="race-speed-card" aria-label="Speed"><strong id="raceSpeed">0</strong><span id="raceSpeedUnit">km/h</span></div>
+        <button type="button" class="sound-toggle race-sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button>
+      </div>
+      <div class="race-standing">
+        <div class="duel-hud rival-hud" id="rivalHud" hidden><small>SOLO · RED RIVAL</small><strong id="rivalPosition">Side by side on the grid</strong></div>
+        <div class="duel-hud" id="duelHud" hidden><small>COASTAL DUEL · 1V1</small><strong id="duelPosition">On the grid</strong></div>
+      </div>
+      <div class="distance-card"><strong id="lapStatus">LAP 1 / 5</strong><span id="distance">0 <i>/ 1,236</i></span><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 2</em></div>
     </header>
-    <aside class="duel-hud rival-hud" id="rivalHud" hidden><small>SOLO · RED RIVAL</small><strong id="rivalPosition">Side by side on the grid</strong></aside>
-    <aside class="duel-hud" id="duelHud" hidden><small>COASTAL DUEL · 1V1</small><strong id="duelPosition">On the grid</strong></aside>
     <div class="duel-banner" id="duelBanner" role="status" hidden></div>
     <div class="race-message" id="raceMessage">Hold Accelerate or Space to drive down the coast.</div>
     <div class="osm-attribution" hidden>Map context © OpenStreetMap contributors</div>
@@ -196,7 +201,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=solo-rival-v1').catch(error => {
+      import('./game.js?v=golden-hour-v2').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
