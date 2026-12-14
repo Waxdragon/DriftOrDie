@@ -144,10 +144,15 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
   const steel=solid('#26384a',.52),sand=solid('#e9bc78'),foam=lit('#9fead9');
   const paint=solid('#fff2d6'),red=solid('#e9384b'),wood=solid('#9f6440');
   const glass=lit('#ffdc88'),leaf=solid('#207e60');
-  const turf=solid('#638174');
+  const turf=solid('#638174'),frost={value:0};
   turf.onBeforeCompile=shader=>{
+    shader.uniforms.shoreFrost=frost;
     shader.vertexShader='varying vec2 turfPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nturfPos=(modelMatrix*vec4(position,1.)).xz;');
-    shader.fragmentShader='varying vec2 turfPos;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat patches=sin(turfPos.x*.075+sin(turfPos.y*.06)*1.1)*sin(turfPos.y*.11);\nfloat flecks=sin(turfPos.x*.26+turfPos.y*.16)*sin(turfPos.y*.35-turfPos.x*.11);\ndiffuseColor.rgb *= .91+.16*patches+.045*flecks;');
+    shader.fragmentShader='varying vec2 turfPos; uniform float shoreFrost;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float patches=sin(turfPos.x*.075+sin(turfPos.y*.06)*1.1)*sin(turfPos.y*.11);
+      float flecks=sin(turfPos.x*.26+turfPos.y*.16)*sin(turfPos.y*.35-turfPos.x*.11);
+      diffuseColor.rgb *= .91+.16*patches+.045*flecks;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.77,.83),shoreFrost*(.36+.48*smoothstep(-.55,.65,patches+flecks*.18)));`);
   };
   horizontal(parent,turf,455,540,0,-.22,-210);
   horizontal(parent,sand,36,570,212,-.215,-210);
@@ -185,8 +190,11 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
     block(boat,paint,3,.8,8,0,.2,0);block(boat,steel,.18,7,.18,0,3.5,0);
     const sail=new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([0,1,-2.8,0,1,2.8,0,7,0],3)),new THREE.MeshBasicMaterial({color:'#fff1dd',side:THREE.DoubleSide}));boat.add(sail);
   }
-  const props=new THREE.Group();props.name='Trackside landmarks';props.userData.seaLight=sea.uniforms.weatherLight;parent.add(props);
-  function place(group,distance,side,minOffset,radius,yaw=0){
+  const props=new THREE.Group(),festival=new THREE.Group();
+  props.name='Trackside landmarks';festival.name='Winter Lights decorations';festival.visible=false;
+  props.userData={seaLight:sea.uniforms.weatherLight,frost,setFestival(active){festival.visible=festivalGantry.visible=active;gantrySign.visible=!active;}};
+  parent.add(props,festival);
+  function place(group,distance,side,minOffset,radius,yaw=0,destination=props){
     const {center,normal,tangent}=sampleCircuit(route,length,distance);
     group.rotation.y=Math.atan2(-tangent.x,-tangent.z)+yaw;
     const {min,max}=new THREE.Box3().setFromObject(group);
@@ -195,7 +203,7 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
       const p=center.clone().addScaledVector(normal,side*offset);
       if(overlaps(p.x,p.z,p.x,p.z,TRACK_HALF_WIDTH+footprint+1))continue;
       group.position.copy(p);
-      props.add(group);return true;
+      destination.add(group);return true;
     }
     return false;
   }
@@ -222,6 +230,39 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
   const gantrySign=new THREE.Mesh(new THREE.PlaneGeometry(16.5,5),signMaterial('COASTAL CUP','START  /  FINISH','01','#161d38','#fff273'));
   gantrySign.position.set(0,10.6,.75);gantry.add(gantrySign);
   for(const x of [-9,-7,-5,5,7,9])block(gantry,glass,.8,.29,.38,x,8.85,.72);
+  const festivalGantry=new THREE.Group();festivalGantry.name='Winter festival gantry';festivalGantry.visible=false;gantry.add(festivalGantry);
+  const festivalSign=new THREE.Mesh(gantrySign.geometry,signMaterial('WINTER LIGHTS','COASTAL CUP    /    FESTIVAL','✦','#142e3c','#ffdc98'));
+  festivalSign.position.copy(gantrySign.position);festivalGantry.add(festivalSign);
+  const bulbs=['#ffcf75','#ff8e90','#a1f1d7','#ffdba9'].map(lit),bulbShape=new THREE.SphereGeometry(1,8,6);
+  function bulb(parent,x,y,z,r,i){
+    const mesh=new THREE.Mesh(bulbShape,bulbs[i%bulbs.length]);mesh.position.set(x,y,z);mesh.scale.setScalar(r);parent.add(mesh);
+  }
+  for(let i=0;i<32;i++){
+    const x=-24+i*48/31,y=9.75-.78*Math.sin((x+24)*Math.PI/16)**2;
+    bulb(festivalGantry,x,y,.91,.24,i);
+  }
+  const festivalBanner=signMaterial('WINTER LIGHTS','SEASONAL CUP','✦','#173747','#ffdc98');
+  const pine=new THREE.ConeGeometry(1,1,8);
+  for(const [d,side] of [[28,-1],[48,1],[sectors.marina+90,1],[sectors.lighthouse+26,-1],[sectors.lighthouse+128,1],[length-42,-1]]){
+    const tree=new THREE.Group();tree.name='Festive trackside lantern tree';
+    block(tree,wood,.65,1.4,.65,0,.7,0);
+    for(let tier=0;tier<3;tier++){
+      const branch=new THREE.Mesh(pine,leaf),radius=3.3-tier*.65,y=2.5+tier*1.7;
+      branch.scale.set(radius,3.5,radius);branch.position.y=y;tree.add(branch);
+      for(let i=0;i<8;i++){
+        const a=(i+.5)*Math.PI/4,r=radius*.87;
+        bulb(tree,Math.cos(a)*r,y-1.35,Math.sin(a)*r,.24,i+tier);
+      }
+    }
+    bulb(tree,0,7.8,0,.48,0);
+    place(tree,d,side,29,4,0,festival);
+  }
+  for(const [d,side] of [[66,-1],[sectors.lighthouse+4,-1]]){
+    const board=new THREE.Group();
+    for(const x of [-4.7,4.7])block(board,steel,.35,5.5,.35,x,2.75,0);
+    const banner=new THREE.Mesh(new THREE.PlaneGeometry(11.5,4.15),festivalBanner);banner.position.set(0,5,.24);board.add(banner);
+    place(board,d,side,32,6,side*.65,festival);
+  }
 
   const stand=new THREE.Group();stand.name='Coastal Cup grandstand';
   for(let i=0;i<4;i++){
