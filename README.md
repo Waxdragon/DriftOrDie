@@ -38,6 +38,10 @@ The Coastal Cup is a closed, approximately **1,236 m** circuit with three named 
 
 The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. In solo races, you use lanes 1–2 and the red bot starts alongside you in lanes 3–4. It chooses its own lines, slows for tight bends, and drives its own pace whether you're ahead or behind. The HUD shows who leads and by how much. If the bot finishes first, you can still finish for the same Shop payout. Pickups respawn each lap.
 
+## Race presentation
+
+The circuit uses mipmapped asphalt grain, faded braking marks and color-coded curbs. Sunset adds golden light and coastal haze; Rain adds a lightweight wet-road sheen, without changing grip. Cars keep tire contact shadows even on **Performance**, which disables the larger dynamic shadow maps. The race HUD separates speed, race position and laps, and nitro uses feathered twin plumes in both the race and the Shop preview. No extra textures or videos are downloaded for these effects.
+
 ## Controls
 
 | Action | Keyboard | On screen |
@@ -90,6 +94,7 @@ Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replay
 | [`game.js`](game.js) | Race loop, input, vehicles, pickups, HUD, chase camera, weather, and optional OSM import. |
 | [`rival.js`](rival.js) | Independent solo rival pace, lane choices, and finish timing. |
 | [`circuit.js`](circuit.js) | Closed route built from straight and cubic Bézier segments, distance-based sampling, road and scenery meshes, and tour cameras. The road and cars use the same route. |
+| [`race-look.js`](race-look.js) | Procedural sky and road finishes, close-range lighting and shadows, and feathered nitro plumes. |
 | [`shop.js`](shop.js), [`customs-paint.js`](customs-paint.js) | Shop catalog, local wallet, equipment selection, and Garage GT livery rendering. |
 | [`showroom.js`](showroom.js) | Optional model catalog, orientation and framing, and geometry batching for compatible meshes. |
 | [`settings.js`](settings.js), [`audio.js`](audio.js) | Preference storage and controls; sound loading, mixing, and synthesis. |
