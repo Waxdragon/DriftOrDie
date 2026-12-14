@@ -1,6 +1,6 @@
 # DriftOrDie — Beachside Grand Prix
 
-A single-player, browser-based 3D arcade racing prototype. Race the **Coastal Cup** from a third-person chase camera, switch lanes to line up pickups, and try to beat your best lap. The game runs as a static site: no account, backend, package install, or build step is required.
+A browser-based 3D arcade racer. Race the **Coastal Cup** solo or invite a friend to a private **Coastal Duel**. Solo racing works on a static site. Online 1v1 uses the included Python server, with no accounts, package install, or build step.
 
 ## Quick start
 
@@ -16,6 +16,17 @@ Open <http://localhost:8000> in a modern browser with JavaScript and **WebGL 2**
 
 Select **Start Race** to go straight to the grid, then hold **Space**, **↑**, or **Accelerate** to move. The bundled Garage car and circuit work from a fresh checkout. The five optional showroom models and the OSM extract are not required.
 
+## Online 1v1
+
+1. Open the same hosted game with your friend. Select **1V1 → Create Lobby** on the host's device.
+2. Send **Copy Invite** to your friend. They open the link and select **Join Lobby**. They can also enter the eight-character code in the **1V1** tab.
+3. Both drivers select **Ready**, then the host selects **Start Duel**. Hold Accelerate through the countdown or press it at GO.
+4. After the finish, select **Lobby**, then both select **Ready for Rematch**. The host starts the next round.
+
+Duels are one lap at sunset. Both drivers use stock performance and get their own nitro pickups. There is no contact between cars, and no pause, solo lap record, or Shop payout. Your friend appears as a red rival. The server confirms the first finish it receives; this is casual play between friends, not an anti-cheat or ranked system.
+
+For self-hosted online play, run `python3 server.py --port 8000` instead of `python3 -m http.server`. Put that same server behind your HTTPS tunnel or reverse proxy and share its public URL. For testing on two devices on your own LAN, run `python3 server.py --bind 0.0.0.0` and open `http://<host-LAN-IP>:8000` on both devices. A localhost invite only works on the host's device. Lobbies live in memory; keep the tabs open between races. Reloading, leaving, or losing the connection can release your seat.
+
 ## Circuit and events
 
 The Coastal Cup is a closed, approximately **1,236 m** circuit with three named sections: **Beachfront Sweep**, **Marina S-Bends**, and **Lighthouse Hairpin**. **Watch Track Intro** on Home plays a four-second, skippable tour rendered in the game. The [standalone MP4 tour](media/coastal-cup-track-intro.mp4) is for viewing separately; the game does not load it.
@@ -25,7 +36,7 @@ The Coastal Cup is a closed, approximately **1,236 m** circuit with three named 
 | **Coastal Sprint** | Complete five laps before the 3:45 time limit. Blue pickups give an immediate speed boost; yellow pickups trigger temporary nitro. |
 | **Nitro Run** | Complete three laps before the 2:15 time limit. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
 
-The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. The player uses lanes 1–2. A scripted rival uses lanes 3–4 and serves as a visual opponent, not a competitive AI driver. Pickups respawn each lap. The HUD shows distance within the lap, lap count, current and best lap times, lane, speed, and boost status.
+The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. In solo races, you use lanes 1–2 and the red bot starts alongside you in lanes 3–4. It chooses its own lines, slows for tight bends, and drives its own pace whether you're ahead or behind. The HUD shows who leads and by how much. If the bot finishes first, you can still finish for the same Shop payout. Pickups respawn each lap.
 
 ## Controls
 
@@ -59,7 +70,7 @@ Start with **500 coins**. A completed Coastal Sprint pays **200**, and a complet
 
 Sound starts after the first user interaction. Racing uses the bundled hybrid foley pack for the engine, gear shifts, pickups, race cues, coastal wind, surf, and rain. Engine pitch responds to speed, gear, and throttle. Local samples load on demand, and synthesized audio covers missing or loading cues without blocking play.
 
-Garage and Cars play a short, real **Lotus Elise** throttle recording. **Rev Engine** replays it. Playback pitch varies slightly with car selection; it is not a separate recording for each vehicle. See the [foley documentation](media/coastal-foley/README.md) for credits, source recordings, comparison mixes, and rebuild instructions.
+Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replays it. The default Ocean GT still uses its original Lotus Elise clip. The Aventador SV, Roma, and F40 use recordings of those models; the 288 GTO and GT-R GT3 use related-car recordings. Fictional Garage GTs use distinct real-car sounds. See the [foley documentation](media/coastal-foley/README.md) for clips, credits, and rebuild instructions.
 
 ## Tech stack and project layout
 
@@ -69,18 +80,22 @@ Garage and Cars play a short, real **Lotus Elise** throttle recording. **Rev Eng
 | **Three.js r165 + WebGL 2** | Real-time 3D scene, lighting, shadows, chase cameras, weather, and rotating car previews. The included `GLTFLoader` reads glTF 2.0 binary models (`.glb`). |
 | **Web Audio API** | Local WAV/MP3 playback, synthesized fallback sounds, and volume mixing. |
 | **Web Storage API (`localStorage`)** | Browser-local preferences, mute state, lap records, and Shop wallet/loadout. No server-side storage. |
-| **Python 3, NumPy, SciPy, FFmpeg** | Optional offline foley asset generation. None are game runtime dependencies. |
+| **Python 3.10+** | Optional 1v1 lobby and race server; standard library only. |
+| **NumPy, SciPy, FFmpeg** | Optional offline foley asset generation, not required to play. |
 
 | Path | Responsibility |
 | --- | --- |
 | [`index.html`](index.html), [`style.css`](style.css), [`menu.css`](menu.css) | Entry point, startup/error screen, menus, HUD, and responsive layout. |
+| [`multiplayer.js`](multiplayer.js), [`server.py`](server.py) | Private two-seat invites, synchronized countdown, rival snapshots, results, and rematches. |
 | [`game.js`](game.js) | Race loop, input, vehicles, pickups, HUD, chase camera, weather, and optional OSM import. |
+| [`rival.js`](rival.js) | Independent solo rival pace, lane choices, and finish timing. |
 | [`circuit.js`](circuit.js) | Closed route built from straight and cubic Bézier segments, distance-based sampling, road and scenery meshes, and tour cameras. The road and cars use the same route. |
 | [`shop.js`](shop.js), [`customs-paint.js`](customs-paint.js) | Shop catalog, local wallet, equipment selection, and Garage GT livery rendering. |
 | [`showroom.js`](showroom.js) | Optional model catalog, orientation and framing, and geometry batching for compatible meshes. |
 | [`settings.js`](settings.js), [`audio.js`](audio.js) | Preference storage and controls; sound loading, mixing, and synthesis. |
 | [`vendor/`](vendor/), [`assets/models/`](assets/models/), [`media/`](media/) | Local Three.js runtime, bundled vehicle, menu artwork, tour video, and audio. |
-| [`tools/build-coastal-foley.py`](tools/build-coastal-foley.py), [`tools/coastal-foley-sources.json`](tools/coastal-foley-sources.json) | Offline sound-pack generator and source manifest. |
+| [`tools/build-coastal-foley.py`](tools/build-coastal-foley.py), [`tools/coastal-foley-sources.json`](tools/coastal-foley-sources.json) | Offline race sound-pack generator and source manifest. |
+| [`tools/build-showroom-revs.py`](tools/build-showroom-revs.py), [`tools/showroom-rev-sources.json`](tools/showroom-rev-sources.json) | Offline menu-rev builder and source attributions. |
 
 ## Optional assets
 
@@ -105,7 +120,7 @@ Place a local `map.osm` XML extract with bounds, nodes, and highway ways alongsi
 - **Game does not start:** use the HTTP URL instead of `file://`. If 3D graphics are unavailable, enable hardware acceleration or try another WebGL 2-capable browser. On slower devices, try the **Performance** preset once the menu loads.
 - **No sound:** interact with the page first, then check the **♫** toggle and Settings volume levels.
 - **Car preview is missing:** check the exact GLB filename and its location. The Garage cars still work without those optional files.
-- **Not implemented:** online multiplayer, a competitive opponent, and event unlock progression. The Garage’s locked Gold Runner car and the Sunset Championship are placeholders. The Gold Runner paint is a separate, purchasable Shop item.
+- **Not implemented:** public matchmaking, ranked play, more than two online drivers, and event unlock progression. The Garage’s locked Gold Runner car and the Sunset Championship are placeholders. The Gold Runner paint is a separate, purchasable Shop item.
 
 ## Credits
 
