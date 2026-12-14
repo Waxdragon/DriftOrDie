@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {createRoadFinish,ROAD_Y} from './race-look.js?v=2';
 
 export const TRACK_HALF_WIDTH = 23;
 export const TOUR_SECONDS = 4;
@@ -69,22 +70,25 @@ function horizontal(parent, material,w,d,x,y,z) {
 export function buildCircuitSurface(parent, circuit) {
   const {route,length,sectors} = circuit;
   const cache=new Map();
-  function strip(material,start,end,offset,width,y,step=2) {
-    if(!cache.has(material))cache.set(material,{vertices:[],indices:[]});
-    const {vertices,indices}=cache.get(material);
+  function strip(material,start,end,offset,width,y,step=2,scuff=0) {
+    if(!cache.has(material))cache.set(material,{vertices:[],indices:[],uvs:[],colors:[]});
+    const {vertices,indices,uvs,colors}=cache.get(material);
     const count=Math.ceil((end-start)/step),first=vertices.length/3;
     for(let i=0;i<=count;i++){
       const {center,normal}=sampleCircuit(route,length,start+(end-start)*i/count);
       for(const side of [1,-1]){
-        const edge=offset+side*width/2;
-        vertices.push(center.x+normal.x*edge,y,center.z+normal.z*edge);
+        const t=i/count,fade=scuff?Math.min(1,t*7,(1-t)*6):1;
+        const edge=offset+side*width/2*(.55+.45*fade)+(scuff?Math.sin(t*2.9)*.21:0);
+        const x=center.x+normal.x*edge,z=center.z+normal.z*edge;
+        vertices.push(x,y,z);uvs.push(x/7,z/7);
+        if(scuff)colors.push(1,1,1,fade*scuff*(.77+.23*Math.sin(i*.61)**2));
       }
       if(i){const v=first+(i-1)*2;indices.push(v,v+2,v+1,v+1,v+2,v+3);}
     }
   }
-  const asphalt=solid('#343847',.87),edge=solid('#eee9d9'),dash=solid('#c4c7c6');
-  const red=solid('#ed3c52'),cream=solid('#fff1d6'),teal=solid('#14958f'),navy=solid('#293d59');
-  strip(asphalt,0,length,0,TRACK_HALF_WIDTH*2,-.14);
+  const roadFinish=createRoadFinish(),edge=solid('#f4e9d0'),dash=solid('#d4d7d8');
+  const red=solid('#d63842'),cream=solid('#fff1d6'),teal=solid('#168b83'),navy=solid('#293d59');
+  strip(roadFinish.road,0,length,0,TRACK_HALF_WIDTH*2,ROAD_Y);
   for(const side of [-1,1]){
     strip(edge,0,length,side*21.8,.25,-.105);
     for(let i=0,d=0;d<length;d+=4.5,i++){
@@ -102,12 +106,23 @@ export function buildCircuitSurface(parent, circuit) {
   const brakePaint=solid('#ffd170');
   for(const d of [sectors.lighthouse-36,sectors.lighthouse-21,sectors.lighthouse-10])
     for(const side of [-1,1])strip(brakePaint,d,d+1.2,side*22.45,1,-.07);
-  for(const [material,{vertices,indices}] of cache){
+  const rubber=new THREE.MeshBasicMaterial({color:'#171c24',transparent:true,vertexColors:true,depthWrite:false});
+  rubber.name='Braking rubber';
+  for(const [turn,approach] of [[sectors.marina,40],[sectors.lighthouse,61]]){
+    for(const [lane,strength,end] of [[-13.8,.29,8],[-4.6,.44,14],[4.6,.39,10],[13.8,.27,6]]){
+      for(const wheel of [-.97,.97])strip(rubber,turn-approach+Math.abs(lane)*.39,turn+end,
+        lane+wheel,.4,ROAD_Y+.012,1.7,strength);
+    }
+  }
+  for(const [material,{vertices,indices,uvs,colors}] of cache){
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+    if(colors.length)geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
     geometry.setIndex(indices);geometry.computeVertexNormals();
     const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;parent.add(mesh);
   }
+  return roadFinish;
 }
 
 function signMaterial(title, subtitle, number, background, accent) {
@@ -132,14 +147,32 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
   const turf=solid('#638174');
   turf.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec2 turfPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nturfPos=(modelMatrix*vec4(position,1.)).xz;');
-    shader.fragmentShader='varying vec2 turfPos;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat patches=sin(turfPos.x*.075+sin(turfPos.y*.06)*1.1)*sin(turfPos.y*.11);\ndiffuseColor.rgb *= .86+.17*patches+.13*smoothstep(.1,.7,sin((turfPos.x+turfPos.y)*.35));');
+    shader.fragmentShader='varying vec2 turfPos;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat patches=sin(turfPos.x*.075+sin(turfPos.y*.06)*1.1)*sin(turfPos.y*.11);\nfloat flecks=sin(turfPos.x*.26+turfPos.y*.16)*sin(turfPos.y*.35-turfPos.x*.11);\ndiffuseColor.rgb *= .91+.16*patches+.045*flecks;');
   };
   horizontal(parent,turf,455,540,0,-.22,-210);
   horizontal(parent,sand,36,570,212,-.215,-210);
-  const sea=new THREE.ShaderMaterial({
-    uniforms:{deep:{value:new THREE.Color('#307fa2')},shallow:{value:new THREE.Color('#2cbfb1')}},
-    vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-    fragmentShader:'varying vec3 p;uniform vec3 deep;uniform vec3 shallow;void main(){float ripple=sin(p.x*.31+sin(p.z*.092)*1.9)*sin(p.z*.24-p.x*.14);float bands=smoothstep(.62,.96,ripple)*.09;float dist=length(cameraPosition-p);vec3 water=mix(shallow,deep,smoothstep(224.,455.,p.x));water+=bands;gl_FragColor=vec4(mix(water,vec3(.59,.78,.84),smoothstep(170.,720.,dist)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
+  const sea=new THREE.ShaderMaterial({fog:true,
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
+      deep:{value:new THREE.Color('#246982')},shallow:{value:new THREE.Color('#29a695')},weatherLight:{value:1},
+    }]),
+    vertexShader:`varying vec3 p;
+      #include <fog_pars_vertex>
+      void main(){p=(modelMatrix*vec4(position,1.)).xyz;vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+      #include <fog_vertex>
+      }`,
+    fragmentShader:`varying vec3 p;uniform vec3 deep,shallow;uniform float weatherLight;
+      #include <fog_pars_fragment>
+      void main(){
+        float ripple=sin(p.x*.32+sin(p.z*.091)*2.1)*sin(p.z*.42-p.x*.17);
+        float bands=smoothstep(.63,.96,ripple)*.085;
+        float fade=1.-smoothstep(50.,380.,distance(cameraPosition,p));
+        vec3 water=mix(shallow,deep,smoothstep(227.,475.,p.x))*weatherLight;
+        water+=vec3(.58,.90,1.)*bands*fade;
+        gl_FragColor=vec4(water,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`
   });
   horizontal(parent,sea,1000,1300,730,-.255,-200);
   horizontal(parent,foam,.8,570,230,-.246,-210);
@@ -152,7 +185,7 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
     block(boat,paint,3,.8,8,0,.2,0);block(boat,steel,.18,7,.18,0,3.5,0);
     const sail=new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([0,1,-2.8,0,1,2.8,0,7,0],3)),new THREE.MeshBasicMaterial({color:'#fff1dd',side:THREE.DoubleSide}));boat.add(sail);
   }
-  const props=new THREE.Group();props.name='Trackside landmarks';parent.add(props);
+  const props=new THREE.Group();props.name='Trackside landmarks';props.userData.seaLight=sea.uniforms.weatherLight;parent.add(props);
   function place(group,distance,side,minOffset,radius,yaw=0){
     const {center,normal,tangent}=sampleCircuit(route,length,distance);
     group.rotation.y=Math.atan2(-tangent.x,-tangent.z)+yaw;
@@ -214,22 +247,22 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
   leafBlade.setIndex([0,2,1,0,3,2,1,2,4,2,3,4]);leafBlade.computeVertexNormals();leaf.side=THREE.DoubleSide;
   for(let i=0;i<18;i++){
     const palm=new THREE.Group();palm.name='Beach palm';
-    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.48,7,7),wood);trunk.position.y=3.5;palm.add(trunk);
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.48,7,7),wood);trunk.position.y=3.5;trunk.castShadow=true;palm.add(trunk);
     for(let j=0;j<6;j++){
       const angle=j*Math.PI/3+i*.6;
       const frond=new THREE.Mesh(leafBlade,leaf);
-      frond.position.y=7+(j%2)*.24;frond.rotation.y=-angle;palm.add(frond);
+      frond.position.y=7+(j%2)*.24;frond.rotation.y=-angle;frond.castShadow=true;palm.add(frond);
     }
     place(palm,sectors.beach-12+i*16,-1,29+(i%3)*2,5);
   }
   const lighthouse=new THREE.Group();lighthouse.name='Lighthouse';
   for(let i=0;i<7;i++){
     const tower=new THREE.Mesh(new THREE.CylinderGeometry(4-i*.24,4.24-i*.24,3.4,18),i%2?red:paint);
-    tower.position.y=1.7+i*3.4;lighthouse.add(tower);
+    tower.position.y=1.7+i*3.4;tower.castShadow=true;lighthouse.add(tower);
   }
   const lantern=new THREE.Mesh(new THREE.CylinderGeometry(3,3,3.1,16),glass);
   lantern.position.y=25.35;lighthouse.add(lantern);
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.85,3.3,16),red);roof.position.y=28.55;lighthouse.add(roof);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.85,3.3,16),red);roof.position.y=28.55;roof.castShadow=true;lighthouse.add(roof);
   place(lighthouse,sectors.lighthouse+79,1,37,6);
   const arrows=signMaterial('‹ ‹ ‹','TURN LEFT','03','#222940','#ffe37f');
   const arrowFace=new THREE.PlaneGeometry(6,2.25);
