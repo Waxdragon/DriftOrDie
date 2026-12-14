@@ -282,6 +282,59 @@
   .weather-grid { margin:5px 0; }
 }
 
+/* Live preview controls and the seasonal race calendar. */
+.preview-motion {
+  min-height:34px; border:1px solid #c4e7ff5c; border-radius:7px; padding:5px 10px;
+  background:#0b192ddf; color:#f0f7ff; font:800 11px/1.2 system-ui,sans-serif; cursor:pointer;
+}
+.preview-motion:hover { border-color:var(--aqua); background:#1c3550; }
+.weather-motion { position:absolute; z-index:2; top:clamp(7px,1.65vw,14px); right:clamp(7px,1.65vw,18px); }
+.menu-panel-wrap:has(.events-panel.active) { scrollbar-width:thin; scrollbar-color:#69849f #132238; }
+.home-menu .events-panel { padding:clamp(10px,2vw,23px); background:radial-gradient(ellipse at 95% 0%,#264656,transparent 50%),#15283f; }
+.events-heading>b { color:#ffe4ae; background:#a67a4640; text-align:center; }
+.events-layout { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(230px,1fr); gap:clamp(10px,1.7vw,23px); flex:1; }
+.event-showcase { --event-accent:#9ff5da; display:flex; flex-direction:column; min-width:0; }
+.event-showcase[data-feature='nitro'] { --event-accent:#b8caff; }
+.event-showcase[data-feature='winter'] { --event-accent:#ffe0a1; }
+.event-stage { min-height:clamp(225px,39dvh,430px); border-color:color-mix(in srgb,var(--event-accent) 34%,transparent); margin:0; }
+.event-stage .weather-preview-caption small { color:var(--event-accent); font-size:clamp(8px,1vw,11px); letter-spacing:.11em; font-weight:900; }
+.event-stage .weather-preview-caption strong { font-size:clamp(26px,4vw,53px); text-shadow:0 3px 14px #0c182a; }
+.event-stage .weather-live i { background:var(--event-accent); }
+.event-brief { display:grid; gap:clamp(8px,1.4dvh,12px); min-width:0; padding:clamp(9px,1.6vw,18px); border:1px solid var(--rule); border-radius:10px; margin-top:8px; background:#102137; }
+.event-brief p { margin:0; color:#d9e8f7; font-size:clamp(12px,1.4vw,15px); line-height:1.45; }
+.event-meta,.event-actions { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+.event-meta b { color:var(--event-accent); background:#ffffff0d; border-radius:4px; padding:5px 7px; font-size:clamp(8px,1vw,10px); letter-spacing:.06em; }
+.event-actions .start-race-button { font-size:12px; margin-bottom:3px; padding:9px 12px; min-height:36px; }
+.event-actions .start-race-button span { margin-left:5px; }
+.event-picks { min-width:0; }
+.event-picks-label { display:block; margin:0 0 7px; color:#b0cdde; font-size:10px; font-weight:900; letter-spacing:.12em; }
+.events-panel .event-card { grid-template-columns:auto minmax(0,1fr) auto; min-height:73px; gap:10px; padding:9px; }
+.events-panel .event-card>span { display:grid; place-items:center; width:clamp(30px,3.5vw,44px); aspect-ratio:1; background:#101f34; border-radius:8px; color:#a1f6e8; font:900 22px/1 system-ui,sans-serif; }
+.events-panel .event-card strong { font-size:clamp(12px,1.4vw,18px); }
+.events-panel .event-card small { color:#c4d8e9; font-size:clamp(10px,1.05vw,13px); }
+.events-panel .event-card>b { color:#d9efed; font-size:8px; }
+.events-panel .festival-card { background:linear-gradient(115deg,#354754,#26384b 84%); border-color:#ffda9570; }
+.events-panel .festival-card>span,.events-panel .festival-card>b { color:#ffe0a1; }
+@media (max-width:680px) {
+  .events-layout { grid-template-columns:minmax(0,1fr); align-content:start; gap:8px; }
+  .event-showcase { display:contents; }
+  .event-picks { grid-row:1; }
+  .event-picks .event-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .events-panel .event-card { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr auto; min-height:0; justify-items:center; gap:3px; padding:5px; text-align:center; }
+  .events-panel .event-card>span { width:26px; font-size:16px; }
+  .events-panel .event-card small { display:none; }
+  .event-stage { min-height:clamp(130px,31dvh,235px); }
+  .event-brief { margin:0; }
+}
+@media (max-height:570px) and (min-width:681px) {
+  .event-stage { min-height:180px; }
+  .events-panel .event-card { min-height:62px; }
+}
+@media (max-width:380px) {
+  .weather-live { font-size:8px; }
+  .preview-motion { padding-inline:7px; }
+}
+
 .home-menu:has(.settings-panel.active) { overflow-x:hidden; }
 .menu-panel-wrap:has(.settings-panel.active) { overflow-x:hidden; scrollbar-width:thin; }
 .settings-form { display:flex; flex-direction:column; gap:13px; flex:1 0 auto; }
