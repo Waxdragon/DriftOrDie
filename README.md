@@ -35,6 +35,7 @@ The Coastal Cup is a closed, approximately **1,236 m** circuit with three named 
 | --- | --- |
 | **Coastal Sprint** | Complete five laps before the 3:45 time limit. Blue pickups give an immediate speed boost; yellow pickups trigger temporary nitro. |
 | **Nitro Run** | Complete three laps before the 2:15 time limit. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
+| **Winter Lights Cup** | Race the red rival over three laps in falling snow, with a festival gantry, lights, and trackside decorations. Uses the classic pickups and a 2:15 time limit. |
 
 The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. In solo races, you use lanes 1–2 and the red bot starts alongside you in lanes 3–4. It chooses its own lines, slows for tight bends, and drives its own pace whether you're ahead or behind. The HUD shows who leads and by how much. If the bot finishes first, you can still finish for the same Shop payout. Pickups respawn each lap.
 
@@ -60,15 +61,16 @@ The circuit uses mipmapped asphalt grain, faded braking marks and color-coded cu
 - **Garage:** choose from five paint variants of the bundled Car Concept: Ocean, Sunset, Emerald, Orange, or Purple GT. Drag the preview to rotate it. These variants share the same driving model.
 - **Cars:** rotate and equip supported optional GLB models. The Nissan GT-R GT3 is preview-only. If a model is still loading, starting a race uses the currently equipped car; if a load fails, select the model again to retry.
 - **Shop (Coastal Customs):** view a style or tune against your current setup. Buy with race coins, then **Equip** to use it. Garage GTs support Marina Motors stripes with a door number and the Gold Runner paint; all playable cars support colored nitro flames and one tune at a time. **Test Nitro** previews the flame without changing the car.
-- **Weather:** choose **Sunset**, **Rain**, or **Snow** and see the live circuit from the **Marina** or **Lighthouse** camera. Weather carries into the race and changes lighting, visibility, and particles, not grip.
-- **Settings (⚙):** select a close, wide, or high chase camera; a Performance, Balanced, or Quality graphics preset; System, Reduced, or Full motion; km/h or mph; and separate Master, Engine, and Effects levels. Performance lowers rendering resolution and disables shadows. Reduced motion removes boost zoom and stops automatic preview rotation.
+- **Events:** select a solo race to see its live track preview, laps, weather and finish reward. You can pause the preview or go straight to the grid with **Race this event**.
+- **Weather:** preview animated rain or snowfall from the **Marina** or **Lighthouse** camera, and pause the preview if you like. Your selection applies to Coastal Sprint and Nitro Run; Winter Lights Cup always uses Snow without changing that selection. Weather changes visibility, not grip.
+- **Settings (⚙):** select a close, wide, or high chase camera; a Performance, Balanced, or Quality graphics preset; System, Reduced, or Full motion; km/h or mph; and separate Master, Engine, and Effects levels. Performance lowers rendering resolution and disables shadows. Reduced motion removes boost zoom, stops automatic preview rotation, and keeps precipitation still and less dense.
 - **Auto-throttle:** off by default. When enabled, press **Space** or **Drive** once to engage it. Braking takes priority. Pausing, changing tabs, or leaving the game window releases the input; press **Drive** again to re-engage.
 
 Settings, the separate mute toggle, and the best lap are stored locally in the browser when storage is available. **Reset Defaults** changes the settings only; it does not clear the best lap or unmute the game.
 
 ## Coastal Customs economy
 
-Start with **500 coins**. A completed Coastal Sprint pays **200**, and a completed Nitro Run pays **150**; restarting or timing out does not pay. Use **Shop** on the finish screen to spend those coins without reloading. Purchases, equipped parts, and coins are saved in the current browser. Stock setup is always free, and tuned lap records do not overwrite the existing stock record.
+Start with **500 coins**. A completed Coastal Sprint or Winter Lights Cup pays **200**, and a completed Nitro Run pays **150**; restarting or timing out does not pay. Use **Shop** on the finish screen to spend those coins without reloading. Purchases, equipped parts, and coins are saved in the current browser. Stock setup is always free, and tuned lap records do not overwrite the existing stock record.
 
 ## Audio
 
@@ -95,6 +97,7 @@ Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replay
 | [`rival.js`](rival.js) | Independent solo rival pace, lane choices, and finish timing. |
 | [`circuit.js`](circuit.js) | Closed route built from straight and cubic Bézier segments, distance-based sampling, road and scenery meshes, and tour cameras. The road and cars use the same route. |
 | [`race-look.js`](race-look.js) | Procedural sky and road finishes, close-range lighting and shadows, and feathered nitro plumes. |
+| [`precipitation.js`](precipitation.js) | GPU-animated wind-driven rain and drifting snow for the course cameras and races. |
 | [`shop.js`](shop.js), [`customs-paint.js`](customs-paint.js) | Shop catalog, local wallet, equipment selection, and Garage GT livery rendering. |
 | [`showroom.js`](showroom.js) | Optional model catalog, orientation and framing, and geometry batching for compatible meshes. |
 | [`settings.js`](settings.js), [`audio.js`](audio.js) | Preference storage and controls; sound loading, mixing, and synthesis. |
