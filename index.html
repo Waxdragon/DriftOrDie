@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=golden-hour-v2" />
+  <link rel="stylesheet" href="menu.css?v=winter-lights-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -54,7 +54,33 @@
               </div>
             </section>
             <section class="menu-panel garage-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE · 360° PREVIEW</small><strong>Choose your racer</strong></div><b>5 OWNED</b></div><div class="garage-preview-stage"><canvas id="garagePreviewCanvas" aria-label="Rotatable selected default car preview"></canvas><span>DRAG TO ROTATE · 360° VIEW</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Garage car engine">REV ENGINE</button></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card" data-car="green" aria-label="Use Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>USE CAR</b></button><button class="car-card" data-car="orange" aria-label="Use Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>USE CAR</b></button><button class="car-card" data-car="purple" aria-label="Use Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
-            <section class="menu-panel" data-menu-panel="events"><div class="garage-heading"><div><small>RACE CALENDAR</small><strong>Choose an event</strong></div><b>3 EVENTS</b></div><div class="event-list"><button class="event-card selected" data-event="coastal"><span>🏁</span><div><strong>Coastal Sprint</strong><small>Five laps · Available now</small></div><b>PLAY</b></button><button class="event-card" data-event="nitro"><span>⚡</span><div><strong>Nitro Run</strong><small>Chain 3 nitros for overdrive</small></div><b>PLAY</b></button><button class="event-card locked"><span>🔒</span><div><strong>Sunset Championship</strong><small>Win one race to unlock</small></div><b>LOCKED</b></button></div></section>
+            <section class="menu-panel events-panel" data-menu-panel="events" aria-labelledby="eventsTitle">
+              <header class="garage-heading events-heading"><div><small>COASTAL CUP / SOLO EVENTS</small><strong id="eventsTitle">Race calendar</strong></div><b>✦ WINTER FESTIVAL</b></header>
+              <div class="events-layout">
+                <div class="event-showcase" id="eventFeature" data-feature="coastal">
+                  <div class="weather-preview-stage event-stage" id="eventPreviewStage">
+                    <div class="weather-live"><i aria-hidden="true"></i> <span id="eventPreviewStatus">LIVE EVENT PREVIEW</span></div>
+                    <div class="weather-preview-caption"><small id="eventPreviewShot">SECTOR 01 / BEACHFRONT SWEEP</small><strong id="eventPreviewTitle">Coastal Sprint</strong></div>
+                  </div>
+                  <div class="event-brief">
+                    <div class="event-meta"><b id="eventLaps">5 LAPS</b><b id="eventConditions">SUNSET</b><b id="eventReward">+200 COINS ON FINISH</b></div>
+                    <p id="eventDescription">The full coastal race. Pick your line through the Marina S-bends and chase the red rival to the flag.</p>
+                    <div class="event-actions">
+                      <button type="button" class="start-race-button" data-start-race>Race this event <span aria-hidden="true">▶</span></button>
+                      <button type="button" class="preview-motion" id="eventPreviewMotion" aria-controls="eventPreviewStage">Pause preview</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="event-picks">
+                  <span class="event-picks-label">CHOOSE A RACE</span>
+                  <div class="event-list" role="group" aria-label="Solo events">
+                    <button type="button" class="event-card festival-card" data-event="winter" aria-pressed="false"><span aria-hidden="true">❄</span><div><strong>Winter Lights Cup</strong><small>3 laps · Snow and festive lights</small></div><b>FESTIVAL</b></button>
+                    <button type="button" class="event-card selected" data-event="coastal" aria-pressed="true"><span aria-hidden="true">⚑</span><div><strong>Coastal Sprint</strong><small>5 laps · Classic lap race</small></div><b>SELECTED</b></button>
+                    <button type="button" class="event-card" data-event="nitro" aria-pressed="false"><span aria-hidden="true">ϟ</span><div><strong>Nitro Run</strong><small>3 laps · Chain nitro pickups</small></div><b>PREVIEW</b></button>
+                  </div>
+                </div>
+              </div>
+            </section>
             <section class="menu-panel duel-panel" data-menu-panel="multiplayer" aria-labelledby="duel-title">
               <div class="duel-heading">
                 <small>MULTIPLAYER · PRIVATE TWO-PLAYER RACE</small>
@@ -115,7 +141,8 @@
             <section class="menu-panel weather-panel" data-menu-panel="weather" aria-label="Race weather">
               <div class="garage-heading"><div><small>COASTAL CUP / RACE CONDITIONS</small><strong>Set the race weather</strong></div><b id="weatherStatus" role="status">SUNSET</b></div>
               <div class="weather-preview-stage" id="weatherPreviewStage">
-                <div class="weather-live"><i aria-hidden="true"></i> LIVE CIRCUIT PREVIEW</div>
+                <div class="weather-live"><i aria-hidden="true"></i> <span id="weatherPreviewStatus">LIVE CIRCUIT PREVIEW</span></div>
+                <button type="button" class="preview-motion weather-motion" id="weatherPreviewMotion" aria-controls="weatherPreviewStage" hidden>Pause weather</button>
                 <div class="weather-preview-caption"><strong id="weatherPreviewLabel">Sunset</strong><small id="weatherPreviewSummary">Clear skies</small></div>
               </div>
               <div class="weather-camera-row" role="group" aria-label="Preview camera">
@@ -128,7 +155,7 @@
                 <button type="button" class="weather-card" data-weather="rain" aria-pressed="false"><span aria-hidden="true">☂</span><strong>Rain</strong><small>Low visibility</small></button>
                 <button type="button" class="weather-card" data-weather="snow" aria-pressed="false"><span aria-hidden="true">❄</span><strong>Snow</strong><small>Falling flurries</small></button>
               </div>
-              <p class="weather-note">Your selection applies to the next race. Weather changes visibility, not grip.</p>
+              <p class="weather-note" id="weatherRaceNote">Applies to Coastal Sprint and Nitro Run. Weather changes visibility, not grip.</p>
             </section>
             <section class="menu-panel settings-panel" data-menu-panel="settings" aria-labelledby="settingsTitle">
               <div class="garage-heading settings-heading"><div><small>PREFERENCES / COASTAL CUP</small><strong id="settingsTitle">Game settings</strong></div><b>SAVED ON THIS DEVICE</b></div>
@@ -201,7 +228,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=golden-hour-v2').catch(error => {
+      import('./game.js?v=winter-lights-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
