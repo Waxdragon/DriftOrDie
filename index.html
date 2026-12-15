@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=winter-lights-v1" />
+  <link rel="stylesheet" href="menu.css?v=compact-fullscreen-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -74,7 +74,7 @@
                 <div class="event-picks">
                   <span class="event-picks-label">CHOOSE A RACE</span>
                   <div class="event-list" role="group" aria-label="Solo events">
-                    <button type="button" class="event-card festival-card" data-event="winter" aria-pressed="false"><span aria-hidden="true">❄</span><div><strong>Winter Lights Cup</strong><small>3 laps · Snow and festive lights</small></div><b>FESTIVAL</b></button>
+                    <button type="button" class="event-card festival-card" data-event="winter" aria-pressed="false"><span aria-hidden="true">❄</span><div><strong>Winter Lights Cup</strong><small>3 laps · Collect lights for Frost Boost</small></div><b>FESTIVAL</b></button>
                     <button type="button" class="event-card selected" data-event="coastal" aria-pressed="true"><span aria-hidden="true">⚑</span><div><strong>Coastal Sprint</strong><small>5 laps · Classic lap race</small></div><b>SELECTED</b></button>
                     <button type="button" class="event-card" data-event="nitro" aria-pressed="false"><span aria-hidden="true">ϟ</span><div><strong>Nitro Run</strong><small>3 laps · Chain nitro pickups</small></div><b>PREVIEW</b></button>
                   </div>
@@ -126,6 +126,7 @@
                 </div>
                 <div class="customs-counter">
                   <div class="customs-categories" aria-label="Shop categories"><button type="button" data-customs-category="style" aria-pressed="true">Style</button><button type="button" data-customs-category="performance" aria-pressed="false">Performance</button></div>
+                  <select class="customs-picker" data-customs-picker aria-label="Available parts"></select>
                   <div class="customs-items" data-customs-list aria-label="Available parts"></div>
                   <div class="customs-details">
                     <small data-customs-tag></small><h3 data-customs-name></h3><p data-customs-description></p>
@@ -228,7 +229,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=winter-lights-v1').catch(error => {
+      import('./game.js?v=compact-fullscreen-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
