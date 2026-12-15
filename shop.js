@@ -50,7 +50,7 @@ export function outfitFor(state){
 
 export function bindCustoms(panel,state,{preview,testNitro,feedback,carInfo,stats}){
   const get=name=>panel.querySelector(`[data-customs-${name}]`);
-  const cards=new Map(),list=get('list'),buy=get('buy'),equip=get('equip'),notice=get('notice');
+  const cards=new Map(),list=get('list'),picker=get('picker'),buy=get('buy'),equip=get('equip'),notice=get('notice');
   const number=get('number'),flame=get('flame');
   let category='style',selection='marina',showPreview=true,draftNumber=state.number,draftFlame=state.flameColor;
   const owns=item=>item.price===0||state.owned.includes(item.id);
@@ -88,10 +88,13 @@ export function bindCustoms(panel,state,{preview,testNitro,feedback,carInfo,stat
     get('car').textContent=info.name;
     get('status').textContent=showPreview?'ITEM PREVIEW':'AS EQUIPPED';
     get('fit').textContent=info.paintable?'Paint and exhaust preview on your car.':'Liveries fit Garage GT cars. Exhaust effects and tunes fit this car.';
+    const options=[];
     for(const [id,{button,badge}] of cards){
       const other=catalog.get(id);button.hidden=!shown(other);button.setAttribute('aria-pressed',String(id===selection));
       badge.textContent=!available(other)?'GARAGE GT ONLY':active(other)?'EQUIPPED':owns(other)?'OWNED':costs(other.price);
+      if(shown(other))options.push(new Option(`${other.name} · ${badge.textContent}`,id));
     }
+    picker.replaceChildren(...options);picker.value=selection;
     get('name').textContent=item.name;get('tag').textContent=item.tag;
     get('description').textContent=item.detail;
     get('number-field').hidden=item.id!=='marina'||!canUse;
@@ -120,6 +123,7 @@ export function bindCustoms(panel,state,{preview,testNitro,feedback,carInfo,stat
     button.append(swatch,name,badge);list.append(button);cards.set(item.id,{button,badge});
     button.addEventListener('click',()=>select(item.id));
   }
+  picker.addEventListener('change',()=>select(picker.value));
   for(const button of panel.querySelectorAll('[data-customs-category]'))button.addEventListener('click',()=>{
     if(category===button.dataset.customsCategory)return;
     category=button.dataset.customsCategory;
@@ -147,7 +151,8 @@ export function bindCustoms(panel,state,{preview,testNitro,feedback,carInfo,stat
     if(item.id==='marina')state.number=draftNumber;
     if(item.id==='turbo-flame')state.flameColor=draftFlame;
     save(state);showPreview=false;
-    feedback('select');notice.textContent=`${item.name} equipped for the next race.`;render();cards.get(item.id).button.focus();
+    feedback('select');notice.textContent=`${item.name} equipped for the next race.`;render();
+    (picker.getClientRects().length?picker:cards.get(item.id).button).focus();
   });
   return {open(){draftNumber=state.number;draftFlame=state.flameColor;showPreview=true;notice.textContent='';render();},refresh:render};
 }
