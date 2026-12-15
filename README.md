@@ -35,7 +35,7 @@ The Coastal Cup is a closed, approximately **1,236 m** circuit with three named 
 | --- | --- |
 | **Coastal Sprint** | Complete five laps before the 3:45 time limit. Blue pickups give an immediate speed boost; yellow pickups trigger temporary nitro. |
 | **Nitro Run** | Complete three laps before the 2:15 time limit. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
-| **Winter Lights Cup** | Race the red rival over three laps in falling snow, with a festival gantry, lights, and trackside decorations. Uses the classic pickups and a 2:15 time limit. |
+| **Winter Lights Cup** | Three snowy laps with a 2:15 time limit. Switch lanes to collect three of the four green festival lights in a lap and trigger a five-second Frost Boost (stock). The lights and progress reset each lap. No entry fee. |
 
 The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. In solo races, you use lanes 1–2 and the red bot starts alongside you in lanes 3–4. It chooses its own lines, slows for tight bends, and drives its own pace whether you're ahead or behind. The HUD shows who leads and by how much. If the bot finishes first, you can still finish for the same Shop payout. Pickups respawn each lap.
 
