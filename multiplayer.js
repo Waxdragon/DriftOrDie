@@ -8,7 +8,7 @@ export const duelResults={
   timeout:()=> 'Time is up — neither driver finished.',
 };
 
-export function bindDuel(panel,{car,onState,onLost,onRetry}){
+export function bindDuel(panel,{car,look=()=>null,onState,onLost,onRetry}){
   const ui=name=>panel.querySelector(`[data-duel-${name}]`);
   const invite=new URL(location.href);
   const invitedCode=cleanCode(invite.searchParams.get('room')||'');
@@ -84,7 +84,7 @@ export function bindDuel(panel,{car,onState,onLost,onRetry}){
     controller=new AbortController();const abort=setTimeout(()=>controller?.abort(),3000);
     busy=true;
     try{
-      const data=await request({...session,...command},{signal:controller.signal});
+      const data=await request({...session,...command,look:look()},{signal:controller.signal});
       if(id!==generation)return;
       if(command===pending)pending=null;
       accept(data,sent);
@@ -101,7 +101,7 @@ export function bindDuel(panel,{car,onState,onLost,onRetry}){
       clearTimeout(abort);
       if(id===generation){
         busy=false;controller=null;render();
-        const interval=state?.phase==='race'||state?.phase==='countdown'?100:650;
+        const interval=state?.phase==='race'?80:state?.phase==='countdown'?100:650;
         if(session)schedule(pending?0:Math.max(0,interval-(performance.now()-sent)));
       }
     }
