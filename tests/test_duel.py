@@ -57,6 +57,25 @@ class DuelTests(unittest.TestCase):
         self.send(self.host, 'poll', second['start']+4000, round=1, car=dict(p=.2, line=1, speed=52))
         self.assertEqual(self.send(self.guest, 'poll', second['start']+4001)['peer']['p'], 0)
 
+    def test_relays_validated_car_look_and_sender_clock(self):
+        look = dict(car='lambo', paint='factory', number=7, flame='mint')
+        self.assertEqual(self.send(self.host, 'poll', 2)['peer']['look']['car'], 'red')
+        self.send(self.guest, 'poll', 3, look=look)
+        self.assertEqual(self.send(self.host, 'poll', 4)['peer']['look'], look)
+        for bad in (dict(look, car='nissan'), dict(look, paint='neon'), dict(look, number=100), dict(look, flame='x'),
+                    dict(look, number=True), 'lambo'):
+            self.send(self.guest, 'poll', 5, look=bad)
+            self.assertEqual(self.send(self.host, 'poll', 6)['peer']['look'], look)
+        grid = self.grid(10)
+        self.assertEqual(grid['peer']['look'], look)
+        start = grid['start']
+        self.send(self.guest, 'poll', start + 1000, round=1, car=dict(p=.01, line=.5, speed=20, t=980))
+        self.assertEqual(self.send(self.host, 'poll', start + 1001)['peer']['t'], 980)
+        with self.assertRaisesRegex(DuelError, 'Invalid race position'):
+            self.send(self.guest, 'poll', start + 1100, round=1, car=dict(p=.02, line=.5, speed=20, t=-1))
+        self.send(self.guest, 'poll', start + 1200, round=1, car=dict(p=.02, line=.5, speed=20))
+        self.assertEqual(self.send(self.host, 'poll', start + 1201)['peer']['t'], 1200)
+
     def test_departure_and_timeout(self):
         self.grid()
         self.send(self.guest, 'leave', 6)
