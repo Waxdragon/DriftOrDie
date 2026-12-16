@@ -29,7 +29,7 @@ Personal-best runs work offline and save on this browser when local storage is a
 3. Both drivers select **Ready**, then the host selects **Start Duel**. Hold Accelerate through the countdown or press it at GO.
 4. After the finish, select **Lobby**, then both select **Ready for Rematch**. The host starts the next round.
 
-Duels are one lap at sunset. Both drivers use stock performance and get their own nitro pickups. There is no contact between cars, and no pause, solo lap record, or Shop payout. Your friend appears as a red rival. The server confirms the first finish it receives; this is casual play between friends, not an anti-cheat or ranked system.
+Duels are one lap at sunset. Both drivers use stock performance and get their own nitro pickups. There is no contact between cars, and no pause, solo lap record, or Shop payout. Your friend appears in the car and paint they chose, with their lane changes replayed about 0.2 s behind so motion stays smooth on slow or jittery connections. Cars use only cosmetic looks (Garage car, supported livery, exhaust color); performance stays stock. The server confirms the first finish it receives; this is casual play between friends, not an anti-cheat or ranked system.
 
 For self-hosted online play, run `python3 server.py --port 8000` instead of `python3 -m http.server`. Put that same server behind your HTTPS tunnel or reverse proxy and share its public URL. For testing on two devices on your own LAN, run `python3 server.py --bind 0.0.0.0` and open `http://<host-LAN-IP>:8000` on both devices. A localhost invite only works on the host's device. Lobbies live in memory; keep the tabs open between races. Reloading, leaving, or losing the connection can release your seat.
 
@@ -102,6 +102,7 @@ Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replay
 | [`game.js`](game.js) | Race loop, input, vehicles, pickups, HUD, chase camera, weather, and optional OSM import. |
 | [`rival.js`](rival.js) | Independent solo rival pace, lane choices, and finish timing. |
 | [`ghost.js`](ghost.js) | Local personal-best recording, interpolation, and replay timing. |
+| [`duel-sync.js`](duel-sync.js) | Timestamped sample buffering and interpolation for the other driver in online duels. |
 | [`circuit.js`](circuit.js) | Closed route built from straight and cubic Bézier segments, distance-based sampling, road and scenery meshes, and tour cameras. The road and cars use the same route. |
 | [`race-look.js`](race-look.js) | Procedural sky and road finishes, close-range lighting and shadows, and feathered nitro plumes. |
 | [`precipitation.js`](precipitation.js) | GPU-animated wind-driven rain and drifting snow for the course cameras and races. |
