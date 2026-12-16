@@ -9,7 +9,8 @@ import {createRaceAudio} from './audio.js?v=showroom-revs-v1';
 import {bindSettings,loadSettings} from './settings.js?v=1';
 import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tuneFor} from './shop.js?v=compact-picker-v1';
 import {applyCustomsPaint} from './customs-paint.js?v=2';
-import {bindDuel,duelResults} from './multiplayer.js?v=personal-best-v1';
+import {bindDuel,duelResults} from './multiplayer.js?v=duel-sync-v1';
+import {DUEL_DELAY_MS,addPeerSample,peerPose} from './duel-sync.js?v=1';
 import {createSoloRival,soloRaceResult} from './rival.js?v=1';
 
 const frame=document.querySelector('.game-frame');
@@ -338,6 +339,7 @@ function makeCar(colorMat,accentMat,withLights=true){const car=new THREE.Group()
 const playerCar=makeCar(mats.blue,mats.blueLight,true);playerCar.scale.setScalar(1);playerCar.position.set(lanes[1],0,startZ);scene.add(playerCar);
 const proceduralPlayer={parts:[...playerCar.children],data:{...playerCar.userData}};
 const opponentCar=makeCar(mats.red,mats.red,true);opponentCar.scale.setScalar(1);scene.add(opponentCar);
+const proceduralOpponent={parts:[...opponentCar.children],data:{...opponentCar.userData}};
 const raceContacts=new Map([playerCar,opponentCar].map(car=>[car,createContactShadow(scene,softShadow)]));
 function fitRaceShadow(car,width,length){
   const shadow=raceContacts.get(car);if(!shadow)return;
@@ -993,6 +995,7 @@ function exitDuelRace(){
   const solo=duel.solo;duel=null;
   raceTuneId=customs.tune;raceTune=tuneFor(raceTuneId);bestLapTime=readBestLap();
   raceMode=solo.mode;activeLapCount=solo.laps;applyWeather(solo.weather);
+  showOpponentLook(null);
   rebuildRoutePickups();duelRaceControls(false);showDuelBanner('');returnToMenu('multiplayer');
 }
 function endDuel(text){
@@ -1003,6 +1006,38 @@ function endDuel(text){
   byId('duelExit').textContent='LOBBY';byId('duelExit').focus({preventScroll:true});
   byId('duelPosition').textContent='Final result';showDuelBanner(text);
 }
+// The car other drivers see: what is actually installed on this screen, never a Shop preview.
+function duelLook(){
+  const showroom=showroomCars[selectedCar];
+  const car=showroom?(showroom.model&&!showroom.locked?selectedCar:'blue'):selectedCar;
+  const outfit=outfitFor(customs);
+  return {car,paint:showroomCars[car]?'factory':outfit.paint,number:outfit.number,flame:outfit.flame};
+}
+let opponentLookKey='solo',clearOpponentPaint=()=>{};
+function showOpponentLook(look,loaded=false){
+  // null restores the solo red rival.
+  const key=look?`${look.car}/${look.paint}/${look.number}`:'solo';
+  if(key===opponentLookKey||(!loaded&&`wait/${key}`===opponentLookKey))return;
+  const showroom=look&&showroomCars[look.car];
+  const ready=!showroom||(showroom.model&&!showroom.locked);
+  if(!ready){
+    // Download the exact car the other driver chose; show a stand-in until it arrives.
+    opponentLookKey=`wait/${key}`;
+    if(!showroom.locked)loadShowroomCar(look.car).then(()=>{if(duel&&opponentLookKey===`wait/${key}`)showOpponentLook(look,true);});
+  }
+  clearOpponentPaint();clearOpponentPaint=()=>{};
+  if(ready)opponentLookKey=key;
+  if(ready&&showroom){
+    installShowroomCar(opponentCar,showroom);
+  }else if(conceptCarSource){
+    const color=ready&&look?look.car:'red';
+    installConceptCar(opponentCar,conceptCarSource,color,Boolean(look));
+    if(ready&&look)clearOpponentPaint=applyCustomsPaint(opponentCar,look.paint,look.number);
+  }else{
+    opponentCar.clear();opponentCar.add(...proceduralOpponent.parts);opponentCar.userData={...proceduralOpponent.data};
+    fitRaceShadow(opponentCar,2.55,5.45);
+  }
+}
 function receiveDuel(state,clock){
   if(state.phase==='countdown'||state.phase==='race'){
     if(!duel){
@@ -1011,13 +1046,19 @@ function receiveDuel(state,clock){
       }
       if(tourStartedAt!==null)endTrackTour();
       duel={seat:state.seat,round:state.round,startAt:clock.startAt,go:false,result:false,
-        rivalDistance:0,peer:null,lastLabel:0,solo:{mode:raceMode,laps:activeLapCount,weather:weatherMode}};
+        rivalDistance:0,samples:[],lastLabel:0,solo:{mode:raceMode,laps:activeLapCount,weather:weatherMode}};
       raceMode='coastal';activeLapCount=1;rebuildRoutePickups();resetRace({silent:true});
       beginRace();duelRaceControls(true);byId('duelPosition').textContent='On the grid';showDuelBanner('Get ready');
     }
     duel.retrying=false;
     if(!duel.go)duel.startAt=clock.startAt;
-    if(state.peer&&Number.isFinite(state.peer.p))duel.peer={...state.peer,localAt:clock.sampleAt};
+    if(state.peer){
+      if(!duel.go||opponentLookKey==='solo')showOpponentLook(state.peer.look);
+      if(Number.isFinite(state.peer.p)){
+        const {t,p,line,speed:otherSpeed}=state.peer;
+        addPeerSample(duel.samples,{t:Number.isFinite(t)?t:clock.sampleAt-duel.startAt,p,line,speed:otherSpeed});
+      }
+    }
   }else if(state.phase==='result'&&duel?.round===state.round){
     if(!duel.result&&!finished)gameAudio.play(state.reason==='finish'?'finish':'denied');
     endDuel(duelResults[state.reason]?.(state)||'Race ended.');
@@ -1025,7 +1066,8 @@ function receiveDuel(state,clock){
 }
 function duelCarSample(){
   if(!duel?.go||duel.result)return null;
-  return {p:clamp(playerDistance/trackLength,0,1),line:clamp((playerOffset-lanes[0])/(lanes[1]-lanes[0]),0,1),speed};
+  return {p:clamp(playerDistance/trackLength,0,1),line:clamp((playerOffset-lanes[0])/(lanes[1]-lanes[0]),0,1),speed,
+    t:Math.max(0,Math.round(performance.now()-duel.startAt))};
 }
 function updateDuel(now,dt){
   if(duel.result)return;
@@ -1035,12 +1077,12 @@ function updateDuel(now,dt){
     duel.go=true;running=true;showDuelBanner('GO!');gameAudio.play('grid');updateHud();
   }
   if(now-duel.startAt>850&&!finished)showDuelBanner('');
-  if(duel.peer){
-    const {p,line,speed:otherSpeed,localAt}=duel.peer;
-    const estimate=Math.min(trackLength,p*trackLength+otherSpeed*clamp((now-localAt)/1000,0,.25));
-    duel.rivalDistance=dampValue(duel.rivalDistance,estimate,13,dt);
-    opponentOffset=dampValue(opponentOffset,lanes[0]+(lanes[1]-lanes[0])*line,12,dt);
-    moveOpponent(duel.rivalDistance,otherSpeed,dt);
+  // Show the other driver slightly in the past so their timestamped samples can be interpolated.
+  const pose=peerPose(duel.samples,now-duel.startAt-DUEL_DELAY_MS,trackLength);
+  if(pose){
+    duel.rivalDistance=pose.p*trackLength;
+    opponentOffset=lanes[0]+(lanes[1]-lanes[0])*pose.line;
+    moveOpponent(duel.rivalDistance,pose.speed,dt);
   }
   if(now-duel.lastLabel>120){
     duel.lastLabel=now;
@@ -1113,9 +1155,10 @@ function updateChaseCamera(dt){
   cameraTarget.x+=(ahead.x-playerCar.position.x)*.30;
   cameraTarget.z+=(ahead.z-playerCar.position.z)*.30;
   cameraPosition.set(playerCar.position.x,playerCar.position.y+profile.height,playerCar.position.z).addScaledVector(cameraForward,-profile.distance);
-  if(bestRun?.target){
+  const rivalAt=bestRun?.target?bestRun.distance:duel?.samples.length?duel.rivalDistance:null;
+  if(rivalAt!==null){
     // When they're alongside, frame both cars (even on a portrait screen). Return to the normal chase as the gap opens.
-    const gap=bestRun.distance-playerDistance,weight=1-THREE.MathUtils.smoothstep(Math.abs(gap),8,25);
+    const gap=rivalAt-playerDistance,weight=1-THREE.MathUtils.smoothstep(Math.abs(gap),8,25);
     const separation=opponentOffset-playerOffset,shift=separation*.5*weight;
     const horizontal=Math.tan(THREE.MathUtils.degToRad(profile.fov*.5))*Math.max(.45,camera.aspect);
     const pullback=clamp((Math.abs(separation)*.5+3.5)/horizontal-profile.distance+Math.max(0,-gap)*.6,0,52)*weight;
@@ -1326,7 +1369,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{
   gameStatus.hidden=true;
 });
 duelUI=bindDuel(document.querySelector('.duel-panel'),{
-  car:duelCarSample,onState:receiveDuel,onLost:endDuel,onRetry:()=>{if(duel)duel.retrying=true;},
+  car:duelCarSample,look:duelLook,onState:receiveDuel,onLost:endDuel,onRetry:()=>{if(duel)duel.retrying=true;},
 });
 document.body.classList.add('menu-open');applySettings();openMenuTab(duelUI.invited?'multiplayer':'home');updateShowroomSelection();
 byId('homeMenu').inert=false;
