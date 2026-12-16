@@ -233,7 +233,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=personal-best-rival-v1').catch(error => {
+      import('./game.js?v=duel-sync-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
