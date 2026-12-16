@@ -126,7 +126,7 @@ export function createContactShadow(scene,map){
     geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,4));
     mesh.geometry.dispose();mesh.geometry=geometry;
   }
-  return {fit,follow(car){mesh.position.x=car.position.x;mesh.position.z=car.position.z;mesh.rotation.y=car.rotation.y;}};
+  return {fit,follow(car){mesh.visible=car.visible;mesh.position.x=car.position.x;mesh.position.z=car.position.z;mesh.rotation.y=car.rotation.y;}};
 }
 
 export function createJet(radius,length,color,opacity){

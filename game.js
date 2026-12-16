@@ -2,14 +2,14 @@ import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import { TRACK_HALF_WIDTH, TOUR_SECONDS, TOUR_LABELS, createCoastalCircuit, sampleCircuit, buildCircuitSurface, buildCircuitScenery, tourView } from './circuit.js?v=winter-lights-v1';
 import {createPrecipitation} from './precipitation.js?v=1';
-import {createContactShadow,createJet,createRaceLighting} from './race-look.js?v=2';
+import {createContactShadow,createJet,createRaceLighting} from './race-look.js?v=ghost-shadow-v1';
 import { buildShowroomModel, frameTurntable, showroomCars } from './showroom.js?v=showroom-zoom-v99';
 
 import {createRaceAudio} from './audio.js?v=showroom-revs-v1';
 import {bindSettings,loadSettings} from './settings.js?v=1';
 import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tuneFor} from './shop.js?v=compact-picker-v1';
 import {applyCustomsPaint} from './customs-paint.js?v=2';
-import {bindDuel,duelResults} from './multiplayer.js?v=2';
+import {bindDuel,duelResults} from './multiplayer.js?v=personal-best-v1';
 import {createSoloRival,soloRaceResult} from './rival.js?v=1';
 
 const frame=document.querySelector('.game-frame');
@@ -28,6 +28,8 @@ const WINTER_LIGHTS_TARGET=3,WINTER_BOOST_MS=5000;
 let winterLights=0;
 const customs=loadCustoms();
 let duel=null,duelUI;
+let replayModule,replayStore,replayUnavailable=false;
+let bestRun=null;
 let customsUI,raceTuneId='stock',raceTune=tuneFor('stock'),clearRacePaint=()=>{};
 let shopOutfit=outfitFor(customs),shopFx=null,shopNitroActive=false,garageViewKey='',clearPreviewPaint=()=>{};
 const startZ=-4,finishZ=startZ-GOAL,lanes=[-13.8,-4.6,4.6,13.8];
@@ -102,7 +104,7 @@ const events={
   winter:{name:'Winter Lights Cup',laps:3,view:3.46,shot:'FESTIVAL EDITION / STARTING GRID',description:`Switch lanes to collect ${WINTER_LIGHTS_TARGET} of the 4 glowing green lights each lap. The third triggers a Frost Boost. Collect a fresh set on the next lap.`},
 };
 // A seasonal preset overrides the live race, not the player's Weather selection.
-const raceWeather=()=>duel?'sunset':raceMode==='winter'?'snow':weatherMode;
+const raceWeather=()=>duel||bestRun?'sunset':raceMode==='winter'?'snow':weatherMode;
 const previewPaused={weather:false,events:false};
 let weatherView='marina',trackPreviewDirty=true,trackPreviewDelta=0,eventPreviewTime=0,lastPreviewReduced;
 const garageNames={blue:'Ocean GT',red:'Sunset GT',green:'Emerald GT',orange:'Orange GT',purple:'Purple GT'};
@@ -379,9 +381,12 @@ function resetLapPickups(){
 function positionCarsOnTrack(){
   const lane=duel?1-duel.seat:1,otherLane=duel?duel.seat:2;
   currentLane=targetLane=lane;playerDistance=0;playerOffset=lanes[lane];opponentOffset=lanes[otherLane];
-  soloRival=duel?null:createSoloRival(trackLength,circuit.sectors,activeLapCount,raceMode);
+  soloRival=duel||bestRun?null:createSoloRival(trackLength,circuit.sectors,activeLapCount,raceMode);
   soloResult=null;
+  if(bestRun)Object.assign(bestRun,{target:replayStore.best,record:null,result:'',pausedAt:null,distance:0});
+  opponentCar.visible=!bestRun||Boolean(bestRun.target);
   setCarToTrack(playerCar,0,lane);setCarToTrack(opponentCar,0,otherLane);
+  if(bestRun?.target)updateBestRival(0);
 }
 positionCarsOnTrack();
 rebuildRoutePickups();
@@ -678,7 +683,7 @@ function beginRace(){
   const usingEquippedCar=pendingShowroomCar!==null;
   pendingShowroomCar=null;
   setCustomsNitro(false);
-  raceTuneId=duel?'stock':customs.tune;raceTune=tuneFor(raceTuneId);bestLapTime=duel?0:readBestLap();
+  raceTuneId=duel||bestRun?'stock':customs.tune;raceTune=tuneFor(raceTuneId);bestLapTime=duel?0:readBestLap();
   removeRacePaint();
   const car=showroomCars[selectedCar];
   if(car?.model&&!car.locked){
@@ -688,15 +693,15 @@ function beginRace(){
   applyRaceOutfit();
   dockTrackCanvas();
   positionCarsOnTrack();
-  byId('rivalHud').hidden=Boolean(duel);updateHud();
+  byId('rivalHud').hidden=Boolean(duel||bestRun);updateHud();
   camera.fov=chaseProfiles[settings.camera].fov;
-  updateChaseCamera(1);
+  camera.updateProjectionMatrix();
   menuOpen=false;gameStarted=true;
   document.body.classList.remove('menu-open');
   byId('homeMenu').classList.add('hidden');
   byId('homeMenu').inert=true;
   byId('driveButton').focus({preventScroll:true});
-  resize();
+  resize();updateChaseCamera(1);
   gameAudio.stopEngine();gameAudio.setCarPitch(carPitch[selectedCar]??1);gameAudio.play('grid');gameAudio.prepareRace(raceWeather());
   setMessage(`${usingEquippedCar?'Using equipped car. ':''}${readyToDriveText()}`,3500);
 }
@@ -732,6 +737,7 @@ function openMenuTab(tab){
     byId('customsStage').prepend(garagePreviewCanvas);
     customsUI.open();
   }
+  if(tab==='multiplayer')syncBestRaceOption();
   dockTrackCanvas(tab);
   if(tab==='cars'){
     if(!showroomCars[previewSelectedCar].error)loadShowroomCar(previewSelectedCar);
@@ -788,19 +794,52 @@ function updateRivalHud(){
     :Math.abs(gap)<2?'Side by side':`${gap>0?'1st · '+gap+' m ahead':'2nd · '+(-gap)+' m behind'}`;
   const element=byId('rivalPosition');if(element.textContent!==label)element.textContent=label;
 }
+function syncBestRaceOption(){
+  const button=byId('raceBestButton');
+  button.toggleAttribute('data-ready',Boolean(replayStore));
+  button.disabled=!replayStore||duelUI.active();
+  byId('personalBest').textContent=replayStore?.best?`Best ${replayModule.formatGhostTime(replayStore.best.time)}`
+    :replayStore?'Set a first lap':replayUnavailable?'Replay unavailable':'Loading replay…';
+}
+function playerLaneFraction(){return clamp((playerOffset-lanes[0])/(lanes[1]-lanes[0]),0,1);}
+function updateBestRival(dt){
+  const target=bestRun.target;
+  if(!target)return;
+  const {progress,lane,pace}=replayModule.sampleGhost(target,lapElapsed);
+  // The same line and timing, translated across the track into the rival's two lanes.
+  opponentOffset=THREE.MathUtils.lerp(lanes[2],lanes[3],lane);
+  bestRun.distance=progress*trackLength;
+  moveOpponent(bestRun.distance,lapElapsed<target.time?pace*trackLength:0,dt);
+}
+function updateBestRaceHud(){
+  if(!bestRun)return;
+  const target=bestRun.target;
+  let label=bestRun.result;
+  if(!label){
+    if(timeLeft<=0)label='Time expired';
+    else if(!target)label='Set your first lap';
+    else if(!running)label=`Target ${replayModule.formatGhostTime(target.time)}`;
+    else if(lapElapsed>=target.time)label='Rival finished';
+    else{
+      const gap=Math.round(playerDistance-bestRun.distance);
+      label=Math.abs(gap)<2?'Side by side':`${Math.abs(gap)} m ${gap>0?'ahead':'behind'}`;
+    }
+  }
+  const element=byId('bestRacePosition');if(element.textContent!==label)element.textContent=label;
+}
 function updateHud(){
-  updateRivalHud();updateSpeedometer();
-  const distance=clamp(playerDistance,0,GOAL),boost=getNitroStrength(performance.now()),winter=raceMode==='winter';
+  updateRivalHud();updateBestRaceHud();updateSpeedometer();
+  const distance=clamp(playerDistance,0,GOAL),boost=getNitroStrength(bestRun?.pausedAt??performance.now()),winter=raceMode==='winter';
   byId('distance').innerHTML=`${Math.floor(distance)} <i>/ ${GOAL}</i>`;
   byId('lapStatus').textContent=`LAP ${Math.min(activeLapCount,completedLaps+1)} / ${activeLapCount}`;
-  byId('lapTime').textContent=`LAP ${formatRaceTime(lapElapsed)}`;
-  byId('bestLap').textContent=bestLapTime?`BEST ${formatRaceTime(bestLapTime)}`:'BEST --:--';
+  byId('lapTime').textContent=`LAP ${bestRun?replayModule.formatGhostTime(lapElapsed):formatRaceTime(lapElapsed)}`;
+  byId('bestLap').textContent=bestRun?(replayStore.best?`BEST ${replayModule.formatGhostTime(replayStore.best.time)}`:'BEST --:--'):bestLapTime?`BEST ${formatRaceTime(bestLapTime)}`:'BEST --:--';
   const meter=winter&&boost<=.12?winterLights/WINTER_LIGHTS_TARGET:boost;
   byId('boostFill').style.width=`${Math.round(meter*100)}%`;
   byId('boostLabel').textContent=winter?(boost>.12?'FROST BOOST':`LIGHTS ${winterLights}/${WINTER_LIGHTS_TARGET}`):boost>.12?'NITRO ACTIVE':'BOOST READY';
   byId('laneStatus').textContent=`LANE ${currentLane+1}`;
   byId('laneLeft').classList.toggle('active',currentLane===0);byId('laneRight').classList.toggle('active',currentLane===1);
-  byId('driverStatus').textContent=finished?(duel?'Duel finished':`${events[raceMode].name} complete!`):duel&&!duel.go?'Hold Accelerate for the green light':paused?'Race paused — press P or Resume':running?(nitroChain>1?`Nitro chain ×${nitroChain}`:boost>.12?'Turbo engaged':braking?'Braking':throttleActive()?(settings.autoThrottle?'Auto-throttle on':'Accelerating'):'Coasting'):timeLeft<=0?'Time is up — press Restart':readyToDriveText();
+  byId('driverStatus').textContent=finished?(duel?'Duel finished':bestRun?'Best-lap challenge complete!':`${events[raceMode].name} complete!`):duel&&!duel.go?'Hold Accelerate for the green light':paused?'Race paused — press P or Resume':running?(nitroChain>1?`Nitro chain ×${nitroChain}`:boost>.12?'Turbo engaged':braking?'Braking':throttleActive()?(settings.autoThrottle?'Auto-throttle on':'Accelerating'):'Coasting'):timeLeft<=0?'Time is up — press Restart':readyToDriveText();
 }
 function changeLane(lane){if(duel&&(!duel.go||finished))return;if(lane<0||lane>1||lane===currentLane)return;currentLane=lane;targetLane=lane;gameAudio.play('lane',lane===0?-1:1);setMessage(`Moving to lane ${lane+1} — collect the glowing pickups!`);updateHud();}
 function activateNitro(now,duration,power=1){gameAudio.play('boost',raceMode==='nitro'?nitroChain:0);if(now>=nitroUntil){nitroStartedAt=now;nitroBoostLevel=power;}else nitroBoostLevel=Math.max(nitroBoostLevel,power);nitroUntil=Math.max(nitroUntil,now+duration*raceTune.duration);}
@@ -857,14 +896,24 @@ function startDriving(){
   speed=Math.max(speed,8);
   if(!running){
     running=true;
-    setMessage(raceMode==='winter'?`Switch lanes to collect ${WINTER_LIGHTS_TARGET} green lights for Frost Boost.`:settings.autoThrottle?'Auto-throttle on — hold ↓ or Brake to slow down.':'Use ↑ / Space to accelerate, ↓ to brake, and ← / → to change lanes.');
+    if(bestRun)bestRun.record=replayModule.createGhostRecorder(playerLaneFraction());
+    setMessage(bestRun?(bestRun.target?'The red car is driving your fastest lap.':'Finish this lap to set the red car’s pace.'):raceMode==='winter'?`Switch lanes to collect ${WINTER_LIGHTS_TARGET} green lights for Frost Boost.`:settings.autoThrottle?'Auto-throttle on — hold ↓ or Brake to slow down.':'Use ↑ / Space to accelerate, ↓ to brake, and ← / → to change lanes.');
   }
   byId('driveButton').classList.add('pressed');updateHud();
 }
 function stopDriving(){accelerating=false;byId('driveButton').classList.remove('pressed');}
 function togglePause(){
   if(duel||finished||!running)return;
-  paused=!paused;releaseDriveInputs();
+  paused=!paused;
+  if(bestRun){
+    const now=performance.now();
+    if(paused)bestRun.pausedAt=now;
+    else{
+      if(nitroUntil>bestRun.pausedAt){nitroStartedAt+=now-bestRun.pausedAt;nitroUntil+=now-bestRun.pausedAt;}
+      bestRun.pausedAt=null;
+    }
+  }
+  releaseDriveInputs();
   if(paused)gameAudio.stopEngine();
   gameAudio.play(paused?'pause':'resume');byId('pauseButton').textContent=paused?'RESUME':'PAUSE';
   setMessage(paused?'Race paused — press P or Resume to continue.':settings.autoThrottle?'Race resumed — press Space or Drive to re-engage auto-throttle.':'Race resumed — hold Space to accelerate.');
@@ -877,6 +926,14 @@ function finishRace(playerFinishTime){
   accelerating=false;braking=false;speed=0;stopDriving();completedLaps=activeLapCount;
   byId('driveButton').disabled=true;byId('driveButton').textContent='FINISHED';
   if(duel){showDuelBanner('Crossed the line · confirming…');updateHud();return;}
+  if(bestRun){
+    const previous=bestRun.target?.time,improved=replayStore.save(bestRun.record?.samples);
+    const diff=previous===undefined?null:Math.abs(previous-lapElapsed);
+    bestRun.result=improved?(previous===undefined?'First lap set':'New personal best!'):diff!==null&&diff<.005?'Matched your best':'Your best run wins';
+    const split=diff!==null?(diff<.005?' · Same pace':` · ${diff.toFixed(2)} s ${lapElapsed<previous?'faster':'slower'}`):'';
+    setMessage(`${bestRun.result} · ${replayModule.formatGhostTime(lapElapsed)}${split}`,5500);
+    byId('resetButton').focus({preventScroll:true});updateHud();return;
+  }
   byId('finishShopButton').hidden=false;
   soloResult=soloRaceResult(playerFinishTime,soloRival.finishTime);
   const reward=awardCustomsCoins(customs,raceMode);
@@ -893,7 +950,33 @@ function returnToMenu(tab){
   byId('homeMenu').classList.remove('hidden');byId('homeMenu').inert=false;
   openMenuTab(tab);document.querySelector(`[data-menu-tab=${tab}]`).focus({preventScroll:true});
 }
-function resetRace({silent=false}={}){installRaceConceptCars();autoThrottleEngaged=false;gameAudio.stopEngine();if(!silent)gameAudio.play('grid');running=false;finished=false;paused=false;accelerating=false;braking=false;speed=0;playerDistance=0;completedLaps=0;lapElapsed=0;hudAccumulator=0;timeLeft=RACE_SECONDS*activeLapCount;currentLane=1;targetLane=1;nitroStartedAt=0;nitroUntil=0;nitroChain=0;lastNitroCollect=0;nitroBoostLevel=1;positionCarsOnTrack();resetLapPickups();byId('finishShopButton').hidden=true;byId('driveButton').disabled=false;syncDriveLabel();byId('pauseButton').textContent='PAUSE';setMessage(settings.autoThrottle?'Press Space or Drive once to engage auto-throttle.':raceMode==='nitro'?'Hold Accelerate and chain nitros for overdrive!':`Hold Accelerate or Space. Complete ${activeLapCount} laps and use ← / → to change lanes.`);updateHud();}
+function resetRace({silent=false}={}){
+  installRaceConceptCars();autoThrottleEngaged=false;gameAudio.stopEngine();if(!silent)gameAudio.play('grid');
+  running=finished=paused=accelerating=braking=false;
+  speed=playerDistance=completedLaps=lapElapsed=hudAccumulator=0;
+  timeLeft=bestRun?replayModule.GHOST_LIMIT:RACE_SECONDS*activeLapCount;
+  nitroStartedAt=nitroUntil=nitroChain=lastNitroCollect=0;nitroBoostLevel=1;
+  positionCarsOnTrack();resetLapPickups();
+  byId('finishShopButton').hidden=true;byId('driveButton').disabled=false;
+  syncDriveLabel();byId('pauseButton').textContent='PAUSE';
+  setMessage(bestRun?readyToDriveText():settings.autoThrottle?'Press Space or Drive once to engage auto-throttle.':raceMode==='nitro'?'Hold Accelerate and chain nitros for overdrive!':`Hold Accelerate or Space. Complete ${activeLapCount} laps and use ← / → to change lanes.`);
+  if(bestRun&&!silent)byId('driveButton').focus({preventScroll:true});
+  updateHud();
+}
+function startBestRace(){
+  if(!replayStore||!menuOpen||duelUI.active()||tourStartedAt!==null||renderer.getContext().isContextLost())return;
+  bestRun={solo:{mode:raceMode,laps:activeLapCount}};
+  raceMode='coastal';activeLapCount=1;rebuildRoutePickups();resetRace({silent:true});
+  byId('bestRaceHud').hidden=false;byId('duelExit').hidden=false;byId('duelExit').textContent='BACK';
+  beginRace();
+}
+function exitBestRace(){
+  const {mode,laps}=bestRun.solo;bestRun=null;
+  raceMode=mode;activeLapCount=laps;raceTuneId=customs.tune;raceTune=tuneFor(raceTuneId);bestLapTime=readBestLap();
+  byId('bestRaceHud').hidden=true;byId('duelExit').hidden=true;
+  rebuildRoutePickups();returnToMenu('multiplayer');
+  byId('raceBestButton').focus({preventScroll:true});
+}
 function showDuelBanner(text){
   const banner=byId('duelBanner');banner.hidden=!text;
   if(banner.textContent!==text)banner.textContent=text;
@@ -1030,6 +1113,16 @@ function updateChaseCamera(dt){
   cameraTarget.x+=(ahead.x-playerCar.position.x)*.30;
   cameraTarget.z+=(ahead.z-playerCar.position.z)*.30;
   cameraPosition.set(playerCar.position.x,playerCar.position.y+profile.height,playerCar.position.z).addScaledVector(cameraForward,-profile.distance);
+  if(bestRun?.target){
+    // When they're alongside, frame both cars (even on a portrait screen). Return to the normal chase as the gap opens.
+    const gap=bestRun.distance-playerDistance,weight=1-THREE.MathUtils.smoothstep(Math.abs(gap),8,25);
+    const separation=opponentOffset-playerOffset,shift=separation*.5*weight;
+    const horizontal=Math.tan(THREE.MathUtils.degToRad(profile.fov*.5))*Math.max(.45,camera.aspect);
+    const pullback=clamp((Math.abs(separation)*.5+3.5)/horizontal-profile.distance+Math.max(0,-gap)*.6,0,52)*weight;
+    cameraPosition.x-=cameraForward.z*shift;cameraPosition.z+=cameraForward.x*shift;
+    cameraTarget.x-=cameraForward.z*shift;cameraTarget.z+=cameraForward.x*shift;
+    cameraPosition.addScaledVector(cameraForward,-pullback);cameraPosition.y+=Math.min(5.5,pullback*.15);
+  }
   camera.position.lerp(cameraPosition,1-Math.exp(-8*dt));
   cameraLookMatrix.lookAt(camera.position,cameraTarget,camera.up);
   cameraDesiredQuaternion.setFromRotationMatrix(cameraLookMatrix);
@@ -1071,6 +1164,7 @@ function placePlayer(dt,bounce=0){
   playerCar.rotation.y=dampAngle(playerCar.rotation.y,pose.angle,12,dt);
 }
 function stepRace(now,dt){
+  if(bestRun)dt=Math.min(dt,timeLeft);
   if(soloRival){
     soloRival.step(dt);
     opponentOffset=dampValue(opponentOffset,lanes[soloRival.lane],4,dt);
@@ -1082,7 +1176,9 @@ function stepRace(now,dt){
   else speed=throttleActive()?Math.min(maxSpeed,speed+ACCELERATION*raceTune.acceleration*(1+.35*boostStrength)*dt):Math.max(0,speed-DRAG*dt);
   const before=playerDistance;
   playerDistance=Math.min(trackLength,playerDistance+speed*dt);
-  if(playerDistance>=trackLength){
+  const crossed=playerDistance>=trackLength;
+  if(crossed&&bestRun)lapElapsed=Math.min(replayModule.GHOST_LIMIT,lapElapsed-dt+Math.min(dt,(trackLength-before)/Math.max(speed,.001)));
+  if(crossed&&!bestRun){
     recordLapTime();lapElapsed=0;
     // Interpolate the finish within this tick, so updating the bot first doesn't give it the win.
     if(completedLaps>=activeLapCount-1)finishRace(soloRival&&soloRival.elapsed-dt+(trackLength-before)/Math.max(speed,.001));
@@ -1095,6 +1191,11 @@ function stepRace(now,dt){
   }
   placePlayer(dt,reducedMotion.matches?0:Math.sin(now*.012)*.035*(speed/MAX_SPEED));
   for(const wheel of playerCar.userData.wheels)if(!wheel.front)wheel.pivot.rotation.x=(wheel.pivot.rotation.x-speed*dt/wheel.radius)%(Math.PI*2);
+  if(bestRun){
+    bestRun.record?.capture(lapElapsed,playerDistance/trackLength,playerLaneFraction());
+    updateBestRival(dt);
+    if(crossed){finishRace();return;}
+  }
   if(!duel){
     collectPickups(now);timeLeft=Math.max(0,timeLeft-dt);
   }else if(!finished)collectPickups(now);
@@ -1119,8 +1220,8 @@ function frameLoop(now){
       // Online clocks don't pause for rendering hitches. Substep so cars still hit pickups.
       const span=clamp(Math.min(elapsed,(now-duel.startAt)/1000),0,1),steps=Math.max(1,Math.ceil(span*30));
       for(let i=1;i<=steps&&!finished;i++)stepRace(now-(steps-i)*span*1000/steps,span/steps);
-    }else if(raceMode==='winter'){
-      // Keep pickup checks close enough together to hit the lights even at low FPS.
+    }else if(raceMode==='winter'||bestRun){
+      // Keep pickup checks and replay samples close together at low FPS.
       const steps=Math.max(1,Math.ceil(dt*30));
       for(let i=1;i<=steps&&running;i++)stepRace(now-(steps-i)*dt*1000/steps,dt/steps);
     }else stepRace(now,dt);
@@ -1155,7 +1256,8 @@ else touchControls.addListener?.(syncTouchControls);
 byId('laneLeft').addEventListener('click',()=>changeLane(0));byId('laneRight').addEventListener('click',()=>changeLane(1));
 byId('resetButton').addEventListener('click',()=>{if(!duel)resetRace();});
 byId('pauseButton').addEventListener('click',togglePause);
-byId('duelExit').addEventListener('click',exitDuelRace);
+byId('duelExit').addEventListener('click',()=>bestRun?exitBestRace():exitDuelRace());
+byId('raceBestButton').addEventListener('click',startBestRace);
 startRaceButtons.forEach(button=>button.addEventListener('click',()=>{
   if(duelUI.active())duelUI.leave('Lobby left to start a solo race.');
   beginRace();
@@ -1188,7 +1290,19 @@ for(const [tab,id] of [['weather','weatherPreviewMotion'],['events','eventPrevie
   previewPaused[tab]=!previewPaused[tab];trackPreviewDelta=0;trackPreviewDirty=true;syncPreviewControls();
 });
 watchTrack.addEventListener('click',startTrackTour);closeTrackTour.addEventListener('click',endTrackTour);
-document.addEventListener('keydown',event=>{if(tourStartedAt!==null&&event.key==='Escape'){event.preventDefault();endTrackTour();return;}if(menuOpen||event.target===byId('duelExit')&&['Space','Enter'].includes(event.code))return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code))event.preventDefault();if((event.code==='Space'||event.code==='ArrowUp')&&!event.repeat)startDriving();if(event.code==='ArrowDown'&&!event.repeat)startBraking();if(event.key==='ArrowLeft'||event.key.toLowerCase()==='a')changeLane(0);if(event.key==='ArrowRight'||event.key.toLowerCase()==='d')changeLane(1);if(event.key.toLowerCase()==='p'&&!event.repeat)togglePause();if(event.key==='Enter'&&finished&&!duel)resetRace();});document.addEventListener('keyup',event=>{if(event.code==='Space'||event.code==='ArrowUp')stopDriving();if(event.code==='ArrowDown')stopBraking();});window.addEventListener('blur',releaseDriveInputs);window.addEventListener('resize',resize);
+document.addEventListener('keydown',event=>{
+  if(tourStartedAt!==null&&event.key==='Escape'){event.preventDefault();endTrackTour();return;}
+  if(menuOpen)return;
+  if(['Space','Enter'].includes(event.code)&&(event.target===byId('duelExit')||(finished&&event.target===byId('resetButton'))))return;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code))event.preventDefault();
+  if((event.code==='Space'||event.code==='ArrowUp')&&!event.repeat)startDriving();
+  if(event.code==='ArrowDown'&&!event.repeat)startBraking();
+  if(event.key==='ArrowLeft'||event.key.toLowerCase()==='a')changeLane(0);
+  if(event.key==='ArrowRight'||event.key.toLowerCase()==='d')changeLane(1);
+  if(event.key.toLowerCase()==='p'&&!event.repeat)togglePause();
+  if(event.key==='Enter'&&finished&&!duel&&!event.repeat)resetRace();
+});
+document.addEventListener('keyup',event=>{if(event.code==='Space'||event.code==='ArrowUp')stopDriving();if(event.code==='ArrowDown')stopBraking();});window.addEventListener('blur',releaseDriveInputs);window.addEventListener('resize',resize);
 customsUI=bindCustoms(document.querySelector('.customs-panel'),customs,{
   preview:previewCustoms,testNitro:testCustomsNitro,feedback:cue=>gameAudio.play(cue),
   carInfo:()=>({name:showroomCars[selectedCar]?.name||garageNames[garageColor],paintable:!showroomCars[selectedCar]}),
@@ -1218,3 +1332,10 @@ document.body.classList.add('menu-open');applySettings();openMenuTab(duelUI.invi
 byId('homeMenu').inert=false;
 gameStatus.hidden=true;
 requestAnimationFrame(frameLoop);
+
+// Keep the replay module optional so the main menu and racing never wait for it.
+import('./ghost.js?v=2').then(module=>{
+  replayModule=module;replayStore=module.createGhostStore();
+}).catch(error=>{
+  replayUnavailable=true;console.warn('Personal-best replay unavailable:',error);
+}).finally(syncBestRaceOption);

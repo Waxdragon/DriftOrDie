@@ -16,6 +16,12 @@ Open <http://localhost:8000> in a modern browser with JavaScript and **WebGL 2**
 
 Select **Start Race** to go straight to the grid, then hold **Space**, **↑**, or **Accelerate** to move. The bundled Garage car and circuit work from a fresh checkout. The five optional showroom models and the OSM extract are not required.
 
+## Race Against Your Best
+
+Choose **1V1 → Race Against Your Best** for a one-lap stock run at sunset. Finish once to set a baseline. On the next run, the red rival drives your fastest lap in lanes 3–4, matching your pace and lane changes while you use lanes 1–2. The HUD shows the gap and your finish-time difference. **Restart** races the latest best, and **Back** returns to 1V1.
+
+Personal-best runs work offline and save on this browser when local storage is available. Previously recorded replays still work. The challenge has its own record, separate from solo lap times, and doesn't pay Shop coins.
+
 ## Online 1v1
 
 1. Open the same hosted game with your friend. Select **1V1 → Create Lobby** on the host's device.
@@ -95,6 +101,7 @@ Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replay
 | [`multiplayer.js`](multiplayer.js), [`server.py`](server.py) | Private two-seat invites, synchronized countdown, rival snapshots, results, and rematches. |
 | [`game.js`](game.js) | Race loop, input, vehicles, pickups, HUD, chase camera, weather, and optional OSM import. |
 | [`rival.js`](rival.js) | Independent solo rival pace, lane choices, and finish timing. |
+| [`ghost.js`](ghost.js) | Local personal-best recording, interpolation, and replay timing. |
 | [`circuit.js`](circuit.js) | Closed route built from straight and cubic Bézier segments, distance-based sampling, road and scenery meshes, and tour cameras. The road and cars use the same route. |
 | [`race-look.js`](race-look.js) | Procedural sky and road finishes, close-range lighting and shadows, and feathered nitro plumes. |
 | [`precipitation.js`](precipitation.js) | GPU-animated wind-driven rain and drifting snow for the course cameras and races. |

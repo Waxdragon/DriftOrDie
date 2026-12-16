@@ -26,6 +26,7 @@ export function bindDuel(panel,{car,onState,onLost,onRetry}){
     const inRoom=Boolean(session),both=Boolean(state?.peer),forming=state?.phase==='lobby'||state?.phase==='result';
     ui('entry').hidden=inRoom;ui('lobby').hidden=!inRoom;
     ui('create').disabled=ui('join').disabled=!inRoom&&busy;
+    ui('replay').disabled=!ui('replay').hasAttribute('data-ready')||Boolean(busy||inRoom);
     if(inRoom&&state){
       setText('room-code',session.code);
       if(!ui('link').value||!ui('link').value.endsWith(`room=${session.code}`))ui('link').value=shareUrl();

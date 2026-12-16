@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=compact-fullscreen-v1" />
+  <link rel="stylesheet" href="menu.css?v=personal-best-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -83,12 +83,15 @@
             </section>
             <section class="menu-panel duel-panel" data-menu-panel="multiplayer" aria-labelledby="duel-title">
               <div class="duel-heading">
-                <small>MULTIPLAYER · PRIVATE TWO-PLAYER RACE</small>
+                <small>1V1 · ONLINE OR OFFLINE</small>
                 <h2 id="duel-title">Coastal <em>Duel</em></h2>
                 <p>One lap. Two drivers. First across the line wins.</p>
                 <p class="duel-rules">Sunset · Stock performance · No contact · Nitro pickups for both drivers</p>
               </div>
               <div class="duel-entry" data-duel-entry>
+                <button type="button" class="duel-replay-button" id="raceBestButton" data-duel-replay disabled>
+                  <span><strong>Race Against Your Best</strong><small>One lap · Red rival</small></span><b id="personalBest">Loading replay…</b>
+                </button>
                 <article class="duel-card">
                   <h3>Host a race</h3><p>Create a private lobby and send your friend the invite link or room code.</p>
                   <button type="button" class="duel-primary" data-duel-create>Create Lobby</button>
@@ -201,6 +204,7 @@
       <div class="race-standing">
         <div class="duel-hud rival-hud" id="rivalHud" hidden><small>SOLO · RED RIVAL</small><strong id="rivalPosition">Side by side on the grid</strong></div>
         <div class="duel-hud" id="duelHud" hidden><small>COASTAL DUEL · 1V1</small><strong id="duelPosition">On the grid</strong></div>
+        <div class="duel-hud replay-hud" id="bestRaceHud" hidden><small>PERSONAL BEST · RED CAR</small><strong id="bestRacePosition">Set your first lap</strong></div>
       </div>
       <div class="distance-card"><strong id="lapStatus">LAP 1 / 5</strong><span id="distance">0 <i>/ 1,236</i></span><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 2</em></div>
     </header>
@@ -229,7 +233,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=compact-fullscreen-v1').catch(error => {
+      import('./game.js?v=personal-best-rival-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
