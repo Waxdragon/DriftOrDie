@@ -21,8 +21,13 @@ MAX_ROOMS = 80
 MAX_BODY = 1536
 # Progress is a fraction of the ~1,236 m loop. Stock nitro stays below 90 m/s.
 MAX_PROGRESS_PER_MS = .000075
+# Appearance is cosmetic only; keep these in step with the Garage, showroom, and Shop catalogs.
+LOOK_CARS = set('blue red green orange purple lambo ferrari288 roma worksFerrari'.split())
+LOOK_PAINTS = {'factory', 'marina', 'gold'}
+LOOK_FLAMES = {'blue', 'amber', 'violet', 'mint'}
+DEFAULT_LOOK = dict(car='red', paint='factory', number=27, flame='blue')
 FILES = set('index.html style.css menu.css game.js settings.js audio.js circuit.js showroom.js '
-            'shop.js customs-paint.js multiplayer.js rival.js ghost.js race-look.js precipitation.js README.md map.osm '
+            'shop.js customs-paint.js multiplayer.js rival.js ghost.js duel-sync.js race-look.js precipitation.js README.md map.osm '
             'lamborghini_aventador_sv_police_dubai.glb ferrari_288_gto.glb 2020_ferrari_roma.glb '
             'lb-works_ferrari_f40_-__free.glb nissan_r35_gt3_from_gran_turismo.glb'.split())
 
@@ -40,10 +45,11 @@ class Racer:
     token: str = field(default_factory=lambda: secrets.token_urlsafe(24))
     ready: bool = False
     sample: dict = field(default_factory=dict)
+    look: dict = field(default_factory=lambda: dict(DEFAULT_LOOK))
 
     def grid(self, start):
         self.ready = False
-        self.sample = dict(p=0, line=1 - self.seat, speed=0, at=start)
+        self.sample = dict(p=0, line=1 - self.seat, speed=0, at=start, t=0)
 
 
 @dataclass
@@ -84,7 +90,18 @@ class Room:
         peer = self.guest if me is self.host else self.host
         return dict(code=code, seat=me.seat, phase=self.phase, round=self.round, now=now,
                     start=self.start, winner=self.winner, reason=self.reason, ready=me.ready,
-                    peer=None if peer is None else dict(ready=peer.ready, **peer.sample))
+                    peer=None if peer is None else dict(ready=peer.ready, look=peer.look, **peer.sample))
+
+
+def clean_look(value):
+    """Return a validated appearance, or None so a bad cosmetic never blocks racing."""
+    if not isinstance(value, dict):
+        return None
+    car, paint, number_, flame = (value.get(key) for key in ('car', 'paint', 'number', 'flame'))
+    if car in LOOK_CARS and paint in LOOK_PAINTS and flame in LOOK_FLAMES \
+            and type(number_) is int and 0 <= number_ <= 99:
+        return dict(car=car, paint=paint, number=number_, flame=flame)
+    return None
 
 
 def number(value, low, high):
@@ -140,6 +157,9 @@ class Duels:
         if me is None:
             raise DuelError(410, 'Your lobby seat expired. Join again with a new invite if needed.')
         me.seen = now
+        look = clean_look(data.get('look'))
+        if look:
+            me.look = look
         if action == 'leave':
             if me is room.host:
                 del self.rooms[code]
@@ -165,10 +185,12 @@ class Duels:
                 p = number(sample.get('p'), 0, 1)
                 line = number(sample.get('line'), 0, 1)
                 speed = number(sample.get('speed'), 0, 90)
+                # Sender race clock (ms) lets the other screen replay motion without network jitter.
+                stamp = number(sample.get('t', now - room.start), 0, RACE_MS + 5_000)
                 last = me.sample
                 elapsed = now - room.start
                 if last['p'] <= p <= (elapsed + 250) * MAX_PROGRESS_PER_MS and p - last['p'] <= (now - last['at'] + 350) * MAX_PROGRESS_PER_MS:
-                    me.sample = dict(p=p, line=line, speed=speed, at=now)
+                    me.sample = dict(p=p, line=line, speed=speed, at=now, t=stamp)
                     if p == 1:
                         room.end('finish', me.seat)
         else:
