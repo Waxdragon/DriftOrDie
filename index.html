@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=personal-best-v1" />
+  <link rel="stylesheet" href="menu.css?v=nitro-deck-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -217,14 +217,22 @@
     <div class="duel-banner" id="duelBanner" role="status" hidden></div>
     <div class="race-message" id="raceMessage">Hold Accelerate or Space to drive down the coast.</div>
     <div class="osm-attribution" hidden>Map context © OpenStreetMap contributors</div>
-    <section class="drive-panel">
-      <div class="driver-info"><span class="driver-icon">🚘</span><div><b>YOUR CAR</b><small id="driverStatus">Ready at the starting line</small><div class="boost-meter"><span id="boostFill"></span></div><em id="boostLabel">BOOST READY</em></div></div>
-      <div class="drive-actions">
-        <button class="lane-button" id="laneLeft" aria-label="Move to lane 1">◀ <span>LANE 1</span></button>
-        <button class="drive-button" id="driveButton">ACCELERATE <kbd>SPACE</kbd></button>
-        <button class="lane-button" id="laneRight" aria-label="Move to lane 2"><span>LANE 2</span> ▶</button>
+    <section class="drive-panel" aria-label="Race controls">
+      <span class="driver-status" id="driverStatus">Ready at the starting line</span>
+      <div class="nitro-gauge" id="boostGauge" data-mode="idle">
+        <div class="nitro-readout">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M9.6 0 2 9h5l-.6 7L14 6H9l.6-6Z"/></svg>
+          <strong id="boostLabel">NITRO</strong><span id="boostTime" aria-hidden="true">—</span>
+        </div>
+        <div class="nitro-track" id="boostMeter" role="meter" aria-labelledby="boostLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="boostFill" aria-hidden="true"></span></div>
       </div>
-      <div class="utility-actions"><button type="button" class="reset-button brake-button" id="brakeButton" aria-label="Hold to brake" hidden>BRAKE</button><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button><button type="button" class="reset-button race-shop-button" id="finishShopButton" hidden>SHOP</button><button type="button" class="reset-button" id="duelExit" hidden>LEAVE</button></div>
+      <div class="drive-actions">
+        <button class="lane-button" id="laneLeft" aria-label="Move to lane 1">‹ <span>LANE 1</span></button>
+        <button class="drive-button" id="driveButton">ACCELERATE <kbd>SPACE</kbd></button>
+        <button type="button" class="reset-button brake-button" id="brakeButton" aria-label="Hold to brake" hidden>BRAKE</button>
+        <button class="lane-button" id="laneRight" aria-label="Move to lane 2"><span>LANE 2</span> ›</button>
+      </div>
+      <div class="utility-actions"><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button><button type="button" class="reset-button race-shop-button" id="finishShopButton" hidden>SHOP</button><button type="button" class="reset-button" id="duelExit" hidden>LEAVE</button></div>
     </section>
   </main>
   <aside class="game-status" id="gameStatus" aria-label="Game status">
@@ -239,7 +247,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=duel-sync-v1').catch(error => {
+      import('./game.js?v=nitro-deck-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
