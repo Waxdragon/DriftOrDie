@@ -23,9 +23,13 @@ MAX_BODY = 1536
 MAX_PROGRESS_PER_MS = .000075
 # Appearance is cosmetic only; keep these in step with the Garage, showroom, and Shop catalogs.
 LOOK_CARS = set('blue red green orange purple lambo ferrari288 roma worksFerrari'.split())
-LOOK_PAINTS = {'factory', 'marina', 'gold'}
+LOOK_PAINTS = {'factory', 'marina', 'gold', 'studio'}
 LOOK_FLAMES = {'blue', 'amber', 'violet', 'mint'}
-DEFAULT_LOOK = dict(car='red', paint='factory', number=27, flame='blue')
+LOOK_RIMS = {'stock', 'black', 'gold', 'bronze', 'white', 'red', 'teal'}
+LOOK_LIVERY = dict(base={'ocean', 'sunset', 'emerald', 'tangerine', 'violet', 'pearl', 'graphite', 'teal'},
+                   stripe={'ivory', 'gold', 'black', 'red', 'aqua', 'white'},
+                   style={'twin', 'center', 'split', 'checker', 'fade', 'plain'})
+DEFAULT_LOOK = dict(car='red', paint='factory', number=27, flame='blue', rims='stock', livery=None)
 FILES = set('index.html style.css menu.css game.js settings.js audio.js circuit.js showroom.js '
             'shop.js customs-paint.js multiplayer.js rival.js ghost.js duel-sync.js race-look.js precipitation.js README.md map.osm '
             'lamborghini_aventador_sv_police_dubai.glb ferrari_288_gto.glb 2020_ferrari_roma.glb '
@@ -98,9 +102,17 @@ def clean_look(value):
     if not isinstance(value, dict):
         return None
     car, paint, number_, flame = (value.get(key) for key in ('car', 'paint', 'number', 'flame'))
-    if car in LOOK_CARS and paint in LOOK_PAINTS and flame in LOOK_FLAMES \
+    rims = value.get('rims', 'stock')
+    livery = value.get('livery')
+    if paint == 'studio':
+        if not isinstance(livery, dict) or any(livery.get(key) not in allowed for key, allowed in LOOK_LIVERY.items()):
+            return None
+        livery = {key: livery[key] for key in LOOK_LIVERY}
+    else:
+        livery = None
+    if car in LOOK_CARS and paint in LOOK_PAINTS and flame in LOOK_FLAMES and rims in LOOK_RIMS \
             and type(number_) is int and 0 <= number_ <= 99:
-        return dict(car=car, paint=paint, number=number_, flame=flame)
+        return dict(car=car, paint=paint, number=number_, flame=flame, rims=rims, livery=livery)
     return None
 
 
