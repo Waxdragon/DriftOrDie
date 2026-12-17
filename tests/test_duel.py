@@ -58,7 +58,7 @@ class DuelTests(unittest.TestCase):
         self.assertEqual(self.send(self.guest, 'poll', second['start']+4001)['peer']['p'], 0)
 
     def test_relays_validated_car_look_and_sender_clock(self):
-        look = dict(car='lambo', paint='factory', number=7, flame='mint')
+        look = dict(car='lambo', paint='factory', number=7, flame='mint', rims='stock', livery=None)
         self.assertEqual(self.send(self.host, 'poll', 2)['peer']['look']['car'], 'red')
         self.send(self.guest, 'poll', 3, look=look)
         self.assertEqual(self.send(self.host, 'poll', 4)['peer']['look'], look)
@@ -66,6 +66,14 @@ class DuelTests(unittest.TestCase):
                     dict(look, number=True), 'lambo'):
             self.send(self.guest, 'poll', 5, look=bad)
             self.assertEqual(self.send(self.host, 'poll', 6)['peer']['look'], look)
+        studio = dict(car='blue', paint='studio', number=88, flame='blue', rims='gold',
+                      livery=dict(base='pearl', stripe='aqua', style='checker'))
+        self.send(self.guest, 'poll', 5, look=dict(studio, extra='ignored'))
+        self.assertEqual(self.send(self.host, 'poll', 5)['peer']['look'], studio)
+        for bad in (dict(studio, livery=None), dict(studio, livery=dict(studio['livery'], style='glitter')), dict(studio, rims='neon')):
+            self.send(self.guest, 'poll', 5, look=bad)
+            self.assertEqual(self.send(self.host, 'poll', 5)['peer']['look'], studio)
+        self.send(self.guest, 'poll', 5, look=look)
         grid = self.grid(10)
         self.assertEqual(grid['peer']['look'], look)
         start = grid['start']
