@@ -7,8 +7,8 @@ import { buildShowroomModel, frameTurntable, showroomCars } from './showroom.js?
 
 import {createRaceAudio} from './audio.js?v=showroom-revs-v1';
 import {bindSettings,loadSettings} from './settings.js?v=1';
-import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tuneFor} from './shop.js?v=compact-picker-v1';
-import {applyCustomsPaint} from './customs-paint.js?v=2';
+import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tuneFor} from './shop.js?v=studio-v1';
+import {applyCustomsPaint} from './customs-paint.js?v=studio-v1';
 import {bindDuel,duelResults} from './multiplayer.js?v=duel-sync-v1';
 import {DUEL_DELAY_MS,addPeerSample,peerPose} from './duel-sync.js?v=1';
 import {createSoloRival,soloRaceResult} from './rival.js?v=1';
@@ -434,7 +434,7 @@ const primaryColors={blue:'#087ce9',red:'#e63348',green:'#2fa85b',orange:'#f0782
 const secondaryColors={blue:'#064a9b',red:'#951c30',green:'#17683b',orange:'#a83b12',purple:'#57258f'};
 function installConceptCar(parent,source,color,isPlayer=true){
   const isBlue=color==='blue',primaryColor=primaryColors[color]||primaryColors.blue,secondaryColor=secondaryColors[color]||secondaryColors.blue,model=source.clone(true),wheelGroups=[];model.rotation.y=Math.PI;
-  model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;if(object.material){const original=Array.isArray(object.material)?object.material:[object.material];const updated=original.map(material=>{const copy=material.clone(),name=(copy.name||'').toLowerCase();if(name.includes('paint 1')){copy.userData.customsPaint=1;copy.color.set(primaryColor);copy.metalness=.18;copy.roughness=.22;copy.clearcoat=.86;copy.clearcoatRoughness=.19;}else if(name.includes('paint 2')){copy.userData.customsPaint=2;copy.color.set(secondaryColor);copy.metalness=.16;copy.roughness=.25;copy.clearcoat=.72;copy.clearcoatRoughness=.21;}else if(isBlue&&name.includes('carmine'))copy.color.set('#172b42');return copy;});object.material=Array.isArray(object.material)?updated:updated[0];}}if(/^Wheel(Front|Rear)[LR]$/.test(object.name))wheelGroups.push(object);});
+  model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;if(object.material){const original=Array.isArray(object.material)?object.material:[object.material];const updated=original.map(material=>{const copy=material.clone(),name=(copy.name||'').toLowerCase();if(name.includes('paint 1')){copy.userData.customsPaint=1;copy.color.set(primaryColor);copy.metalness=.18;copy.roughness=.22;copy.clearcoat=.86;copy.clearcoatRoughness=.19;}else if(name.includes('paint 2')){copy.userData.customsPaint=2;copy.color.set(secondaryColor);copy.metalness=.16;copy.roughness=.25;copy.clearcoat=.72;copy.clearcoatRoughness=.21;}else if(isBlue&&name.includes('carmine'))copy.color.set('#172b42');if(/^rim/.test(name))copy.userData.customsRim=true;return copy;});object.material=Array.isArray(object.material)?updated:updated[0];}}if(/^Wheel(Front|Rear)[LR]$/.test(object.name))wheelGroups.push(object);});
   const scale=isPlayer?1.75:1.4,wheelData=[];model.updateMatrixWorld(true);
   for(const wheelGroup of wheelGroups){
     // Brake pads stay fixed; only the tire, rim, and brake disc roll with the wheel.
@@ -460,7 +460,7 @@ function garageFitBounds(){
 }
 function showGaragePreview(color,outfit=outfitFor(customs),showroom=null,inShop=false){
   byId('homeGarageCar').textContent=garageNames[color]||garageNames.blue;
-  const view=[color,outfit.paint,outfit.paint==='marina'?outfit.number:0,Boolean(conceptCarSource),inShop,Boolean(showroom)].join(':');
+  const view=[color,outfit.paint,outfit.paint==='marina'||outfit.paint==='studio'?outfit.number:0,outfit.paint==='studio'?Object.values(outfit.livery).join('+'):'',outfit.rims,Boolean(conceptCarSource),inShop,Boolean(showroom)].join(':');
   if(view===garageViewKey){if(shopFx)setExhaustColor(shopFx,outfit.flame);return;}
   garageViewKey=view;
   clearPreviewPaint();
@@ -486,7 +486,7 @@ function showGaragePreview(color,outfit=outfitFor(customs),showroom=null,inShop=
     fallbackPreviewPaint.color.set(primaryColors[color]||primaryColors.blue);
     fallbackPreviewAccent.color.set(secondaryColors[color]||secondaryColors.blue);
   }
-  clearPreviewPaint=applyCustomsPaint(holder,outfit.paint,outfit.number);
+  clearPreviewPaint=applyCustomsPaint(holder,outfit);
   garagePreviewBounds=new THREE.Box3().setFromObject(holder);
   if(inShop){shopFx=createTurboFx(holder,false);setExhaustColor(shopFx,outfit.flame);}
   garagePreviewRoot.add(holder);
@@ -514,7 +514,7 @@ function removeRacePaint(){clearRacePaint();clearRacePaint=()=>{};}
 function applyRaceOutfit(){
   removeRacePaint();
   const outfit=outfitFor(customs);
-  clearRacePaint=applyCustomsPaint(playerCar,outfit.paint,outfit.number);
+  clearRacePaint=applyCustomsPaint(playerCar,outfit);
   setExhaustColor(turboFx,outfit.flame);
 }
 function installShowroomCar(parent,car){
@@ -1011,12 +1011,14 @@ function duelLook(){
   const showroom=showroomCars[selectedCar];
   const car=showroom?(showroom.model&&!showroom.locked?selectedCar:'blue'):selectedCar;
   const outfit=outfitFor(customs);
-  return {car,paint:showroomCars[car]?'factory':outfit.paint,number:outfit.number,flame:outfit.flame};
+  const shell=!showroomCars[car];
+  return {car,paint:shell?outfit.paint:'factory',number:outfit.number,flame:outfit.flame,
+    livery:shell&&outfit.paint==='studio'?outfit.livery:null,rims:shell?outfit.rims:'stock'};
 }
 let opponentLookKey='solo',clearOpponentPaint=()=>{};
 function showOpponentLook(look,loaded=false){
   // null restores the solo red rival.
-  const key=look?`${look.car}/${look.paint}/${look.number}`:'solo';
+  const key=look?`${look.car}/${look.paint}/${look.number}/${look.rims}/${look.livery?Object.values(look.livery).join('+'):''}`:'solo';
   if(key===opponentLookKey||(!loaded&&`wait/${key}`===opponentLookKey))return;
   const showroom=look&&showroomCars[look.car];
   const ready=!showroom||(showroom.model&&!showroom.locked);
@@ -1032,7 +1034,7 @@ function showOpponentLook(look,loaded=false){
   }else if(conceptCarSource){
     const color=ready&&look?look.car:'red';
     installConceptCar(opponentCar,conceptCarSource,color,Boolean(look));
-    if(ready&&look)clearOpponentPaint=applyCustomsPaint(opponentCar,look.paint,look.number);
+    if(ready&&look)clearOpponentPaint=applyCustomsPaint(opponentCar,look);
   }else{
     opponentCar.clear();opponentCar.add(...proceduralOpponent.parts);opponentCar.userData={...proceduralOpponent.data};
     fitRaceShadow(opponentCar,2.55,5.45);
