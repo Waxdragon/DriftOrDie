@@ -732,8 +732,6 @@ function openMenuTab(tab){
     button.classList.toggle('active',active);
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });
-  const settingsButton=document.querySelector('.settings-toggle');
-  if(tab==='settings')settingsButton.setAttribute('aria-current','page');else settingsButton.removeAttribute('aria-current');
   document.querySelectorAll('.menu-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.menuPanel===tab));
   byId('homeMenu').scrollTop=0;
   document.querySelector('.menu-panel-wrap').scrollTop=0;
