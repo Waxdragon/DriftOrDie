@@ -11,7 +11,7 @@ import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tun
 import {applyCustomsPaint} from './customs-paint.js?v=studio-v1';
 import {bindDuel,duelResults} from './multiplayer.js?v=duel-sync-v1';
 import {DUEL_DELAY_MS,addPeerSample,peerPose} from './duel-sync.js?v=1';
-import {createSoloRival,soloRaceResult} from './rival.js?v=1';
+import {coastalPickups,createSoloRival,createSprintProfilePicker,soloRaceResult} from './rival.js?v=sprint-v1';
 
 const frame=document.querySelector('.game-frame');
 const byId=id=>document.getElementById(id);
@@ -26,7 +26,8 @@ const carPitch={blue:1,red:1.03,green:1.01,orange:.98,purple:1.05,lambo:1.13,fer
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const LAP_COUNT=5;let GOAL=445;const RACE_SECONDS=45,ACCELERATION=17,MAX_SPEED=52,DRAG=8,COASTAL_NITRO_MS=4200;
 const WINTER_LIGHTS_TARGET=3,WINTER_BOOST_MS=5000;
-let winterLights=0;
+let winterLights=0,nitroMeterSpan=0,nitroMeterHitAt=-Infinity;
+const boostGauge=byId('boostGauge'),boostMeter=byId('boostMeter'),boostLabel=byId('boostLabel'),boostTime=byId('boostTime');
 const customs=loadCustoms();
 let duel=null,duelUI;
 let replayModule,replayStore,replayUnavailable=false;
@@ -357,6 +358,7 @@ function drawRaceScene(view,dt,{mode=raceWeather(),festival=!duel&&raceMode==='w
   for(const [car,shadow] of raceContacts)shadow.follow(car);
   renderer.render(scene,view);
 }
+const nextSprintProfile=createSprintProfilePicker();
 let soloRival=null,soloResult=null,playerOffset=lanes[1],opponentOffset=lanes[2];
 function setCarToTrack(car,distance,lane){const pose=trackPose(distance,lane);car.position.set(pose.x,pose.y+(car.userData.groundOffset||.12),pose.z);car.rotation.x=pose.pitch;car.rotation.y=pose.angle;}
 function rebuildRoutePickups(){
@@ -367,12 +369,11 @@ function rebuildRoutePickups(){
     materials.forEach(material=>material.dispose());
   }
   pickups.length=0;
-  const {beach,marina,lighthouse}=circuit.sectors;
   const placements=raceMode==='nitro'
     ?Array.from({length:20},(_,index)=>[trackLength*((.06+index*.045)%1),index%4===0||index%4===3?0:1,'nitro'])
     :raceMode==='winter'
     ?[.12,.34,.57,.81].map((fraction,index)=>[trackLength*fraction,1-index%2,'light'])
-    :[[beach+40,0,'boost'],[marina+32,1,'nitro'],[marina+185,0,'boost'],[lighthouse+160,1,'nitro'],[trackLength-92,0,'boost']];
+    :coastalPickups(trackLength,circuit.sectors);
   for(const [distance,lane,kind] of placements)addPickup(lane,distance,kind);
   resetLapPickups();
 }
@@ -380,10 +381,11 @@ function resetLapPickups(){
   winterLights=0;
   for(const pickup of pickups){pickup.userData.collected=false;pickup.visible=true;}
 }
-function positionCarsOnTrack(){
+function positionCarsOnTrack(startingRace=false){
   const lane=duel?1-duel.seat:1,otherLane=duel?duel.seat:2;
   currentLane=targetLane=lane;playerDistance=0;playerOffset=lanes[lane];opponentOffset=lanes[otherLane];
-  soloRival=duel||bestRun?null:createSoloRival(trackLength,circuit.sectors,activeLapCount,raceMode);
+  const profile=startingRace&&!duel&&!bestRun&&raceMode==='coastal'?nextSprintProfile():undefined;
+  soloRival=duel||bestRun?null:createSoloRival(trackLength,circuit.sectors,activeLapCount,raceMode,profile);
   soloResult=null;
   if(bestRun)Object.assign(bestRun,{target:replayStore.best,record:null,result:'',pausedAt:null,distance:0});
   opponentCar.visible=!bestRun||Boolean(bestRun.target);
@@ -392,20 +394,24 @@ function positionCarsOnTrack(){
 }
 positionCarsOnTrack();
 rebuildRoutePickups();
-let turboFx=createTurboFx(playerCar);
-function createTurboFx(parent,hardware=true){
+let turboFx=createTurboFx(playerCar),rivalFx;
+function createTurboFx(parent,hardware=true,lighting=true){
   const root=new THREE.Group();root.renderOrder=20;parent.add(root);
-  const exhaustXs=parent.userData.exhaustXs||[-.72,.72],exhaustY=parent.userData.exhaustY||.43,exhaustZ=parent.userData.exhaustZ||3.84;
+  const rival=!lighting,scale=rival&&parent.userData.exhaustZ ? .8 : 1;
+  const exhaustXs=parent.userData.exhaustXs||(rival?[-.56,.56]:[-.72,.72]);
+  const exhaustY=(parent.userData.exhaustY||.43)*scale,exhaustZ=(parent.userData.exhaustZ||(rival?2.92:3.84))*scale;
   const exhaustMetal=new THREE.MeshStandardMaterial({color:'#89949c',metalness:.92,roughness:.22}),exhaustInterior=new THREE.MeshBasicMaterial({color:'#101820'});
   if(hardware&&!parent.userData.useModelExhaust)for(const x of exhaustXs){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.38,18),exhaustMetal);pipe.rotation.x=Math.PI/2;pipe.position.set(x,exhaustY,exhaustZ-.12);parent.add(pipe);const rim=new THREE.Mesh(new THREE.TorusGeometry(.145,.04,8,20),exhaustMetal);rim.position.set(x,exhaustY,exhaustZ+.075);parent.add(rim);const opening=new THREE.Mesh(new THREE.CircleGeometry(.12,18),exhaustInterior);opening.position.set(x,exhaustY,exhaustZ+.08);parent.add(opening);}
   const plumes=[];
   for(let index=0;index<exhaustXs.length;index++){
-    const plume=new THREE.Group();plume.position.set(exhaustXs[index],exhaustY,exhaustZ+.1);root.add(plume);
+    const plume=new THREE.Group();plume.position.set(exhaustXs[index]*scale,exhaustY,exhaustZ+.1);root.add(plume);
     const layers=[];
     for(const args of [[.64,4.1,'#15aaff',.55],[.42,3.55,'#22d9ff',.78],[.235,2.75,'#d9fbff',1]]){
       const jet=createJet(...args);plume.add(jet.mesh);layers.push(jet);
     }
-    const glow=new THREE.PointLight(0x2bcfff,0,7);glow.position.z=.2;plume.add(glow);plumes.push({layers,glow,phase:index*1.7});
+    const glow=lighting?new THREE.PointLight(0x2bcfff,0,7):null;
+    if(glow){glow.position.z=.2;plume.add(glow);}
+    plumes.push({layers,glow,phase:index*1.7});
   }
   return{root,plumes};
 }
@@ -427,7 +433,7 @@ function updateTurboFx(now,strength,fx=turboFx){
       layer.mesh.visible=visible;layer.mesh.scale.set(width,width,layer.length*pulse*power);
       layer.material.opacity=layer.opacity*power;layer.wave.value=wave;
     }
-    plume.glow.intensity=visible?(3.4+Math.sin(wave)*.65)*power:0;
+    if(plume.glow)plume.glow.intensity=visible?(3.4+Math.sin(wave)*.65)*power:0;
   }
 }
 const primaryColors={blue:'#087ce9',red:'#e63348',green:'#2fa85b',orange:'#f07822',purple:'#8f4bd6'};
@@ -694,7 +700,7 @@ function beginRace(){
   }
   applyRaceOutfit();
   dockTrackCanvas();
-  positionCarsOnTrack();
+  positionCarsOnTrack(true);
   byId('rivalHud').hidden=Boolean(duel||bestRun);updateHud();
   camera.fov=chaseProfiles[settings.camera].fov;
   camera.updateProjectionMatrix();
@@ -829,22 +835,53 @@ function updateBestRaceHud(){
   }
   const element=byId('bestRacePosition');if(element.textContent!==label)element.textContent=label;
 }
+let lastBoostFill=-1,lastBoostReadout='';
+function updateBoostHud(now){
+  const clock=bestRun?.pausedAt??now,winter=raceMode==='winter';
+  const remaining=finished||timeLeft<=0?0:Math.max(0,nitroUntil-clock);
+  const active=remaining>0;
+  const fraction=active?clamp(remaining/nitroMeterSpan,0,1):winter?winterLights/WINTER_LIGHTS_TARGET:0;
+  const fill=Math.round(fraction*1000);
+  if(fill!==lastBoostFill){
+    boostGauge.style.setProperty('--nitro-level',fill/1000);lastBoostFill=fill;
+  }
+  // Show the strength that's still in effect, even after the window to chain another pickup closes.
+  const tier=nitroBoostLevel>=1.6?3:nitroBoostLevel>=1.35?2:1;
+  const mode=!active?(winter?'lights':'idle'):winter?'frost':raceMode==='nitro'&&tier>1?'chain':'active';
+  const label=mode==='lights'?`LIGHTS ${winterLights}/${WINTER_LIGHTS_TARGET}`:mode==='frost'?'FROST BOOST'
+    :mode==='chain'?(tier===3?'OVERDRIVE ×3':'SUPER NITRO ×2'):active?'NITRO ACTIVE':'NITRO';
+  const seconds=active?(Math.ceil(remaining/100)/10).toFixed(1):null;
+  const low=active&&remaining<=800,hit=active&&clock-nitroMeterHitAt<240;
+  const status=[mode,label,seconds,low,hit].join('|');
+  if(status===lastBoostReadout)return;
+  lastBoostReadout=status;
+  boostGauge.dataset.mode=mode;
+  boostGauge.toggleAttribute('data-low',low);boostGauge.toggleAttribute('data-hit',hit);
+  boostLabel.textContent=label;boostTime.textContent=seconds===null?(winter?'':'—'):`${seconds}s`;
+  boostMeter.setAttribute('aria-valuenow',Math.round(fraction*100));
+  boostMeter.setAttribute('aria-valuetext',seconds!==null?`${seconds} seconds remaining`
+    :winter?`${winterLights} of ${WINTER_LIGHTS_TARGET} lights collected`:'No boost active. Collect a pickup.');
+}
 function updateHud(){
   updateRivalHud();updateBestRaceHud();updateSpeedometer();
-  const distance=clamp(playerDistance,0,GOAL),boost=getNitroStrength(bestRun?.pausedAt??performance.now()),winter=raceMode==='winter';
+  const now=performance.now(),distance=clamp(playerDistance,0,GOAL),boost=getNitroStrength(bestRun?.pausedAt??now);
+  updateBoostHud(now);
   byId('distance').innerHTML=`${Math.floor(distance)} <i>/ ${GOAL}</i>`;
   byId('lapStatus').textContent=`LAP ${Math.min(activeLapCount,completedLaps+1)} / ${activeLapCount}`;
   byId('lapTime').textContent=`LAP ${bestRun?replayModule.formatGhostTime(lapElapsed):formatRaceTime(lapElapsed)}`;
   byId('bestLap').textContent=bestRun?(replayStore.best?`BEST ${replayModule.formatGhostTime(replayStore.best.time)}`:'BEST --:--'):bestLapTime?`BEST ${formatRaceTime(bestLapTime)}`:'BEST --:--';
-  const meter=winter&&boost<=.12?winterLights/WINTER_LIGHTS_TARGET:boost;
-  byId('boostFill').style.width=`${Math.round(meter*100)}%`;
-  byId('boostLabel').textContent=winter?(boost>.12?'FROST BOOST':`LIGHTS ${winterLights}/${WINTER_LIGHTS_TARGET}`):boost>.12?'NITRO ACTIVE':'BOOST READY';
   byId('laneStatus').textContent=`LANE ${currentLane+1}`;
   byId('laneLeft').classList.toggle('active',currentLane===0);byId('laneRight').classList.toggle('active',currentLane===1);
   byId('driverStatus').textContent=finished?(duel?'Duel finished':bestRun?'Best-lap challenge complete!':`${events[raceMode].name} complete!`):duel&&!duel.go?'Hold Accelerate for the green light':paused?'Race paused — press P or Resume':running?(nitroChain>1?`Nitro chain ×${nitroChain}`:boost>.12?'Turbo engaged':braking?'Braking':throttleActive()?(settings.autoThrottle?'Auto-throttle on':'Accelerating'):'Coasting'):timeLeft<=0?'Time is up — press Restart':readyToDriveText();
 }
 function changeLane(lane){if(duel&&(!duel.go||finished))return;if(lane<0||lane>1||lane===currentLane)return;currentLane=lane;targetLane=lane;gameAudio.play('lane',lane===0?-1:1);setMessage(`Moving to lane ${lane+1} — collect the glowing pickups!`);updateHud();}
-function activateNitro(now,duration,power=1){gameAudio.play('boost',raceMode==='nitro'?nitroChain:0);if(now>=nitroUntil){nitroStartedAt=now;nitroBoostLevel=power;}else nitroBoostLevel=Math.max(nitroBoostLevel,power);nitroUntil=Math.max(nitroUntil,now+duration*raceTune.duration);}
+function activateNitro(now,duration,power=1){
+  gameAudio.play('boost',raceMode==='nitro'?nitroChain:0);
+  if(now>=nitroUntil){nitroStartedAt=now;nitroBoostLevel=power;}else nitroBoostLevel=Math.max(nitroBoostLevel,power);
+  nitroMeterHitAt=now;
+  const until=now+duration*raceTune.duration;
+  if(until>nitroUntil){nitroUntil=until;nitroMeterSpan=until-now;}
+}
 function raceSpeedLimit(boost){return MAX_SPEED*raceTune.top*(1+.65*boost)*(1+(raceTune.peak-1)*Math.min(boost,1));}
 function getNitroStrength(now){if(now>=nitroUntil){nitroBoostLevel=1;return 0;}const fadeIn=clamp((now-nitroStartedAt)/320,0,1),fadeOut=clamp((nitroUntil-now)/620,0,1);return fadeIn*fadeOut*nitroBoostLevel;}
 function dampValue(current,target,lambda,dt){return current+(target-current)*(1-Math.exp(-lambda*dt));}
@@ -957,8 +994,8 @@ function resetRace({silent=false}={}){
   running=finished=paused=accelerating=braking=false;
   speed=playerDistance=completedLaps=lapElapsed=hudAccumulator=0;
   timeLeft=bestRun?replayModule.GHOST_LIMIT:RACE_SECONDS*activeLapCount;
-  nitroStartedAt=nitroUntil=nitroChain=lastNitroCollect=0;nitroBoostLevel=1;
-  positionCarsOnTrack();resetLapPickups();
+  nitroStartedAt=nitroUntil=nitroChain=lastNitroCollect=nitroMeterSpan=0;nitroBoostLevel=1;nitroMeterHitAt=-Infinity;
+  positionCarsOnTrack(!silent);resetLapPickups();
   byId('finishShopButton').hidden=true;byId('driveButton').disabled=false;
   syncDriveLabel();byId('pauseButton').textContent='PAUSE';
   setMessage(bestRun?readyToDriveText():settings.autoThrottle?'Press Space or Drive once to engage auto-throttle.':raceMode==='nitro'?'Hold Accelerate and chain nitros for overdrive!':`Hold Accelerate or Space. Complete ${activeLapCount} laps and use ← / → to change lanes.`);
@@ -1213,7 +1250,7 @@ function stepRace(now,dt){
   if(soloRival){
     soloRival.step(dt);
     opponentOffset=dampValue(opponentOffset,lanes[soloRival.lane],4,dt);
-    moveOpponent(soloRival.distance,soloRival.speed,dt);
+    moveOpponent(soloRival.visualDistance??soloRival.distance,soloRival.speed,dt);
   }
   lapElapsed+=dt;const boostStrength=getNitroStrength(now),maxSpeed=raceSpeedLimit(boostStrength);
   if(braking)speed=Math.max(0,speed-DRAG*2.8*dt);
@@ -1271,7 +1308,14 @@ function frameLoop(now){
       for(let i=1;i<=steps&&running;i++)stepRace(now-(steps-i)*dt*1000/steps,dt/steps);
     }else stepRace(now,dt);
   }else placePlayer(dt);
+  updateBoostHud(now);
   const boostStrength=running&&!finished&&!paused?getNitroStrength(now):0;updateTurboFx(now,Math.max(boostStrength,throttleActive()?.22:0));
+  const rivalBoost=running&&!paused?soloRival?.boost||0:0;
+  if(rivalBoost>0&&rivalFx?.root.parent!==opponentCar){
+    rivalFx?.root.traverse(mesh=>{if(mesh.isMesh){mesh.geometry.dispose();mesh.material.dispose();}});
+    rivalFx=createTurboFx(opponentCar,false,false);
+  }
+  if(rivalFx)updateTurboFx(now,rivalBoost*.7,rivalFx);
   gameAudio.drive(gameStarted&&!finished&&!paused&&timeLeft>0,speed/MAX_SPEED,throttleActive(),boostStrength,braking,raceWeather());
   const targetFov=chaseProfiles[settings.camera].fov+(reducedMotion.matches?0:8*boostStrength);if(Math.abs(camera.fov-targetFov)>.01){camera.fov=dampValue(camera.fov,targetFov,4,dt);camera.updateProjectionMatrix();}
   updateChaseCamera(dt);
