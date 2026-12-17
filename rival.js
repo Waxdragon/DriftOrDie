@@ -1,5 +1,90 @@
 // The solo rival runs its own race in lanes 3 and 4. It never reads player progress.
-export function createSoloRival(length,sectors,laps,mode){
+// Pickup order: Beach, Marina, S-bends exit, Lighthouse, Finish straight.
+const pickupIds='BMSLF';
+const sprintProfiles={
+  quickStart:{reaction:.18,cruise:51.8,corner:3,plans:['BMSLF','BMLF','BMLF','BMF','BLF']},
+  smoothLine:{reaction:.36,cruise:51,corner:4,plans:['ML','BMLF','BML','MLF','BML']},
+  lateCharge:{reaction:.56,cruise:52,corner:2,plans:['BLF','BMLF','BMSLF','BMSLF','BMSLF']},
+  hardCharger:{reaction:.26,cruise:52,corner:1.6,plans:['BMSLF','BMSLF','BMLF','BMSLF','BMSLF']},
+};
+export const SPRINT_PROFILES=Object.freeze(Object.keys(sprintProfiles));
+
+// Deal each style once per shuffle, without a repeat when starting a new shuffle.
+export function createSprintProfilePicker(random=Math.random){
+  let deck=[],previous;
+  return ()=>{
+    if(!deck.length){
+      deck=[...SPRINT_PROFILES];
+      for(let i=deck.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));
+        [deck[i],deck[j]]=[deck[j],deck[i]];
+      }
+      if(deck.at(-1)===previous)[deck[0],deck[deck.length-1]]=[deck.at(-1),deck[0]];
+    }
+    return previous=deck.pop();
+  };
+}
+
+export function coastalPickups(length,{beach,marina,lighthouse}){
+  return [[beach+40,0,'boost'],[marina+32,1,'nitro'],[marina+185,0,'boost'],[lighthouse+160,1,'nitro'],[length-92,0,'boost']];
+}
+
+const unit=x=>Math.max(0,Math.min(1,x));
+function smooth(x){const t=unit(x);return t*t*(3-2*t);}
+function cornerLoad(distance,start,end){
+  return smooth((distance-start+40)/40)*smooth((end+40-distance)/40);
+}
+
+function createSprintRival(length,sectors,laps,profileId){
+  const {reaction,cruise,corner,plans}=sprintProfiles[profileId];
+  const goal=length*laps,{beach,marina,lighthouse}=sectors;
+  const gates=[],pickups=coastalPickups(length,sectors);
+  for(let lap=0;lap<laps;lap++)for(const [index,[at,lane,kind]] of pickups.entries()){
+    if(plans[lap%plans.length].includes(pickupIds[index]))gates.push({at:lap*length+at,lane:lane+2,duration:kind==='nitro'?4.2:1.45});
+  }
+  let next=0,boostAt=0,boostEnd=0;
+  const car={profile:profileId,distance:0,visualDistance:0,speed:0,lane:2,boost:0,elapsed:0,finishTime:null,step};
+  function rollOut(dt){
+    const moving=Math.min(dt,car.speed/15),previous=car.speed;
+    car.speed=Math.max(0,previous-15*moving);
+    car.visualDistance+=(previous+car.speed)*.5*moving;
+  }
+  function step(dt){
+    const tickStart=car.elapsed;
+    car.elapsed+=dt;
+    if(car.finishTime!==null){rollOut(dt);return;}
+    // Small substeps keep launch, braking, and pickup crossings stable even at low FPS.
+    let now=Math.max(tickStart,reaction);
+    while(now<car.elapsed&&car.finishTime===null){
+      const span=Math.min(car.elapsed-now,1/60),gate=gates[next],distance=car.distance%length;
+      if(gate&&gate.at-car.distance<56)car.lane=gate.lane;
+      car.boost=unit((now-boostAt)/.32)*unit((boostEnd-now)/.62);
+      const load=Math.max(.45*cornerLoad(distance,beach,marina),.75*cornerLoad(distance,marina,marina+218),cornerLoad(distance,lighthouse,lighthouse+177));
+      const target=(cruise-corner*load)*(1+.65*car.boost);
+      const previous=car.speed;
+      car.speed=Math.max(previous-15*span,Math.min(target,previous+17*(1+.35*car.boost)*span));
+      const travel=(previous+car.speed)*.5*span;
+      if(gate&&car.distance+travel>=gate.at){
+        const crossedAt=now+span*(gate.at-car.distance)/travel;
+        if(crossedAt>=boostEnd)boostAt=crossedAt;
+        boostEnd=Math.max(boostEnd,crossedAt+gate.duration);
+        next++;
+      }
+      if(car.distance+travel>=goal){
+        const fraction=(goal-car.distance)/travel;
+        car.finishTime=now+span*fraction;
+        car.distance=car.visualDistance=goal;car.boost=0;
+        car.speed=previous+(car.speed-previous)*fraction;
+        rollOut(car.elapsed-car.finishTime);
+      }else car.visualDistance=car.distance+=travel;
+      now+=span;
+    }
+  }
+  return car;
+}
+
+export function createSoloRival(length,sectors,laps,mode,profile){
+  if(mode==='coastal'&&Object.hasOwn(sprintProfiles,profile))return createSprintRival(length,sectors,laps,profile);
   const goal=length*laps,launchDelay=.48,nitro=mode==='nitro';
   const car={distance:0,speed:0,lane:2,elapsed:0,finishTime:null,step};
   function step(dt){
