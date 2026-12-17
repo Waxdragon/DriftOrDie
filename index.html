@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=nitro-deck-v1" />
+  <link rel="stylesheet" href="menu.css?v=pit-board-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -15,9 +15,18 @@
       <div class="menu-shell">
         <div class="menu-topline">
           <span class="menu-brand"><i aria-hidden="true"></i><span>BEACHSIDE <strong>GRAND PRIX</strong></span></span>
-          <div class="menu-account"><button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button><button type="button" class="sound-toggle settings-toggle" data-menu-jump="settings" aria-label="Settings" title="Settings"><span class="settings-icon" aria-hidden="true">⚙</span><span class="settings-label" aria-hidden="true">SETTINGS</span></button><button type="button" class="start-race-button menu-quick-start" data-start-race><b class="quick-race-text">START RACE</b><b class="quick-solo-text">SOLO RACE</b> <span aria-hidden="true">▶</span></button></div>
+          <div class="menu-account"><button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button><button type="button" class="start-race-button menu-quick-start" data-start-race><b class="quick-race-text">START RACE</b><b class="quick-solo-text">SOLO RACE</b> <span aria-hidden="true">›</span></button></div>
         </div>
-        <nav class="menu-tabs" aria-label="Main menu"><button class="menu-tab active" data-menu-tab="home">HOME</button><button class="menu-tab" data-menu-tab="garage">GARAGE</button><button class="menu-tab" data-menu-tab="cars">CARS</button><button class="menu-tab" data-menu-tab="events">EVENTS</button><button class="menu-tab" data-menu-tab="shop">SHOP</button><button class="menu-tab" data-menu-tab="weather">WEATHER</button><button class="menu-tab duel-tab" data-menu-tab="multiplayer" aria-label="Multiplayer 1v1">1V1</button></nav>
+        <nav class="menu-tabs" aria-label="Main menu">
+          <button type="button" class="menu-tab active" data-menu-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M6 10v10h12V10m-8 10v-6h4v6"/></svg>Home</button>
+          <button type="button" class="menu-tab" data-menu-tab="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10"/></svg>Garage</button>
+          <button type="button" class="menu-tab" data-menu-tab="cars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 2-5h10l2 5 2 2v5H3v-5l2-2h14M6 18v2m12-2v2M6 14h2m8 0h2"/></svg>Cars</button>
+          <button type="button" class="menu-tab" data-menu-tab="events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-4 8 4 14 0v9c-6 4-9-4-14 0M10 5v8m5-7v8"/></svg>Events</button>
+          <button type="button" class="menu-tab" data-menu-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 1 12h14l1-12H4zm4 0V7a4 4 0 0 1 8 0v2"/></svg>Shop</button>
+          <button type="button" class="menu-tab" data-menu-tab="weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4 4 0 1 1 .8-7.9 5 5 0 0 1 9.6 1.3A3.4 3.4 0 1 1 18 19H7zM5 7l-2-2m6 0V3m4 3 2-2"/></svg>Weather</button>
+          <button type="button" class="menu-tab" data-menu-tab="multiplayer" aria-label="Multiplayer 1v1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4M20 8l-4 4M4 16l4-4"/></svg>1v1</button>
+          <button type="button" class="menu-tab settings-toggle" data-menu-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-6 3v4"/></svg>Settings</button>
+        </nav>
         <div class="menu-content">
           <div class="menu-hero">
             <div class="menu-badge">COASTAL CUP <span>·</span> BEACHFRONT CIRCUIT</div>
@@ -82,24 +91,31 @@
               </div>
             </section>
             <section class="menu-panel duel-panel" data-menu-panel="multiplayer" aria-labelledby="duel-title">
-              <div class="duel-heading">
-                <small>1V1 · ONLINE OR OFFLINE</small>
-                <h2 id="duel-title">Coastal <em>Duel</em></h2>
-                <p>One lap. Two drivers. First across the line wins.</p>
-                <p class="duel-rules">Sunset · Stock performance · No contact · Nitro pickups for both drivers</p>
-              </div>
+              <header class="duel-heading">
+                <div><small>1V1 / COASTAL CIRCUIT</small><h2 id="duel-title">Coastal <em>Duel</em></h2>
+                  <ul class="duel-rules" aria-label="Race rules"><li>1 LAP</li><li>STOCK CARS</li><li>SUNSET</li><li>NO CONTACT</li></ul>
+                </div>
+                <svg class="duel-route" viewBox="-133 -395 316 375" aria-hidden="true">
+                  <defs><path id="duelRouteOutline" d="M0-380H78C137-380 168-330 168-274C168-231 108-225 108-181C108-140 153-136 153-95C153-56 116-34 64-34H-64C-94-34-118-56-118-86C-118-116-94-138-64-138C-43-138-28-154-28-182C-28-236-109-228-109-285C-109-341-80-380-22-380Z"/></defs>
+                  <use class="duel-route-edge" href="#duelRouteOutline"/>
+                  <use class="duel-route-line" href="#duelRouteOutline"/>
+                  <path class="duel-route-grid" d="M0-392v24"/>
+                </svg>
+              </header>
               <div class="duel-entry" data-duel-entry>
+                <div class="duel-online">
+                  <article class="duel-card">
+                    <h3>Host a race</h3><p>Send a private invite to a friend.</p>
+                    <button type="button" class="duel-primary" data-duel-create>Create Lobby</button>
+                  </article>
+                  <form class="duel-card" data-duel-form>
+                    <h3>Join a friend</h3><label for="duel-code">8-character room code</label>
+                    <div class="duel-row"><input id="duel-code" data-duel-code maxlength="8" placeholder="ABCD2345" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit" data-duel-join>Join Lobby</button></div>
+                  </form>
+                </div>
                 <button type="button" class="duel-replay-button" id="raceBestButton" data-duel-replay disabled>
-                  <span><strong>Race Against Your Best</strong><small>One lap · Red rival</small></span><b id="personalBest">Loading replay…</b>
+                  <span><small>OFFLINE · RED RIVAL</small><strong>Race Against Your Best</strong></span><b id="personalBest">Loading replay…</b><span class="duel-replay-arrow" aria-hidden="true">›</span>
                 </button>
-                <article class="duel-card">
-                  <h3>Host a race</h3><p>Create a private lobby and send your friend the invite link or room code.</p>
-                  <button type="button" class="duel-primary" data-duel-create>Create Lobby</button>
-                </article>
-                <form class="duel-card" data-duel-form>
-                  <h3>Join a friend</h3><label for="duel-code">8-character room code</label>
-                  <div class="duel-row"><input id="duel-code" data-duel-code maxlength="8" placeholder="ABCD2345" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="duel-primary" data-duel-join>Join Lobby</button></div>
-                </form>
               </div>
               <div class="duel-card" data-duel-lobby hidden>
                 <div class="duel-lobby-head"><div><small>ROOM CODE</small><strong data-duel-room-code></strong></div><button type="button" data-duel-leave>Leave Lobby</button></div>
@@ -133,14 +149,16 @@
                   <div class="customs-items" data-customs-list aria-label="Available parts"></div>
                   <div class="customs-details">
                     <small data-customs-tag></small><h3 data-customs-name></h3><p data-customs-description></p>
-                    <label class="customs-option" data-customs-number-field hidden>Door number <input data-customs-number type="number" min="0" max="99" step="1" inputmode="numeric" /></label>
-                    <div class="customs-designer" data-customs-livery-field hidden>
-                      <label class="customs-option">Body <select data-customs-base></select></label>
-                      <label class="customs-option">Stripe <select data-customs-stripe></select></label>
-                      <label class="customs-option">Pattern <select data-customs-pattern></select></label>
+                    <div class="customs-config">
+                      <label class="customs-option" data-customs-number-field hidden>Door number <input data-customs-number type="number" min="0" max="99" step="1" inputmode="numeric" /></label>
+                      <div class="customs-designer" data-customs-livery-field hidden>
+                        <label class="customs-option">Body <select data-customs-base></select></label>
+                        <label class="customs-option">Stripe <select data-customs-stripe></select></label>
+                        <label class="customs-option">Pattern <select data-customs-pattern></select></label>
+                      </div>
+                      <label class="customs-option" data-customs-rim-field hidden>Rim finish <select data-customs-rim></select></label>
+                      <label class="customs-option" data-customs-flame-field hidden>Flame color <select data-customs-flame><option value="amber">Sunset Amber</option><option value="violet">Ultraviolet</option><option value="mint">Sea Glass</option></select></label>
                     </div>
-                    <label class="customs-option" data-customs-rim-field hidden>Rim finish <select data-customs-rim></select></label>
-                    <label class="customs-option" data-customs-flame-field hidden>Flame color <select data-customs-flame><option value="amber">Sunset Amber</option><option value="violet">Ultraviolet</option><option value="mint">Sea Glass</option></select></label>
                     <table class="customs-compare" data-customs-compare hidden><caption class="customs-sr">Performance on standard nitro</caption><thead><tr><th scope="col">Stat</th><th scope="col">Current</th><th scope="col">With part</th></tr></thead><tbody><tr><th scope="row">Acceleration</th><td></td><td></td></tr><tr><th scope="row">Top speed</th><td></td><td></td></tr><tr><th scope="row">Nitro time</th><td></td><td></td></tr><tr><th scope="row">Nitro top speed</th><td></td><td></td></tr></tbody></table>
                     <div class="customs-action"><button type="button" data-customs-buy>Buy</button><button type="button" data-customs-equip hidden>Equip</button><p data-customs-rule></p></div>
                     <p class="customs-notice" data-customs-notice role="status"></p>
@@ -168,22 +186,22 @@
               <p class="weather-note" id="weatherRaceNote">Applies to Coastal Sprint and Nitro Run. Weather changes visibility, not grip.</p>
             </section>
             <section class="menu-panel settings-panel" data-menu-panel="settings" aria-labelledby="settingsTitle">
-              <div class="garage-heading settings-heading"><div><small>PREFERENCES / COASTAL CUP</small><strong id="settingsTitle">Game settings</strong></div><b>SAVED ON THIS DEVICE</b></div>
+              <header class="settings-heading"><h2 id="settingsTitle">Game settings</h2><small>Saved on this device</small></header>
               <form id="gameSettings" class="settings-form">
                 <div class="settings-grid">
                   <fieldset class="settings-group">
-                    <legend>Driving</legend>
+                    <legend><span aria-hidden="true">01</span> Driving</legend>
                     <label class="setting-row"><span><strong>Chase camera</strong><small>Change how much of the road you can see.</small></span><select name="camera" data-setting><option value="close">Close chase</option><option value="wide">Wide chase</option><option value="high">High chase</option></select></label>
                     <label class="setting-row"><span><strong>Auto-throttle</strong><small>Press Accelerate once. Braking still takes priority.</small></span><input type="checkbox" name="autoThrottle" data-setting /></label>
                     <label class="setting-row"><span><strong>Speed display</strong><small>Choose the units on your race HUD.</small></span><select name="units" data-setting><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
                   </fieldset>
                   <fieldset class="settings-group">
-                    <legend>Display</legend>
+                    <legend><span aria-hidden="true">02</span> Display</legend>
                     <label class="setting-row"><span><strong>Graphics preset</strong><small>Performance lowers resolution and disables shadows.</small></span><select name="graphics" data-setting><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="quality">High quality</option></select></label>
                     <label class="setting-row"><span><strong>Motion</strong><small>Reduced removes boost zoom and stops auto-rotation in previews.</small></span><select name="motion" data-setting><option value="system">System default</option><option value="reduced">Reduced</option><option value="full">Full</option></select></label>
                   </fieldset>
                   <fieldset class="settings-group settings-audio">
-                    <legend>Audio mix</legend>
+                    <legend><span aria-hidden="true">03</span> Audio mix</legend>
                     <label class="setting-row"><span><strong>Master volume</strong></span><input type="range" name="masterVolume" min="0" max="100" data-setting /><output data-setting-value="masterVolume">100%</output></label>
                     <label class="setting-row"><span><strong>Engine volume</strong></span><input type="range" name="engineVolume" min="0" max="100" data-setting /><output data-setting-value="engineVolume">100%</output></label>
                     <label class="setting-row"><span><strong>Sound effects</strong></span><input type="range" name="effectsVolume" min="0" max="100" data-setting /><output data-setting-value="effectsVolume">100%</output></label>
@@ -247,7 +265,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=nitro-deck-v1').catch(error => {
+      import('./game.js?v=pit-board-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
