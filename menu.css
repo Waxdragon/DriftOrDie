@@ -652,24 +652,94 @@
 .race-standing .duel-hud { position:static; transform:none; max-width:none; align-content:start; padding:7px 11px; }
 .race-standing .duel-hud small { letter-spacing:.08em; }
 .race-standing .duel-hud strong { color:#f2faff; font-weight:900; }
-.drive-panel { background:linear-gradient(160deg,#142d44f7,#0b1b2cee); border-color:#a6c9e16b; }
-.drive-button { background:linear-gradient(110deg,#f1ff9e,#c6ed65); border-color:#f5ffd7a0; color:#1c2b16; box-shadow:0 4px 0 #5f791f; }
-.drive-button kbd { border-color:#42602a; color:#2a451f; }
-.lane-button.active { background:#216066; border-color:#a4efdd; }
+/* Low-profile race deck: independent modules rather than an opaque footer. */
+.drive-panel {
+  bottom:max(10px, env(safe-area-inset-bottom)); width:min(800px,calc(100% - 20px));
+  grid-template-columns:minmax(150px,1fr) minmax(0,1.45fr) auto;
+  grid-template-areas:'boost drive utility'; gap:8px; padding:0;
+  border:0; background:none; box-shadow:none; pointer-events:none;
+}
+.driver-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.nitro-gauge {
+  --nitro-accent:#8da9bd; --nitro-tail:#2283e9; --nitro-level:0;
+  grid-area:boost; min-width:0; padding:5px 9px 6px;
+  background:linear-gradient(160deg,#132a3cf5,#09141ff7); border:1px solid #97c2df66; border-radius:7px 3px;
+  box-shadow:0 3px 12px #050b1685; transition:border-color .2s, box-shadow .2s;
+  font-family:system-ui,sans-serif; font-variant-numeric:tabular-nums;
+}
+.nitro-readout { display:flex; align-items:center; height:14px; gap:4px; font-size:10px; line-height:1; white-space:nowrap; }
+.nitro-readout svg { flex:none; color:var(--nitro-accent); }
+.nitro-readout strong { color:#eff8ff; font-weight:900; font-style:italic; letter-spacing:.055em; }
+.nitro-readout span { margin-inline-start:auto; color:var(--nitro-accent); font-weight:800; }
+.nitro-track {
+  position:relative; overflow:hidden; height:7px; margin:3px 2px 0; transform:skewX(-17deg);
+  background:#d0e5ff29; border-radius:1px;
+}
+.nitro-track span {
+  position:absolute; inset:0; transform:scaleX(var(--nitro-level)); transform-origin:left;
+  background:linear-gradient(90deg,var(--nitro-tail),var(--nitro-accent) 95%,#f4ffff);
+}
+.nitro-track::after {
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 11.3%,#09141f 11.3% 12.5%);
+}
+.nitro-gauge[data-mode='active'] { --nitro-accent:#a1f7ff; --nitro-tail:#2072fb; border-color:#6cddffb3; }
+.nitro-gauge[data-mode='chain'] { --nitro-accent:#ffacee; --nitro-tail:#6741ff; border-color:#d98effb3; }
+.nitro-gauge[data-mode='frost'],.nitro-gauge[data-mode='lights'] { --nitro-accent:#9cffce; --nitro-tail:#1aa879; border-color:#74eeb18a; }
+.nitro-gauge[data-mode='lights'] .nitro-track::after {
+  background:linear-gradient(90deg, transparent 32.6%,#09141f 32.6% 34%,transparent 34% 66%,#09141f 66% 67.4%,transparent 67.4%);
+}
+.nitro-gauge[data-low] { --nitro-accent:#ffd786; --nitro-tail:#e37428; }
+.nitro-gauge[data-hit] { box-shadow:0 0 15px #71d9ff8a, inset 0 0 12px #85e2ff40; }
+.drive-actions { grid-area:drive; gap:4px; }
+.utility-actions { grid-area:utility; display:flex; gap:4px; justify-content:end; }
+.drive-panel button {
+  pointer-events:auto; min-height:38px; border-radius:7px 3px; white-space:nowrap;
+  font:850 10px/1 system-ui,sans-serif; letter-spacing:.055em;
+}
+.drive-panel button:focus-visible { outline:2px solid #f3ffd8; outline-offset:2px; }
+.drive-panel :is(.lane-button,.reset-button) { padding:0 9px; border:1px solid #9cbddd72; background:#0c1d2df2; color:#ecf7ff; }
+.drive-panel :is(.lane-button,.reset-button):hover { background:#1d3b4a; }
+.drive-panel .lane-button.active { border-color:#9df8e6; background:#164049f7; color:#d1fff0; }
+.drive-panel .utility-actions .reset-button { width:auto; }
+.drive-panel .drive-button {
+  touch-action:none; min-width:0; padding:0 6px; background:linear-gradient(110deg,#eaff97,#bde976);
+  border:1px solid #f5ffd7c0; color:#1c2b16; box-shadow:inset 0 -2px 0 #688d3666;
+  font-size:clamp(10px,1.25vw,14px); text-shadow:none;
+}
+.drive-panel .drive-button:is(:active,.pressed) { transform:none; background:#f8ffc3; box-shadow:inset 0 2px 4px #41641970; }
+.drive-panel .drive-button:hover { transform:none; }
+.drive-panel .drive-button:disabled { opacity:.8; }
+.drive-button kbd { border-color:#42602a77; color:#2a451f; padding:2px 3px; margin-left:3px; }
+.drive-panel .brake-button { border-color:#ffc39a99; color:#ffe1ca; }
+.drive-panel .brake-button:active { background:#8d3d32; }
 @media(max-width:760px) {
   .drive-panel {
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:'status utility' 'drive drive';
-    gap:6px 8px;
+    bottom:max(6px, env(safe-area-inset-bottom)); width:min(450px,calc(100% - 14px));
+    grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'boost utility' 'drive drive';
+    gap:4px 6px;
   }
-  .driver-info { grid-area:status; min-width:0; }
-  .driver-info .driver-icon { flex:none; }
-  .drive-actions { grid-area:drive; }
-  .drive-button { font-size:clamp(11px,3vw,15px); white-space:nowrap; }
-  .lane-button { padding-inline:7px; }
-  .utility-actions { grid-area:utility; display:flex; flex-wrap:wrap; justify-content:end; max-width:min(53vw,235px); }
-  .utility-actions .reset-button { width:auto; min-height:34px; padding-inline:7px; }
+  .nitro-gauge { padding-block:3px 4px; }
+  .drive-panel .drive-actions button { min-height:44px; padding-inline:6px; }
+  .drive-panel .utility-actions button { min-height:33px; min-width:44px; padding-inline:6px; }
+  .drive-panel .drive-button { font-size:clamp(10px,3vw,15px); }
 }
+@media(min-width:620px) and (max-width:760px) and (min-aspect-ratio:3/2) {
+  .drive-panel {
+    width:min(730px,calc(100% - 14px));
+    grid-template-columns:minmax(140px,1fr) minmax(0,1.5fr) auto;
+    grid-template-areas:'boost drive utility';
+  }
+  .drive-panel .drive-button { font-size:12px; }
+}
+@media(any-pointer:coarse) { .drive-panel .drive-actions button { min-height:44px; } }
+@media(max-width:480px),(any-pointer:coarse) { .drive-button kbd { display:none; } }
+@media (prefers-reduced-motion:reduce) {
+  :root:not([data-motion='full']) .nitro-gauge { transition:none; }
+  :root:not([data-motion='full']) .nitro-gauge[data-hit] { box-shadow:0 3px 12px #050b1685; }
+}
+:root[data-motion='reduced'] .nitro-gauge { transition:none; }
+:root[data-motion='reduced'] .nitro-gauge[data-hit] { box-shadow:0 3px 12px #050b1685; }
 @media(max-width:480px) {
   .race-hud { grid-template-columns:minmax(0,1fr) minmax(0,1.36fr) minmax(0,1fr); }
   .race-speed-card { min-width:0; padding:5px 6px; gap:4px; }
