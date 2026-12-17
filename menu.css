@@ -486,6 +486,7 @@
 .customs-option { display:flex; align-items:center; gap:8px; color:#e3f4ff; font-size:12px; }
 .customs-option :is(select,input) { min-height:29px; padding:3px 6px; color:#f1faff; border:1px solid var(--rule); border-radius:5px; background:#223d57; color-scheme:dark; }
 .customs-option input { width:62px; }
+.customs-designer { display:flex; flex-wrap:wrap; gap:6px 12px; }
 .customs-compare { width:100%; border-collapse:collapse; text-align:left; color:#dceaff; font-size:11px; font-variant-numeric:tabular-nums; }
 .customs-compare :is(th,td) { padding:4px; border-bottom:1px solid var(--rule); }
 .customs-compare thead th { color:#9edbdc; }
