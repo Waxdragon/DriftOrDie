@@ -16,7 +16,7 @@ test('records a bounded trace at fixed intervals and keeps the exact finish',()=
   assert.deepEqual(recorder.samples.at(-1),[.257,1,0]);
   const longest=createGhostRecorder(1);
   longest.capture(GHOST_LIMIT,1,1);
-  assert.equal(longest.samples.length,451);
+  assert.equal(longest.samples.length,GHOST_LIMIT*10+1);
 });
 
 test('replay interpolates progress and lane and clamps beyond its endpoints',()=>{
@@ -45,7 +45,7 @@ test('rejects invalid or partial replays; denied storage keeps a session best',(
   const denied=()=>{throw Error('Storage disabled');};
   const store=createGhostStore(denied);
   assert.equal(store.best,null);
-  for(const invalid of [null,run(46),[[0,0,0],[12,.7,1]],[[0,0,0],[4,.6,0],[3,1,0]],[[0,0,0],[4,1,2]],[[0,0,0],[3,.8,0],[5,.6,1],[20,1,0]]]){
+  for(const invalid of [null,run(GHOST_LIMIT+1),[[0,0,0],[12,.7,1]],[[0,0,0],[4,.6,0],[3,1,0]],[[0,0,0],[4,1,2]],[[0,0,0],[3,.8,0],[5,.6,1],[20,1,0]]]){
     assert.equal(store.save(invalid),false);
     assert.equal(createGhostStore(()=>({getItem:()=>JSON.stringify(invalid)})).best,null);
   }
