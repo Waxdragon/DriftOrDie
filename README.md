@@ -1,6 +1,6 @@
 # DriftOrDie — Beachside Grand Prix
 
-A browser-based 3D arcade racer. Race the **Coastal Cup** solo or invite a friend to a private **Coastal Duel**. Solo racing works on a static site. Online 1v1 uses the included Python server, with no accounts, package install, or build step.
+A browser-based 3D arcade racer. Race the **Coastal Cup** solo or invite up to five friends to a private **Coastal Team Duel**. Solo racing works on a static site. Online play uses the included Python server, with no accounts, package install, or build step.
 
 ## Quick start
 
@@ -14,34 +14,36 @@ python3 -m http.server 8000
 
 Open <http://localhost:8000> in a modern browser with JavaScript and **WebGL 2** enabled. Don't open `index.html` directly from disk: browser modules and asset requests need an HTTP server. Python is just one way to serve the files; any static web server works. The same files can be deployed to static hosting without a build command.
 
-Select **Start Race** to go straight to the grid, then hold **Space**, **↑**, or **Accelerate** to move. The bundled Garage car and circuit work from a fresh checkout. The five optional showroom models and the OSM extract are not required.
+Select **Start Race** to go straight to the grid, then hold **Space**, **↑**, or **Accelerate** to move. In the menu, **Page Up / Page Down** (or **Page Left / Page Right**, where available) cycle through tabs. **Space** takes you back to Home without leaving a multiplayer lobby. Shortcuts leave text fields and selects alone. The bundled Garage car and circuit work from a fresh checkout; showroom models and the OSM extract are optional.
 
 ## Race Against Your Best
 
 Choose **1V1 → Race Against Your Best** for a one-lap stock run at sunset. Finish once to set a baseline. On the next run, the red rival drives your fastest lap in lanes 3–4, matching your pace and lane changes while you use lanes 1–2. The HUD shows the gap and your finish-time difference. **Restart** races the latest best, and **Back** returns to 1V1.
 
-Personal-best runs work offline and save on this browser when local storage is available. Previously recorded replays still work. The challenge has its own record, separate from solo lap times, and doesn't pay Shop coins.
+Personal-best runs work offline and save on this browser when local storage is available. West Bay has its own lap records and red-rival traces; records from the shorter route remain stored but are not replayed on the new loop. The challenge is separate from solo lap times and doesn't pay Shop coins.
 
-## Online 1v1
+## Online Team Duel (1–3 players per side)
 
-1. Open the same hosted game with your friend. Select **1V1 → Create Lobby** on the host's device.
-2. Send **Copy Invite** to your friend. They open the link and select **Join Lobby**. They can also enter the eight-character code in the **1V1** tab.
-3. Both drivers select **Ready**, then the host selects **Start Duel**. Hold Accelerate through the countdown or press it at GO.
-4. After the finish, select **Lobby**, then both select **Ready for Rematch**. The host starts the next round.
+1. In **1V1**, enter your **Username**, then select **Create Lobby** and share **Copy Invite**. Friends can also join with the eight-character room code. This is a display name, not an account. Change it any time in the lobby with **Save Name**.
+2. The lobby balances new arrivals between **Tide** and **Flare**, but the teams don't have to match. Use **Switch Team** to set up 2v1, 3v1, 3v2, or an even race. The first player on each side captains its shared car; use **Give Wheel** to change captains. Each team races with its captain's **Final Equip** selection, locked in by **Ready**.
+3. The host picks the race length (**5 laps by default**, or **1** or **3**). Everyone selects **Ready**, then the room host selects **Start Race**. Hold **Space**, **↑**, or **Accelerate** to vote for power. Every player on a team, including the captain, must hold their pedal: **1 of 1**, **2 of 2**, or **3 of 3**. If anyone lets go, their car coasts to a stop. Auto-throttle is off online. Only captains steer with **← / →**, **A / D**, or the on-screen **Left / Right** controls. Steering is continuous across the road, not a lane switch.
+4. The live HUD shows both teams' pedals. Holding together as a full crew charges **Sync Boost** on teams of two or three; it replaces lane pickups online. Tap a quick call or press **1–4** to send it to your teammates. At the finish, choose **Lobby** to see the result and pedal stats, then ready up for a rematch. If a player leaves during the race, their team forfeits; the pedal requirement never drops mid-race.
 
-Duels are one lap at sunset. Both drivers use stock performance and get their own nitro pickups. There is no contact between cars, and no pause, solo lap record, or Shop payout. Your friend appears in the car and paint they chose, with their lane changes replayed about 0.2 s behind so motion stays smooth on slow or jittery connections. Cars use only cosmetic looks (Garage car, supported livery, exhaust color); performance stays stock. The server confirms the first finish it receives; this is casual play between friends, not an anti-cheat or ranked system.
+Duels use stock performance at sunset. The camera follows the shared car on every teammate's screen. A late or missing optional showroom download uses a stand-in without blocking the grid. There is no pause, solo lap record, or Shop payout. Remote positions are buffered for smoothness. This is casual play: the captain's browser runs its car, and the server confirms the first finish it receives, so this isn't ranked or server-authoritative physics.
 
 For self-hosted online play, run `python3 server.py --port 8000` instead of `python3 -m http.server`. Put that same server behind your HTTPS tunnel or reverse proxy and share its public URL. For testing on two devices on your own LAN, run `python3 server.py --bind 0.0.0.0` and open `http://<host-LAN-IP>:8000` on both devices. A localhost invite only works on the host's device. Lobbies live in memory; keep the tabs open between races. Reloading, leaving, or losing the connection can release your seat.
 
 ## Circuit and events
 
-The Coastal Cup is a closed, approximately **1,236 m** circuit with three named sections: **Beachfront Sweep**, **Marina S-Bends**, and **Lighthouse Hairpin**. **Watch Track Intro** on Home plays a four-second, skippable tour rendered in the game. The [standalone MP4 tour](media/coastal-cup-track-intro.mp4) is for viewing separately; the game does not load it.
+The Coastal Cup now runs **2,038 m** per lap. From **Beachfront Sweep**, **Marina S-Bends**, and **Lighthouse Hairpin**, it crosses the new **Sunset Viaduct** and curves past the cliffside observatory and wind turbines at **Cliffside Point** before returning to the grid. **Watch Track Intro** on Home includes the viaduct, and Weather has its own Viaduct camera. The [standalone MP4 tour](media/coastal-cup-track-intro.mp4) shows the earlier loop and isn't loaded by the game.
+
+The top-left minimap follows your steering and the rival's live position. A rival off the radar gets an edge marker. Click the map or press **M** to switch between the driving radar and the full circuit.
 
 | Event | Objective |
 | --- | --- |
-| **Coastal Sprint** | Complete five laps before the 3:45 time limit. Blue pickups give an immediate speed boost; yellow pickups trigger temporary nitro. |
-| **Nitro Run** | Complete three laps before the 2:15 time limit. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
-| **Winter Lights Cup** | Three snowy laps with a 2:15 time limit. Switch lanes to collect three of the four green festival lights in a lap and trigger a five-second Frost Boost (stock). The lights and progress reset each lap. No entry fee. |
+| **Coastal Sprint** | Complete five laps before the 5:00 time limit. Blue pickups give an immediate speed boost; yellow pickups trigger temporary nitro. |
+| **Nitro Run** | Complete three laps before the 3:00 time limit. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
+| **Winter Lights Cup** | Three snowy laps with a 3:00 time limit. Switch lanes to collect three of the four green festival lights in a lap and trigger a five-second Frost Boost (stock). The lights and progress reset each lap. No entry fee. |
 
 The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. In solo races, you use lanes 1–2 and the red rival starts alongside you in lanes 3–4. The default **Coastal Sprint** shuffles four styles: quick start, smooth line, late charge, and hard charger. The rival eases off for tight bends, changes lanes to collect its own boosts, and never adjusts its pace based on your lead. A steady run can beat some styles; using both lanes for pickups helps against the faster ones. The HUD shows who leads and by how much. If the rival finishes first, you can still finish for the same Shop payout. Pickups respawn each lap.
 
@@ -64,8 +66,8 @@ The circuit uses mipmapped asphalt grain, faded braking marks and color-coded cu
 ## Menus and settings
 
 - **Home:** preview the equipped car, check the selected event and weather, watch the track intro, or start a race.
-- **Garage:** choose from five paint variants of the bundled Car Concept: Ocean, Sunset, Emerald, Orange, or Purple GT. Drag the preview to rotate it. These variants share the same driving model.
-- **Cars:** rotate and equip supported optional GLB models. The Nissan GT-R GT3 is preview-only. If a model is still loading, starting a race uses the currently equipped car; if a load fails, select the model again to retry.
+- **Garage:** tap a car to view it, then press **Final Equip** to use it. Only the equipped car races, in solo races and in 1V1; the **Current car** is shown on Home, Garage, Cars, and 1V1, and is remembered next time. Choose from five paint variants of the bundled Car Concept: Ocean, Sunset, Emerald, Orange, or Purple GT. Drag the preview to rotate it. These variants share the same driving model.
+- **Cars:** rotate supported (tap to view, then **Final Equip**) optional GLB models. The Nissan GT-R GT3 is preview-only. If a model is still loading, starting a race uses the currently equipped car; if a load fails, select the model again to retry.
 - **Shop (Coastal Customs):** view a style or tune against your current setup. Buy with race coins, then **Equip** to use it. Garage GTs support Marina Motors stripes with a door number and the Gold Runner paint; all playable cars support colored nitro flames and one tune at a time. **Test Nitro** previews the flame without changing the car.
 - **Events:** select a solo race to see its live track preview, laps, weather and finish reward. You can pause the preview or go straight to the grid with **Race this event**.
 - **Weather:** preview animated rain or snowfall from the **Marina** or **Lighthouse** camera, and pause the preview if you like. Your selection applies to Coastal Sprint and Nitro Run; Winter Lights Cup always uses Snow without changing that selection. Weather changes visibility, not grip.
@@ -100,6 +102,7 @@ Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replay
 | [`index.html`](index.html), [`style.css`](style.css), [`menu.css`](menu.css) | Entry point, startup/error screen, menus, HUD, and responsive layout. |
 | [`multiplayer.js`](multiplayer.js), [`server.py`](server.py) | Private two-seat invites, synchronized countdown, rival snapshots, results, and rematches. |
 | [`game.js`](game.js) | Race loop, input, vehicles, pickups, HUD, chase camera, weather, and optional OSM import. |
+| [`minimap.js`](minimap.js) | Heading-up race radar, checkered grid marker, live car positions, and full circuit view. |
 | [`rival.js`](rival.js) | Independent solo rival pace, lane choices, and finish timing. |
 | [`ghost.js`](ghost.js) | Local personal-best recording, interpolation, and replay timing. |
 | [`duel-sync.js`](duel-sync.js) | Timestamped sample buffering and interpolation for the other driver in online duels. |
@@ -136,7 +139,7 @@ Place a local `map.osm` XML extract with bounds, nodes, and highway ways alongsi
 - **Game does not start:** use the HTTP URL instead of `file://`. If 3D graphics are unavailable, enable hardware acceleration or try another WebGL 2-capable browser. On slower devices, try the **Performance** preset once the menu loads.
 - **No sound:** interact with the page first, then check the **♫** toggle and Settings volume levels.
 - **Car preview is missing:** check the exact GLB filename and its location. The Garage cars still work without those optional files.
-- **Not implemented:** public matchmaking, ranked play, more than two online drivers, and event unlock progression. The Garage’s locked Gold Runner car and the Sunset Championship are placeholders. The Gold Runner paint is a separate, purchasable Shop item.
+- **Not implemented:** public matchmaking, ranked play, more than six players per lobby, and event unlock progression. The Garage’s locked Gold Runner car and the Sunset Championship are placeholders. The Gold Runner paint is a separate, purchasable Shop item.
 
 ## Credits
 
