@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=pit-board-v1" />
+  <link rel="stylesheet" href="menu.css?v=west-bay-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -17,7 +17,7 @@
           <span class="menu-brand"><i aria-hidden="true"></i><span>BEACHSIDE <strong>GRAND PRIX</strong></span></span>
           <div class="menu-account"><button type="button" class="sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button><button type="button" class="start-race-button menu-quick-start" data-start-race><b class="quick-race-text">START RACE</b><b class="quick-solo-text">SOLO RACE</b> <span aria-hidden="true">›</span></button></div>
         </div>
-        <nav class="menu-tabs" aria-label="Main menu">
+        <nav class="menu-tabs" aria-label="Main menu" title="Page Up / Page Down: change tab. Space: Home.">
           <button type="button" class="menu-tab active" data-menu-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M6 10v10h12V10m-8 10v-6h4v6"/></svg>Home</button>
           <button type="button" class="menu-tab" data-menu-tab="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10"/></svg>Garage</button>
           <button type="button" class="menu-tab" data-menu-tab="cars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 2-5h10l2 5 2 2v5H3v-5l2-2h14M6 18v2m12-2v2M6 14h2m8 0h2"/></svg>Cars</button>
@@ -31,7 +31,7 @@
           <div class="menu-hero">
             <div class="menu-badge">COASTAL CUP <span>·</span> BEACHFRONT CIRCUIT</div>
             <h1>Own the <em>coast.</em></h1>
-            <p>Race the marina bends. Beat your best lap.</p>
+            <p>Cross West Bay. Beat your best lap.</p>
             <div class="menu-race-actions">
               <button type="button" class="start-race-button" id="startRaceButton" data-start-race>START RACE <span aria-hidden="true">▶</span></button>
               <button type="button" class="track-tour-button" id="watchTrack">WATCH TRACK INTRO <span aria-hidden="true">↗</span></button>
@@ -45,14 +45,14 @@
           <div class="menu-panel-wrap">
             <section class="menu-panel home-panel active" data-menu-panel="home">
               <div class="home-showcase" id="homeShowcase">
-                <div class="showcase-title"><small>GARAGE PREVIEW</small><strong id="homeGarageCar">Ocean GT</strong></div>
+                <div class="showcase-title"><small>CURRENT CAR</small><strong id="homeGarageCar">Ocean GT</strong></div>
                 <span class="showcase-number" aria-hidden="true">GT</span>
               </div>
               <div class="home-event-strip">
                 <button type="button" class="home-event-button" data-menu-jump="events">
                   <small>EVENT <span aria-hidden="true">↗</span></small>
                   <strong id="homeEventName">Coastal Sprint</strong>
-                  <span id="homeEventDetails">5 laps · 1,236 m circuit</span>
+                  <span id="homeEventDetails">5 laps · 2,038 m circuit</span>
                 </button>
                 <button type="button" class="home-event-button home-weather-button" data-menu-jump="weather">
                   <small>WEATHER <span aria-hidden="true">↗</span></small>
@@ -62,14 +62,14 @@
                 <button type="button" class="menu-secondary-button home-garage-button" data-menu-jump="garage">GARAGE <span aria-hidden="true">↗</span></button>
               </div>
             </section>
-            <section class="menu-panel garage-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE · 360° PREVIEW</small><strong>Choose your racer</strong></div><b>5 OWNED</b></div><div class="garage-preview-stage"><canvas id="garagePreviewCanvas" aria-label="Rotatable selected default car preview"></canvas><span>DRAG TO ROTATE · 360° VIEW</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Garage car engine">REV ENGINE</button></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="Use Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="Use Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>USE CAR</b></button><button class="car-card" data-car="green" aria-label="Use Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>USE CAR</b></button><button class="car-card" data-car="orange" aria-label="Use Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>USE CAR</b></button><button class="car-card" data-car="purple" aria-label="Use Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>USE CAR</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
+            <section class="menu-panel garage-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE · 360° PREVIEW</small><strong>Choose your racer</strong></div><div class="equip-group"><b class="current-car-badge">CURRENT · <span data-current-car></span></b><button type="button" class="final-equip-button" id="finalEquipGarage" data-final-equip="garage">FINAL EQUIP</button></div></div><div class="garage-preview-stage"><canvas id="garagePreviewCanvas" aria-label="Rotatable selected default car preview"></canvas><span>DRAG TO ROTATE · 360° VIEW</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Garage car engine">REV ENGINE</button></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="View Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="View Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>VIEW</b></button><button class="car-card" data-car="green" aria-label="View Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>VIEW</b></button><button class="car-card" data-car="orange" aria-label="View Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>VIEW</b></button><button class="car-card" data-car="purple" aria-label="View Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>VIEW</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
             <section class="menu-panel events-panel" data-menu-panel="events" aria-labelledby="eventsTitle">
               <header class="garage-heading events-heading"><div><small>COASTAL CUP / SOLO EVENTS</small><strong id="eventsTitle">Race calendar</strong></div><b>✦ WINTER FESTIVAL</b></header>
               <div class="events-layout">
                 <div class="event-showcase" id="eventFeature" data-feature="coastal">
                   <div class="weather-preview-stage event-stage" id="eventPreviewStage">
                     <div class="weather-live"><i aria-hidden="true"></i> <span id="eventPreviewStatus">LIVE EVENT PREVIEW</span></div>
-                    <div class="weather-preview-caption"><small id="eventPreviewShot">SECTOR 01 / BEACHFRONT SWEEP</small><strong id="eventPreviewTitle">Coastal Sprint</strong></div>
+                    <div class="weather-preview-caption"><small id="eventPreviewShot">SECTOR 04 / SUNSET VIADUCT</small><strong id="eventPreviewTitle">Coastal Sprint</strong></div>
                   </div>
                   <div class="event-brief">
                     <div class="event-meta"><b id="eventLaps">5 LAPS</b><b id="eventConditions">SUNSET</b><b id="eventReward">+200 COINS ON FINISH</b></div>
@@ -92,8 +92,9 @@
             </section>
             <section class="menu-panel duel-panel" data-menu-panel="multiplayer" aria-labelledby="duel-title">
               <header class="duel-heading">
-                <div><small>1V1 / COASTAL CIRCUIT</small><h2 id="duel-title">Coastal <em>Duel</em></h2>
-                  <ul class="duel-rules" aria-label="Race rules"><li>1 LAP</li><li>STOCK CARS</li><li>SUNSET</li><li>NO CONTACT</li></ul>
+                <div><small>1V1 / COASTAL CIRCUIT</small><h2 id="duel-title">Coastal <em>Team Duel</em></h2>
+                  <ul class="duel-rules" aria-label="Race rules"><li>UP TO 3 PER TEAM</li><li>CAPTAIN STEERS</li><li>CREW POWERS</li><li>FREE ROAD</li></ul>
+                  <p class="duel-current-car">CURRENT CAR · <strong data-current-car></strong></p>
                 </div>
                 <svg class="duel-route" viewBox="-133 -395 316 375" aria-hidden="true">
                   <defs><path id="duelRouteOutline" d="M0-380H78C137-380 168-330 168-274C168-231 108-225 108-181C108-140 153-136 153-95C153-56 116-34 64-34H-64C-94-34-118-56-118-86C-118-116-94-138-64-138C-43-138-28-154-28-182C-28-236-109-228-109-285C-109-341-80-380-22-380Z"/></defs>
@@ -103,13 +104,19 @@
                 </svg>
               </header>
               <div class="duel-entry" data-duel-entry>
+                <ol class="team-steps" aria-label="How a team duel works">
+                  <li><b>🏁</b><strong>Captain steers</strong><span>Hold Accelerate while steering anywhere across the road.</span></li>
+                  <li><b>⚡</b><strong>Everyone pedals</strong><span>Every teammate must hold Accelerate or the shared car coasts.</span></li>
+                  <li><b>✦</b><strong>Sync Boost</strong><span>Everyone holding together charges a team boost.</span></li>
+                </ol>
+                <label class="team-callsign" for="duel-name">Username <input id="duel-name" data-duel-name maxlength="20" placeholder="Choose a display name" autocomplete="nickname" spellcheck="false" dir="auto"></label>
                 <div class="duel-online">
                   <article class="duel-card">
-                    <h3>Host a race</h3><p>Send a private invite to a friend.</p>
+                    <h3>Host a race</h3><p>You open Team Tide. The first friend to join becomes captain of Team Flare.</p>
                     <button type="button" class="duel-primary" data-duel-create>Create Lobby</button>
                   </article>
                   <form class="duel-card" data-duel-form>
-                    <h3>Join a friend</h3><label for="duel-code">8-character room code</label>
+                    <h3>Join a team</h3><label for="duel-code">8-character room code</label>
                     <div class="duel-row"><input id="duel-code" data-duel-code maxlength="8" placeholder="ABCD2345" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit" data-duel-join>Join Lobby</button></div>
                   </form>
                 </div>
@@ -117,12 +124,14 @@
                   <span><small>OFFLINE · RED RIVAL</small><strong>Race Against Your Best</strong></span><b id="personalBest">Loading replay…</b><span class="duel-replay-arrow" aria-hidden="true">›</span>
                 </button>
               </div>
-              <div class="duel-card" data-duel-lobby hidden>
+              <div class="duel-card team-lobby" data-duel-lobby hidden>
                 <div class="duel-lobby-head"><div><small>ROOM CODE</small><strong data-duel-room-code></strong></div><button type="button" data-duel-leave>Leave Lobby</button></div>
-                <label for="duel-link">Invite link</label>
-                <div class="duel-row"><input id="duel-link" data-duel-link readonly><button type="button" data-duel-copy>Copy Invite</button></div>
-                <ul class="duel-seats"><li data-duel-you></li><li data-duel-peer></li></ul>
-                <div class="duel-row"><button type="button" class="duel-primary" data-duel-ready aria-pressed="false">Ready</button><button type="button" class="duel-primary" data-duel-start>Start Duel</button></div>
+                <div class="duel-row"><input id="duel-link" data-duel-link readonly aria-label="Invite link"><button type="button" data-duel-copy>Copy Invite</button></div>
+                <p class="team-format" data-duel-format></p>
+                <div class="duel-row team-actions"><button type="button" class="duel-primary" data-duel-ready aria-pressed="false">Ready</button><button type="button" class="duel-primary" data-duel-start>Start Race</button><label data-duel-lap-control>Laps <select data-duel-laps aria-label="Online race length"><option value="1">1</option><option value="3">3</option><option value="5" selected>5</option></select></label></div>
+                <form class="duel-row team-username" data-duel-name-form><label for="duel-lobby-name">Username</label><input id="duel-lobby-name" data-duel-lobby-name maxlength="20" autocomplete="nickname" spellcheck="false" dir="auto"><button type="submit" data-duel-save-name>Save Name</button></form>
+                <div class="team-recap" data-duel-recap hidden></div>
+                <div class="team-board" data-duel-board></div>
               </div>
               <p class="duel-status" data-duel-status role="status"></p>
             </section>
@@ -177,6 +186,7 @@
                 <span>TRACK CAMERA</span>
                 <button type="button" data-weather-view="marina" aria-pressed="true">Marina</button>
                 <button type="button" data-weather-view="lighthouse" aria-pressed="false">Lighthouse</button>
+                <button type="button" data-weather-view="viaduct" aria-pressed="false">Viaduct</button>
               </div>
               <div class="weather-grid" role="group" aria-label="Race conditions">
                 <button type="button" class="weather-card selected" data-weather="sunset" aria-pressed="true"><span aria-hidden="true">☀</span><strong>Sunset</strong><small>Clear skies</small></button>
@@ -211,7 +221,7 @@
                 <div class="settings-footer"><button type="button" class="menu-secondary-button" data-settings-reset>RESET DEFAULTS</button><span role="status" data-settings-status></span></div>
               </form>
             </section>
-            <section class="menu-panel cars-panel" data-menu-panel="cars"><div class="garage-heading"><div><small>CAR SHOWROOM / 360° VIEW</small><strong id="previewCarStatus">Lamborghini Aventador</strong></div><b id="showroomEquipped">GARAGE GT EQUIPPED</b></div><div class="car-preview-stage"><canvas id="carPreviewCanvas" aria-label="Rotatable car preview"></canvas><span>DRAG TO ROTATE</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Showroom car engine">REV ENGINE</button><div class="preview-feedback" id="previewFeedback" role="status" hidden></div></div><div class="preview-car-list"><button class="preview-car-choice selected" data-preview-car="lambo"><span class="preview-swatch lambo-swatch"></span><div><strong>LAMBORGHINI AVENTADOR</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="ferrari288"><span class="preview-swatch ferrari-swatch"></span><div><strong>FERRARI 288 GTO</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="roma"><span class="preview-swatch ferrari-swatch roma-swatch"></span><div><strong>FERRARI ROMA</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="worksFerrari"><span class="preview-swatch ferrari-swatch dark-ferrari-swatch"></span><div><strong>LB WORKS FERRARI F40</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice locked" data-preview-car="nissan"><span class="preview-swatch nissan-swatch">🔒</span><div><strong>NISSAN GT-R GT3</strong><small>LOCKED · WIN EVENTS</small></div><b>LOCKED</b></button></div></section>
+            <section class="menu-panel cars-panel" data-menu-panel="cars"><div class="garage-heading"><div><small>CAR SHOWROOM / 360° VIEW</small><strong id="previewCarStatus">Lamborghini Aventador</strong></div><div class="equip-group"><b class="current-car-badge">CURRENT · <span data-current-car></span></b><button type="button" class="final-equip-button" id="finalEquipShowroom" data-final-equip="showroom">FINAL EQUIP</button></div></div><div class="car-preview-stage"><canvas id="carPreviewCanvas" aria-label="Rotatable car preview"></canvas><span>DRAG TO ROTATE</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Showroom car engine">REV ENGINE</button><div class="preview-feedback" id="previewFeedback" role="status" hidden></div></div><div class="preview-car-list"><button class="preview-car-choice selected" data-preview-car="lambo"><span class="preview-swatch lambo-swatch"></span><div><strong>LAMBORGHINI AVENTADOR</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="ferrari288"><span class="preview-swatch ferrari-swatch"></span><div><strong>FERRARI 288 GTO</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="roma"><span class="preview-swatch ferrari-swatch roma-swatch"></span><div><strong>FERRARI ROMA</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice" data-preview-car="worksFerrari"><span class="preview-swatch ferrari-swatch dark-ferrari-swatch"></span><div><strong>LB WORKS FERRARI F40</strong><small>OWNED · AVAILABLE</small></div><b>USE CAR</b></button><button class="preview-car-choice locked" data-preview-car="nissan"><span class="preview-swatch nissan-swatch">🔒</span><div><strong>NISSAN GT-R GT3</strong><small>LOCKED · WIN EVENTS</small></div><b>LOCKED</b></button></div></section>
           </div>
         </div>
       </div>
@@ -223,16 +233,20 @@
     <header class="hud race-hud">
       <div class="race-speed-stack">
         <div class="race-speed-card" aria-label="Speed"><strong id="raceSpeed">0</strong><span id="raceSpeedUnit">km/h</span></div>
+        <button type="button" class="race-minimap" id="raceMinimap" aria-label="Toggle full circuit minimap" aria-pressed="false" title="Show full circuit (M)"><canvas aria-hidden="true"></canvas><span>STARTING STRAIGHT</span></button>
         <button type="button" class="sound-toggle race-sound-toggle" data-sound-toggle aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">SOUND ON</span></button>
       </div>
       <div class="race-standing">
         <div class="duel-hud rival-hud" id="rivalHud" hidden><small>SOLO · RED RIVAL</small><strong id="rivalPosition">Side by side on the grid</strong></div>
-        <div class="duel-hud" id="duelHud" hidden><small>COASTAL DUEL · 1V1</small><strong id="duelPosition">On the grid</strong></div>
+        <div class="duel-hud" id="duelHud" hidden><small id="duelRole">COASTAL TEAM DUEL</small><strong id="duelPosition">On the grid</strong></div>
         <div class="duel-hud replay-hud" id="bestRaceHud" hidden><small>PERSONAL BEST · RED CAR</small><strong id="bestRacePosition">Set your first lap</strong></div>
       </div>
-      <div class="distance-card"><strong id="lapStatus">LAP 1 / 5</strong><span id="distance">0 <i>/ 1,236</i></span><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 2</em></div>
+      <div class="distance-card"><strong id="lapStatus">LAP 1 / 5</strong><span id="distance">0 <i>/ 2,038</i></span><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 2</em></div>
     </header>
     <div class="duel-banner" id="duelBanner" role="status" hidden></div>
+    <div class="team-hud" id="teamHud" hidden aria-label="Team pedals"></div>
+    <div class="call-pad" id="callPad" hidden aria-label="Quick calls"></div>
+    <div class="call-toast" id="callToast" role="status" hidden></div>
     <div class="race-message" id="raceMessage">Hold Accelerate or Space to drive down the coast.</div>
     <div class="osm-attribution" hidden>Map context © OpenStreetMap contributors</div>
     <section class="drive-panel" aria-label="Race controls">
@@ -265,7 +279,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=pit-board-v1').catch(error => {
+      import('./game.js?v=west-bay-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'
