@@ -27,7 +27,7 @@ const hasFlame=key=>key!=='blue'&&Object.prototype.hasOwnProperty.call(flames,ke
 const costs=coins=>`${coins.toLocaleString()} coins`;
 const stockTune={acceleration:1,top:1,duration:1,peak:1};
 export const tuneFor=id=>({...stockTune,...catalog.get(id)?.tune});
-export const rewardFor=event=>event==='nitro'?150:200;
+export const rewardFor=event=>event==='nitro'?150:event==='island'?320:200;
 
 export function loadCustoms(){
   let saved={};

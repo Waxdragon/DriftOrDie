@@ -48,7 +48,7 @@ PUBLIC_FILES = frozenset(map(Path, '''
     src/game.js src/audio.js
     src/cars/showroom.js src/cars/shop.js src/cars/customs-paint.js
     src/online/multiplayer.js src/online/duel-sync.js
-    src/race/circuit.js src/race/rival.js src/race/ghost.js
+    src/race/circuit.js src/race/rival.js src/race/ghost.js src/race/island.js src/race/island-data.js
     src/rendering/race-look.js src/rendering/precipitation.js
     src/ui/minimap.js src/ui/settings.js
     lamborghini_aventador_sv_police_dubai.glb ferrari_288_gto.glb 2020_ferrari_roma.glb

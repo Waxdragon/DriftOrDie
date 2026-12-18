@@ -47,13 +47,13 @@ export function createRaceLighting(scene){
   const fill=new THREE.DirectionalLight('#94c7ff',.7);fill.position.set(-80,43,100);
   scene.add(sky,hemisphere,sun,sun.target,fill);
   const forward=new THREE.Vector3();
-  function aim(camera){
+  function aim(camera,ground){
     sky.position.copy(camera.position);
     camera.getWorldDirection(forward);
     // A small, snapped shadow region follows every camera rather than only lighting the map origin.
     const x=Math.round((camera.position.x+forward.x*37)/4)*4;
     const z=Math.round((camera.position.z+forward.z*37)/4)*4;
-    sun.target.position.set(x,0,z);
+    sun.target.position.set(x,ground?ground(x,z):0,z);
     sun.position.copy(sun.target.position).addScaledVector(lightDirection,155);
   }
   function apply(preset){
@@ -126,7 +126,7 @@ export function createContactShadow(scene,map){
     geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,4));
     mesh.geometry.dispose();mesh.geometry=geometry;
   }
-  return {fit,follow(car){mesh.visible=car.visible;mesh.position.x=car.position.x;mesh.position.z=car.position.z;mesh.rotation.y=car.rotation.y;}};
+  return {fit,follow(car){mesh.visible=car.visible;mesh.position.x=car.position.x;mesh.position.z=car.position.z;mesh.position.y=car.position.y-(car.userData.groundOffset||.12)+ROAD_Y+.065;mesh.rotation.y=car.rotation.y;}};
 }
 
 export function createJet(radius,length,color,opacity){

@@ -14,7 +14,7 @@ python3 -m http.server 8000
 
 Open <http://localhost:8000> in a modern browser with JavaScript and **WebGL 2** enabled. Don't open `index.html` directly from disk: browser modules and asset requests need an HTTP server. Python is just one way to serve the files; any static web server works. The same files can be deployed to static hosting without a build command.
 
-Select **Start Race** to go straight to the grid, then hold **Space**, **↑**, or **Accelerate** to move. In the menu, **Page Up / Page Down** (or **Page Left / Page Right**, where available) cycle through tabs. **Space** takes you back to Home without leaving a multiplayer lobby. Shortcuts leave text fields and selects alone. The bundled Garage car and circuit work from a fresh checkout; showroom models and the OSM extract are optional.
+Select **Start Race** to go straight to the grid, then hold **Space**, **↑**, or **Accelerate** to move. The whole menu works from the keyboard: see [Keyboard-only play](#keyboard-only-play). The bundled Garage car and circuit work from a fresh checkout; showroom models and the OSM extract are optional.
 
 ## Race Against Your Best
 
@@ -43,7 +43,14 @@ The top-left minimap follows your steering and the rival's live position. A riva
 | --- | --- |
 | **Coastal Sprint** | Complete five laps before the 5:00 time limit. Blue pickups give an immediate speed boost; yellow pickups trigger temporary nitro. |
 | **Nitro Run** | Complete three laps before the 3:00 time limit. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
+| **Phillip Island GP** | Two laps of a second circuit, rebuilt from the real **Phillip Island Grand Prix Circuit** in Victoria, Australia, with a 5:40 time limit and a red rival. Pays **320** coins. Solo only; team duels and Race Against Your Best stay on West Bay. |
 | **Winter Lights Cup** | Three snowy laps with a 3:00 time limit. Switch lanes to collect three of the four green festival lights in a lap and trigger a five-second Frost Boost (stock). The lights and progress reset each lap. No entry fee. |
+
+### Phillip Island Grand Prix Circuit
+
+Choose **Phillip Island GP** in **Events**. The route comes from the real circuit's OpenStreetMap geometry, with heights from the Copernicus 90 m elevation model: it climbs and falls about 50 m between the Gardner Straight, Doohan Corner, the Southern Loop, Siberia, Lukey Heights, the Honda hairpin and Stoner Corner. The relief is exaggerated about 2.2×, and the whole track is scaled by roughly 1.15× so its tightest hairpins fit the game's wide four-lane road, so a lap is **5.1 km** rather than the real 4.4 km. Corner names mark the nearest matching bend on the real layout and are approximate. Cliffs, sea stacks, Norfolk pines, tea-tree scrub, the pit garages and grandstand, and a 3D coastline surround the road; weather, tune and car choices all work as on West Bay. Its lap records are stored separately. The circuit loads the first time you select the event, so West Bay never waits for it.
+
+To rebuild the route from the saved source data run `python3 tools/build-phillip-island.py`. The source file `tools/data/phillip-island-source.json` holds the OSM way, its node elevations and a 100 m terrain grid; the script writes `src/race/island-data.js`.
 
 The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. In solo races, you use lanes 1–2 and the red rival starts alongside you in lanes 3–4. The default **Coastal Sprint** shuffles four styles: quick start, smooth line, late charge, and hard charger. The rival eases off for tight bends, changes lanes to collect its own boosts, and never adjusts its pace based on your lead. A steady run can beat some styles; using both lanes for pickups helps against the faster ones. The HUD shows who leads and by how much. If the rival finishes first, you can still finish for the same Shop payout. Pickups respawn each lap.
 
@@ -58,10 +65,23 @@ The circuit uses mipmapped asphalt grain, faded braking marks and color-coded cu
 | Accelerate | Hold **Space** or **↑**; release to coast | Hold **Accelerate** |
 | Brake | Hold **↓** | Hold **Brake** on touch devices or when auto-throttle is enabled |
 | Change lanes | **← / A** or **→ / D** | **Lane 1** or **Lane 2** |
-| Pause or resume | **P** during a race | **Pause / Resume** |
-| Restart | **Enter** from the finish screen | **Restart** |
+| Pause or resume | **Esc** or **P** during a race | **Pause / Resume** |
+| Restart | **R** while paused, on the grid, or finished; **Enter** from the finish screen | **Restart** |
+| Back to the menu | **Q** or **Backspace** while paused, on the grid, or finished; **Esc** on the grid or finish screen | **Menu** |
 | Skip the track intro | **Esc** | **Skip Intro** |
 | Mute or unmute | — | **♫** in the menu or race HUD |
+
+## Keyboard-only play
+
+| In the menu | Keys |
+| --- | --- |
+| Change tab | **Page Up / Page Down**, **Page Left / Page Right**, **← / →** on the tab row, or **1–8** |
+| Move between controls | **↑ ↓ ← →** jump to the nearest control in that direction; **Tab / Shift+Tab** also work |
+| Activate | **Enter** (also toggles checkboxes and opens dropdowns); **Enter** on Home with nothing focused starts a race |
+| Back out | **Esc** leaves a field, then returns Home; **Space** returns Home from any tab |
+| Sliders and text | **← / →** adjust a slider or move the caret; at the edge of a text field the arrow moves on |
+
+In a solo race, **Esc** pauses and resumes. While paused, **R** restarts and **Q** returns to the menu. In a team duel, **Esc** focuses **Leave** (then **Enter**), or returns to the lobby after the finish.
 
 ## Menus and settings
 
@@ -70,7 +90,7 @@ The circuit uses mipmapped asphalt grain, faded braking marks and color-coded cu
 - **Cars:** rotate supported (tap to view, then **Final Equip**) optional GLB models. The Nissan GT-R GT3 is preview-only. If a model is still loading, starting a race uses the currently equipped car; if a load fails, select the model again to retry.
 - **Shop (Coastal Customs):** view a style or tune against your current setup. Buy with race coins, then **Equip** to use it. Garage GTs support Marina Motors stripes with a door number and the Gold Runner paint; all playable cars support colored nitro flames and one tune at a time. **Test Nitro** previews the flame without changing the car.
 - **Events:** select a solo race to see its live track preview, laps, weather and finish reward. You can pause the preview or go straight to the grid with **Race this event**.
-- **Weather:** preview animated rain or snowfall from the **Marina** or **Lighthouse** camera, and pause the preview if you like. Your selection applies to Coastal Sprint and Nitro Run; Winter Lights Cup always uses Snow without changing that selection. Weather changes visibility, not grip.
+- **Weather:** preview animated rain or snowfall from the **Marina** or **Lighthouse** camera, and pause the preview if you like. Your selection applies to Coastal Sprint, Nitro Run and Phillip Island GP; Winter Lights Cup always uses Snow without changing that selection. Weather changes visibility, not grip.
 - **Settings:** the Driving, Display, and Audio Mix sections let you choose a chase camera, auto-throttle, units, graphics, motion, and separate Master, Engine, and Effects levels. Performance lowers rendering resolution and disables shadows. Reduced motion removes boost zoom, stops automatic preview rotation, and keeps precipitation still and less dense.
 - **Auto-throttle:** off by default. When enabled, press **Space** or **Drive** once to engage it. Braking takes priority. Pausing, changing tabs, or leaving the game window releases the input; press **Drive** again to re-engage.
 
@@ -102,7 +122,7 @@ Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replay
 | [`index.html`](index.html) | Browser entry point, menus, and race HUD markup. |
 | [`server.py`](server.py) | Optional HTTP and team duel server; serves the same entry point. |
 | [`src/game.js`](src/game.js), [`src/audio.js`](src/audio.js) | Race loop, input, camera, and sound. |
-| [`src/race/`](src/race/) | Circuit geometry and scenery, solo rivals, and personal-best replays. |
+| [`src/race/`](src/race/) | West Bay and Phillip Island circuits (geometry, terrain, scenery), solo rivals, and personal-best replays. |
 | [`src/rendering/`](src/rendering/) | Sky, road finishes, lighting, shadows, nitro plumes, rain, and snow. |
 | [`src/cars/`](src/cars/) | Showroom models, Shop catalog and wallet, tuning, and livery rendering. |
 | [`src/online/`](src/online/) | Team lobby client, shared-car controls, and network smoothing. |
@@ -142,3 +162,4 @@ Place a local `map.osm` XML extract with bounds, nodes, and highway ways alongsi
 - **Car Concept** — Eric Chadwick, [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), [CC BY 4.0](assets/models/car-concept-license.md). Used for the Garage paint variants and the rival.
 - **Lotus Elise throttle** — [victormalloy on Freesound](https://freesound.org/people/victormalloy/sounds/113205/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [full sound credits](media/coastal-foley/README.md) for the OpenGameArt sources used in the race mix.
 - **Optional map data** — [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+- **Phillip Island circuit** — route geometry © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)), way 43598473; elevation from the Copernicus GLO-90 digital elevation model via the [Open-Meteo Elevation API](https://open-meteo.com/en/docs/elevation-api) (CC BY 4.0).

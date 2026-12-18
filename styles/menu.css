@@ -236,6 +236,13 @@
   .menu-hero p { display:none; }
   .home-menu .menu-race-actions .track-tour-button { padding:6px; }
 }
+@media (max-height:340px) and (orientation:landscape) {
+  .event-picks .event-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .events-panel .event-card { grid-template-columns:auto minmax(0,1fr); min-height:34px; padding:3px 5px; gap:4px; }
+  .events-panel .event-card>span { width:18px; font-size:12px; }
+  .events-panel .event-card strong { font-size:10px; line-height:1.1; overflow-wrap:anywhere; }
+  .events-panel .event-card>b,.event-picks-label { display:none; }
+}
 @media (max-height:390px) and (orientation:portrait) {
   .home-showcase { min-height:54px; }
   .home-menu .menu-shell:is(.cars-focus,.garage-focus) :is(.car-preview-stage,.garage-preview-stage) { min-height:60px; }
@@ -328,6 +335,7 @@
 .event-showcase { --event-accent:#9ff5da; display:flex; flex-direction:column; min-width:0; }
 .event-showcase[data-feature='nitro'] { --event-accent:#b8caff; }
 .event-showcase[data-feature='winter'] { --event-accent:#ffe0a1; }
+.event-showcase[data-feature='island'] { --event-accent:#9be8c0; }
 .event-stage { min-height:78px; border-color:color-mix(in srgb,var(--event-accent) 34%,transparent); margin:0; }
 .event-stage .weather-preview-caption small { color:var(--event-accent); font-size:clamp(8px,1vw,11px); letter-spacing:.11em; font-weight:900; }
 .event-stage .weather-preview-caption strong { font-size:clamp(26px,4vw,53px); text-shadow:0 3px 14px #0c182a; }
@@ -350,7 +358,8 @@
 @media (max-width:560px) and (orientation:portrait) {
   .events-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
   .event-picks { grid-row:1; }
-  .event-picks .event-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .event-picks .event-list { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .events-panel .event-card strong { font-size:10px; line-height:1.1; overflow-wrap:anywhere; }
   .events-panel .event-card { grid-template-columns:auto minmax(0,1fr); min-height:44px; gap:4px; padding:4px; }
   .events-panel .event-card>span { width:16px; font-size:13px; }
   .events-panel .event-card :is(small,b),.event-picks-label { display:none; }
@@ -996,3 +1005,7 @@
   .duel-panel .duel-entry .duel-card p { display:none; }
   .duel-panel .duel-row { gap:4px; }
 }
+#menuButton[hidden]{display:none}
+@media(max-height:340px) { .menu-hint span:nth-child(n+4) { display:none; } }
+
+body:not(.menu-open) .osm-attribution { opacity:0; }

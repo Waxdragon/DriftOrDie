@@ -6,25 +6,32 @@ const wrap=(value,length)=>((value%length)+length)%length;
 export function createMinimap(button, points, circuit, sectors){
   const canvas=button.querySelector('canvas'),caption=button.querySelector('span');
   const ctx=canvas.getContext('2d');
-  if(!ctx){button.hidden=true;return {draw(){},toggle(){}};}
+  if(!ctx){button.hidden=true;return {draw(){},toggle(){},setTrack(){}};}
   canvas.width=canvas.height=SIZE;
   let overview=false,last=-Infinity,lastCaption='';
-  const path=new Path2D();
-  points.forEach(({x,z},i)=>i?path.lineTo(x,z):path.moveTo(x,z));path.closePath();
-  const stages=[['Starting Straight','#d6efea',0],...sectors.map(([key,title,color])=>[title,color,circuit.sectors[key]])];
-  const segments=stages.map(([,color,from],index)=>{
-    const to=stages[index+1]?.[2]??circuit.length;
-    const stroke=new Path2D();
-    const n=Math.ceil((to-from)/6);
-    for(let i=0;i<=n;i++){
-      const {x,z}=circuit.route.getPoint((from+(to-from)*i/n)/circuit.length);
-      if(i)stroke.lineTo(x,z);else stroke.moveTo(x,z);
-    }
-    return [stroke,color];
-  });
-  const xs=points.map(p=>p.x),zs=points.map(p=>p.z),lowX=Math.min(...xs),lowZ=Math.min(...zs);
-  const w=Math.max(...xs)-lowX,h=Math.max(...zs)-lowZ;
-  const center={x:lowX+w/2,z:lowZ+h/2},overviewScale=(SIZE-37)/Math.max(w,h);
+  let path,stages,segments,center,overviewScale;
+  // Everything that depends on the circuit lives here, so the radar can switch tracks.
+  function setTrack(trackPoints,trackCircuit,trackSectors){
+    points=trackPoints;circuit=trackCircuit;sectors=trackSectors;
+    path=new Path2D();
+    points.forEach(({x,z},i)=>i?path.lineTo(x,z):path.moveTo(x,z));path.closePath();
+    stages=[['Starting Straight','#d6efea',0],...sectors.map(([key,title,color])=>[title,color,circuit.sectors[key]])];
+    segments=stages.map(([,color,from],index)=>{
+      const to=stages[index+1]?.[2]??circuit.length;
+      const stroke=new Path2D();
+      const n=Math.ceil((to-from)/6);
+      for(let i=0;i<=n;i++){
+        const {x,z}=circuit.route.getPoint((from+(to-from)*i/n)/circuit.length);
+        if(i)stroke.lineTo(x,z);else stroke.moveTo(x,z);
+      }
+      return [stroke,color];
+    });
+    const xs=points.map(p=>p.x),zs=points.map(p=>p.z),lowX=Math.min(...xs),lowZ=Math.min(...zs);
+    const w=Math.max(...xs)-lowX,h=Math.max(...zs)-lowZ;
+    center={x:lowX+w/2,z:lowZ+h/2};overviewScale=(SIZE-37)/Math.max(w,h);
+    last=-Infinity;lastCaption='';
+  }
+  setTrack(points,circuit,sectors);
   function toggle(){
     overview=!overview;last=-Infinity;
     button.setAttribute('aria-pressed',String(overview));
@@ -82,5 +89,5 @@ export function createMinimap(button, points, circuit, sectors){
     ctx.fillStyle='#c9e5e9';ctx.fillText('N',northX,northY);
     ctx.restore();
   }
-  return {draw,toggle};
+  return {draw,toggle,setTrack};
 }

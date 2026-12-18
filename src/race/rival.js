@@ -35,10 +35,11 @@ function cornerLoad(distance,start,end){
   return smooth((distance-start+40)/40)*smooth((end+40-distance)/40);
 }
 
-function createSprintRival(length,sectors,laps,profileId){
+// A circuit may bring its own pickups and a list of [from,to,weight] slow zones; West Bay uses the built-in ones.
+function createSprintRival(length,sectors,laps,profileId,layout){
   const {reaction,cruise,corner,plans}=sprintProfiles[profileId];
   const goal=length*laps,{beach,marina,lighthouse}=sectors;
-  const gates=[],pickups=coastalPickups(length,sectors);
+  const gates=[],pickups=layout?.pickups||coastalPickups(length,sectors);
   for(let lap=0;lap<laps;lap++)for(const [index,[at,lane,kind]] of pickups.entries()){
     if(plans[lap%plans.length].includes(pickupIds[index]))gates.push({at:lap*length+at,lane:lane+2,duration:kind==='nitro'?4.2:1.45});
   }
@@ -59,7 +60,8 @@ function createSprintRival(length,sectors,laps,profileId){
       const span=Math.min(car.elapsed-now,1/60),gate=gates[next],distance=car.distance%length;
       if(gate&&gate.at-car.distance<56)car.lane=gate.lane;
       car.boost=unit((now-boostAt)/.32)*unit((boostEnd-now)/.62);
-      const load=Math.max(.45*cornerLoad(distance,beach,marina),.75*cornerLoad(distance,marina,marina+218),cornerLoad(distance,lighthouse,lighthouse+177));
+      const load=layout?Math.max(0,...layout.slow.map(([from,to,weight])=>weight*cornerLoad(distance,from,to)))
+        :Math.max(.45*cornerLoad(distance,beach,marina),.75*cornerLoad(distance,marina,marina+218),cornerLoad(distance,lighthouse,lighthouse+177));
       const target=(cruise-corner*load)*(1+.65*car.boost);
       const previous=car.speed;
       car.speed=Math.max(previous-15*span,Math.min(target,previous+17*(1+.35*car.boost)*span));
@@ -83,8 +85,8 @@ function createSprintRival(length,sectors,laps,profileId){
   return car;
 }
 
-export function createSoloRival(length,sectors,laps,mode,profile){
-  if(mode==='coastal'&&Object.hasOwn(sprintProfiles,profile))return createSprintRival(length,sectors,laps,profile);
+export function createSoloRival(length,sectors,laps,mode,profile,layout){
+  if(mode==='coastal'&&Object.hasOwn(sprintProfiles,profile))return createSprintRival(length,sectors,laps,profile,layout);
   const goal=length*laps,launchDelay=.48,nitro=mode==='nitro';
   const car={distance:0,speed:0,lane:2,elapsed:0,finishTime:null,step};
   function step(dt){

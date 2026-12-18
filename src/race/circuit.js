@@ -1,5 +1,5 @@
 import * as THREE from '../../vendor/three.module.js';
-import {createRoadFinish,ROAD_Y} from '../rendering/race-look.js?v=2';
+import {createRoadFinish,ROAD_Y} from '../rendering/race-look.js?v=island-v1';
 
 export const TRACK_HALF_WIDTH = 23;
 export const TOUR_SECONDS = 4;
@@ -57,8 +57,11 @@ export function sampleCircuit(route, length, distance) {
   const before = (u + 1 - .45 / length) % 1;
   const after = (u + .45 / length) % 1;
   const center = route.getPoint(u);
-  const tangent = route.getPoint(after).sub(route.getPoint(before)).normalize();
-  return {center, tangent, normal:new THREE.Vector3(-tangent.z, 0, tangent.x)};
+  const tangent = route.getPoint(after).sub(route.getPoint(before));
+  tangent.y = 0;tangent.normalize();
+  // Hilly circuits report their climb here; the flat West Bay route always reads zero.
+  const rise = route.getPoint((u + 3 / length) % 1).y - route.getPoint((u + 1 - 3 / length) % 1).y;
+  return {center, tangent, normal:new THREE.Vector3(-tangent.z, 0, tangent.x), slope:rise / 6};
 }
 
 function segmentDistanceSq(px,pz,ax,az,bx,bz){
@@ -161,7 +164,7 @@ export function buildCircuitSurface(parent, circuit) {
   return roadFinish;
 }
 
-function signMaterial(title, subtitle, number, background, accent) {
+export function signMaterial(title, subtitle, number, background, accent) {
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=384;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle=background;ctx.fillRect(0,0,1024,384);
