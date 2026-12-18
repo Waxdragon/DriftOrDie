@@ -594,9 +594,6 @@
 #duel-code { text-transform:uppercase; font-family:ui-monospace,monospace; letter-spacing:.09em; }
 .duel-card button { cursor:pointer; justify-self:start; white-space:nowrap; }
 .duel-card[data-duel-lobby] { border-block:1px solid var(--rule); }
-.duel-seats { list-style:none; padding:0; margin:4px 0; display:grid; gap:5px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-.duel-seats li { border:1px solid var(--rule); border-inline-start:2px solid var(--aqua); color:#d9efff; padding:8px; font-size:12px; }
-.duel-seats [data-duel-peer] { border-inline-start-color:#ed947e; }
 .duel-panel .duel-status { color:#b6c9d6; }
 .duel-hud,.duel-banner { position:absolute; z-index:4; left:50%; transform:translateX(-50%); pointer-events:none; max-width:85%; text-align:center; border:1px solid #c5e5ff77; border-radius:9px; background:#102941ef; }
 .duel-hud { top:2.4%; display:grid; gap:3px; padding:6px 11px; }
@@ -621,8 +618,6 @@
   .duel-card :is(button,input) { min-height:29px; padding:4px 6px; font-size:11px; }
   .duel-heading h2 { font-size:clamp(25px,6.5vmin,43px); }
   .duel-panel :is(p,label) { font-size:11px; margin:1px 0; }
-  .duel-seats { margin:1px 0; }
-  .duel-seats li { padding:4px; }
 }
 @media (max-height:420px) {
   .home-menu .duel-panel { gap:4px; }
@@ -689,10 +684,12 @@
 @media (max-height:415px) and (orientation:landscape) {
   .customs-layout { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
   .customs-stage-controls [data-customs-test] { margin-inline-start:0; }
-  .home-menu .duel-panel.active:has([data-duel-lobby]:not([hidden])) {
-    display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); align-content:start; align-items:start;
+  .home-menu .duel-panel.active {
+    display:grid; grid-template-columns:minmax(0,.63fr) minmax(0,1.37fr); align-content:start; align-items:start;
   }
-  .duel-status { grid-column:1/-1; }
+  .duel-heading { grid-area:1/1; }
+  .duel-status { grid-area:2/1; align-self:start; }
+  .duel-entry,.team-lobby { grid-area:1/2/span 2; }
 }
 @media (max-height:415px) and (orientation:portrait) {
   .duel-heading>div>small,.duel-online article>p { display:none; }
@@ -751,6 +748,17 @@
 /* Race instruments: speed, position and laps have separate columns. */
 .race-hud { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:clamp(4px,1vw,13px); }
 .race-speed-stack { display:grid; justify-content:start; justify-items:start; gap:5px; }
+.race-minimap {
+  grid-row:3; box-sizing:border-box; display:grid; gap:0; width:clamp(94px,17vmin,150px); padding:0; overflow:hidden;
+  border:1px solid #98d7e296; border-top:2px solid #a9f7e3; border-radius:10px; box-shadow:0 5px 16px #04121ca0;
+  background:#0a1d2a; pointer-events:auto; color:#d7fff3; cursor:pointer; touch-action:manipulation;
+}
+.race-minimap[hidden] { display:none; }
+.race-minimap:focus-visible { outline:2px solid #fff1b4; outline-offset:2px; }
+.race-minimap canvas { width:100%; height:auto; aspect-ratio:1; display:block; }
+.race-minimap span { padding:4px 2px; color:#def9f4; border-top:1px solid #72adb144; background:#102736; text-align:center; font:850 clamp(7px,1.15vmin,10px)/1.1 system-ui,sans-serif; letter-spacing:.04em; }
+@media (max-height:420px) and (orientation:landscape) { .race-minimap { width:76px; } .race-minimap span { padding-block:3px; } }
+@media (max-width:360px) { .race-minimap { width:76px; } }
 .race-hud .race-sound-toggle { grid-column:auto; justify-self:start; min-height:28px; background:#102233f0; }
 .race-speed-card,.race-hud .distance-card,.race-standing .duel-hud {
   border:1px solid #a8c9e47a; border-radius:9px; box-shadow:0 5px 16px #050f1c4d;
@@ -866,4 +874,125 @@
   .race-standing .duel-hud small { font-size:7px; }
   .race-standing .duel-hud strong { font-size:10px; }
   .race-message { top:max(108px,22%); }
+}
+
+/* Final Equip: the car on the grid is only the one marked CURRENT. */
+.equip-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.home-menu .garage-heading .current-car-badge { color:var(--acid); font-size:clamp(9px,1vw,11px); letter-spacing:.06em; text-transform:uppercase; }
+.final-equip-button { border:1px solid var(--acid,#d7ff4f); border-radius:8px; background:#d7ff4f; color:#10222f; font:900 clamp(9px,1vw,11px)/1 inherit; letter-spacing:.08em; padding:7px 10px; cursor:pointer; }
+.final-equip-button:disabled { background:transparent; color:#9fb3bf; border-color:#587083; cursor:default; }
+.duel-current-car { margin:6px 0 0; color:var(--aqua); font:800 10px/1.25 ui-monospace,monospace; letter-spacing:.08em; }
+.duel-current-car strong { color:var(--acid); text-transform:uppercase; }
+@media (max-height:520px),(max-width:480px) { .home-menu .garage-heading .current-car-badge { padding:3px 5px; } .final-equip-button { padding:5px 7px; } }
+@media (max-height:420px) { .duel-panel .duel-rules { display:none; } .duel-current-car { margin:0; font-size:9px; } }
+
+/* Coastal Team Duel: two crews, one captain each. Tide is cyan, Flare is pink. */
+.team-0 { --team:#3ee6ff; }
+.team-1 { --team:#ff4fa3; }
+.team-steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.team-steps li { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:8px; align-items:center; padding:6px 9px; border:1px solid var(--rule); border-radius:var(--pit-corner); background:linear-gradient(160deg,#18354f,#0e2033); }
+.team-steps b { grid-row:span 2; font-size:clamp(18px,3vmin,26px); }
+.team-steps strong { color:#effbff; font:850 clamp(11px,1.5vmin,14px)/1.15 system-ui,sans-serif; }
+.team-steps span { color:#a9c1d4; font-size:clamp(9px,1.35vmin,12px); line-height:1.25; }
+.team-callsign { display:flex; align-items:center; gap:8px; color:#a4f4ed; font:800 10px/1 system-ui,sans-serif; letter-spacing:.12em; }
+.team-callsign input { flex:0 1 190px; min-width:0; min-height:34px; padding:4px 9px; border:1px solid var(--rule); border-radius:var(--pit-corner); background:#0a131c; color:#eaf5ff; font:750 13px/1.1 system-ui,sans-serif; }
+.team-format { color:var(--aqua); font:800 11px/1.2 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase; }
+.team-board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.team-column { display:grid; align-content:start; gap:5px; padding:7px; border:1px solid #2c445c; border-top:3px solid var(--team); border-radius:8px; background:linear-gradient(180deg,#10253a,#0c1a29); }
+.team-column.mine { box-shadow:inset 0 0 0 1px var(--team); }
+.team-head { display:flex; align-items:baseline; justify-content:space-between; }
+.team-head strong { color:var(--team); font:950 italic clamp(13px,2.2vmin,19px)/1 system-ui,sans-serif; letter-spacing:.04em; }
+.team-count { color:#9fb8cc; font:800 11px/1 ui-monospace,monospace; }
+.duel-panel .team-car { margin:0; color:#cfe3f3; font:750 11px/1.2 system-ui,sans-serif; }
+.team-seats { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.team-seat { display:flex; align-items:center; gap:7px; min-height:40px; padding:4px 7px; border:1px solid #2b4259; border-radius:7px; background:#12273b; }
+.team-seat.you { border-color:var(--team); background:#163149; }
+.team-seat.open { justify-content:center; border-style:dashed; color:#6f8aa2; font-size:11px; }
+.seat-role { font-size:17px; }
+.seat-body { display:grid; min-width:0; flex:1; }
+.seat-body strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:800 13px/1.15 system-ui,sans-serif; }
+.seat-body small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#8eaac0; font:800 8px/1.2 system-ui,sans-serif; letter-spacing:.07em; }
+.seat-ping { color:#8eaac0; font:700 10px/1 ui-monospace,monospace; }
+.seat-ready { color:#7f98ac; font:900 10px/1 system-ui,sans-serif; letter-spacing:.08em; }
+.team-seat.ready .seat-ready { color:var(--acid); }
+.duel-card .seat-action,.duel-card .team-join { min-height:28px; padding:3px 7px; font-size:10px; letter-spacing:.06em; }
+.duel-card .team-join { justify-self:stretch; border-color:var(--team); color:var(--team); background:#0b1824; }
+.team-recap { display:grid; gap:4px; padding:8px 10px; border:1px solid #d3eb7699; border-radius:8px; background:linear-gradient(160deg,#233a2d,#10222f); }
+.team-recap .recap-title { color:var(--acid); font:950 italic clamp(13px,2.2vmin,18px)/1.1 system-ui,sans-serif; letter-spacing:.04em; }
+.recap-team { display:flex; flex-wrap:wrap; gap:2px 12px; font:700 11px/1.3 system-ui,sans-serif; color:#cfe3f3; }
+.recap-team b { flex-basis:100%; color:var(--team); }
+.duel-panel .recap-mvp { margin:0; color:#efff9b; font:800 12px/1.2 system-ui,sans-serif; }
+
+/* In-race team instruments. */
+.team-hud { position:absolute; z-index:4; left:50%; top:max(64px,9.5%); transform:translateX(-50%); display:grid; gap:3px; width:min(330px,calc(100% - 16px)); pointer-events:none; }
+.team-hud[hidden],.call-pad[hidden],.call-toast[hidden] { display:none; }
+.team-row { display:grid; grid-template-columns:44px auto minmax(0,1fr) 46px; align-items:center; gap:6px; padding:3px 7px; border:1px solid #3a566f; border-inline-start:3px solid var(--team); border-radius:7px; background:#0d1d2cdd; color:#dff0fb; font:800 9px/1 system-ui,sans-serif; }
+.team-row.mine { border-color:var(--team); background:#10283bf0; }
+.team-row b { color:var(--team); letter-spacing:.07em; }
+.team-row .pedals { display:flex; gap:3px; }
+.team-row .pedals i { width:12px; height:12px; border-radius:50%; border:1px solid #58758d; background:#08121c; transition:background .1s,box-shadow .1s; }
+.team-row .pedals i.your-pedal { outline:1px solid #fff; outline-offset:1px; }
+.team-row .pedals i.on { background:var(--team); border-color:#fff; box-shadow:0 0 7px var(--team); }
+.team-row em { font-style:normal; color:#ffb4a4; letter-spacing:.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.team-row.powered em { color:#b7ff9d; }
+.team-row .sync { height:6px; border-radius:3px; background:#08121c; border:1px solid #3a566f; overflow:hidden; }
+.team-row .sync span { display:block; height:100%; width:0; background:linear-gradient(90deg,#8cf5ff,#fff59a); }
+.call-pad { position:absolute; z-index:5; right:6px; top:38%; display:grid; gap:4px; }
+.call-pad button { display:grid; justify-items:center; gap:1px; min-width:50px; padding:5px 5px; border:1px solid #9cbddd72; border-radius:9px; background:#0c1d2de6; color:#ecf7ff; cursor:pointer; font:800 14px/1 system-ui,sans-serif; touch-action:manipulation; }
+.call-pad button small { font-size:7px; letter-spacing:.05em; }
+.call-pad button:active { background:#1d3b4a; border-color:#9df8e6; }
+.call-toast { position:absolute; z-index:5; left:50%; top:max(128px,19%); transform:translateX(-50%); max-width:90%; padding:6px 13px; border:1px solid #d3eb76aa; border-radius:20px; background:#142b3cf2; color:#efff9b; font:900 clamp(11px,2.8vmin,16px)/1.2 system-ui,sans-serif; pointer-events:none; text-align:center; }
+.duel-crew .lane-button { display:none; }
+.drive-panel .lane-button.active { transform:scale(.97); }
+@media (max-width:760px),(max-height:560px) {
+  .team-steps { gap:4px; }
+  .team-steps li { grid-template-columns:auto minmax(0,1fr); padding:4px 6px; column-gap:5px; }
+  .team-steps b { grid-row:auto; font-size:15px; }
+  .team-steps strong { font-size:10px; }
+  .team-steps span { display:none; }
+  .team-callsign { font-size:9px; }
+  .team-callsign input { min-height:30px; }
+  .team-board { gap:5px; }
+  .team-column { padding:5px; }
+  .team-seat { min-height:32px; padding:3px 5px; gap:4px; }
+  .seat-ready { font-size:8px; }
+  .call-pad button small { display:none; }
+  .call-pad button { min-width:38px; padding:6px 4px; }
+  .team-hud { top:max(112px,13%); }
+  .call-toast { top:max(168px,20%); }
+}
+@media (max-height:420px) {
+  .team-steps { display:none; }
+  .team-hud { top:52px; width:min(290px,calc(100% - 210px)); }
+  .team-row { grid-template-columns:38px auto minmax(0,1fr) 30px; gap:4px; padding:2px 5px; }
+  .call-pad { top:42%; right:auto; left:6px; }
+  .call-toast { top:100px; }
+  .team-seat.open { min-height:24px; }
+}
+
+/* Keep hints and primary actions above the roster on compact screens. */
+.duel-panel.active { display:flex; flex-direction:column; }
+.duel-heading { order:0; }
+.duel-panel .duel-status { order:1; margin:0; }
+.duel-entry,.duel-card { order:2; }
+.team-actions { flex-wrap:wrap; padding-bottom:5px; border-bottom:1px solid var(--rule); }
+.team-actions [data-duel-lap-control] { margin-inline-start:auto; white-space:nowrap; }
+.team-actions select { padding:5px 8px; border:1px solid var(--rule); border-radius:var(--pit-corner); background:#0a131c; color:#eaf5ff; font:inherit; }
+.team-username label { flex:none; }
+.team-username input { width:100%; }
+.team-column,.team-seat,.seat-body { min-width:0; }
+.duel-card .team-join { min-width:0; white-space:normal; }
+.duel-crew #brakeButton { display:none; }
+.duel-racing .drive-panel :is(.lane-button,.drive-button,.brake-button) { touch-action:none; }
+@media (max-width:480px) {
+  .seat-ping { display:none; }
+  .team-head strong { font-size:11px; }
+  .duel-card .seat-action { padding:3px 4px; font-size:8px; }
+}
+@media (max-width:360px) and (max-height:520px) {
+  .team-steps { display:none; }
+  .duel-panel .duel-heading h2 { font-size:25px; }
+  .duel-panel .duel-rules { display:none; }
+  .duel-panel .duel-entry .duel-card p { display:none; }
+  .duel-panel .duel-row { gap:4px; }
 }
