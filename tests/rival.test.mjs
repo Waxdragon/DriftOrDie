@@ -6,7 +6,7 @@ import {SPRINT_PROFILES,createSoloRival,createSprintProfilePicker,soloRaceResult
 const {length,sectors}=createCoastalCircuit();
 function runBot(laps,mode,dt=1/60){
   const bot=createSoloRival(length,sectors,laps,mode),usedLanes=new Set([bot.lane]);
-  for(let i=0;i<200/dt&&bot.finishTime===null;i++){
+  for(let i=0;i<300/dt&&bot.finishTime===null;i++){
     bot.step(dt);usedLanes.add(bot.lane);
   }
   return {bot,usedLanes};
@@ -53,7 +53,7 @@ function runSprint(profile,dt){
   const bot=createSoloRival(length,sectors,5,'coastal',profile);
   const lanes=new Set(),laps=[];
   let top=0;
-  while(bot.elapsed<130&&bot.finishTime===null){
+  while(bot.elapsed<240&&bot.finishTime===null){
     const previous=bot.speed;
     bot.step(dt);lanes.add(bot.lane);top=Math.max(top,bot.speed);
     assert.ok(bot.speed-previous<=17*1.35*dt+1e-6,'no instantaneous acceleration');
@@ -72,15 +72,14 @@ function runSprint(profile,dt){
 }
 
 test('sprint styles produce genuine wins and losses at the same stock player pace',()=>{
-  // Approximate times measured through the game with stock throttle held: 94.3 s
-  // in the starting lane, or 86.2 s when switching lanes to collect every pickup.
+  // Stock throttle on the extended loop: ~171 s in the starting lane or ~162 s with every pickup.
   const outcomes=new Set();
   for(const profile of SPRINT_PROFILES){
     const {finishTime,laps}=runSprint(profile,1/60);
     const coarse=runSprint(profile,1/15);
     assert.ok(Math.abs(coarse.finishTime-finishTime)<.15);
-    outcomes.add(soloRaceResult(94.3,finishTime));
-    assert.equal(soloRaceResult(86.2,finishTime),'win');
+    outcomes.add(soloRaceResult(171.4,finishTime));
+    assert.equal(soloRaceResult(162.2,finishTime),'win');
     if(profile==='lateCharge')assert.ok(laps[0]-(finishTime-laps[3])>3,'saves the best pace for the end');
   }
   assert.deepEqual(outcomes,new Set(['win','loss']));
