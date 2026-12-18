@@ -3,7 +3,8 @@ import {createRoadFinish,ROAD_Y} from './race-look.js?v=2';
 
 export const TRACK_HALF_WIDTH = 23;
 export const TOUR_SECONDS = 4;
-export const TOUR_LABELS = ['Beachfront Sweep', 'Marina S-Bends', 'Lighthouse Hairpin', 'Coastal Cup · Starting Grid'];
+export const TOUR_LABELS = ['Beachfront Sweep', 'Marina S-Bends', 'Lighthouse Hairpin', 'Sunset Viaduct', 'Coastal Cup · Starting Grid'];
+export const CIRCUIT_SECTORS = [['beach','Beachfront Sweep','#81e4ca'], ['marina','Marina S-Bends','#66deff'], ['lighthouse','Lighthouse Hairpin','#ffb16b'], ['viaduct','Sunset Viaduct','#ffda82'], ['cliffs','Cliffside Point','#c0abff']];
 const point = (x, z) => new THREE.Vector3(x, 0, z);
 
 export function createCoastalCircuit() {
@@ -37,8 +38,15 @@ export function createCoastalCircuit() {
   bend(-94, -34, -118, -56, -118, -86);
   bend(-118, -116, -94, -138, -64, -138);
   bend(-43, -138, -28, -154, -28, -182);
-  bend(-28, -236, -109, -228, -109, -285);
-  bend(-109, -341, -80, -380, -22, -380);
+  // West extension: a causeway beyond the lighthouse, a broad cliffside turn, then the return to the grid.
+  bend(-28, -234, -78, -268, -135, -268);
+  sectors.viaduct = distance;
+  line(-355, -268);
+  sectors.cliffs = distance;
+  bend(-413, -268, -462, -310, -462, -372);
+  bend(-462, -438, -412, -488, -346, -488);
+  line(-275, -488);
+  bend(-210, -488, -191, -380, -116, -380);
   line(0, -380);
   return {route, length: distance, sectors};
 }
@@ -51,6 +59,32 @@ export function sampleCircuit(route, length, distance) {
   const center = route.getPoint(u);
   const tangent = route.getPoint(after).sub(route.getPoint(before)).normalize();
   return {center, tangent, normal:new THREE.Vector3(-tangent.z, 0, tangent.x)};
+}
+
+function segmentDistanceSq(px,pz,ax,az,bx,bz){
+  const dx=bx-ax,dz=bz-az,len=dx*dx+dz*dz;
+  const t=len?Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/len)):0;
+  return (px-ax-t*dx)**2+(pz-az-t*dz)**2;
+}
+// A footprint is checked against the full closed circuit, not just its nearby placement point.
+export function createCorridorTest(path){
+  return (ax,az,bx,bz,clearance)=>{
+    const minX=Math.min(ax,bx)-clearance,maxX=Math.max(ax,bx)+clearance;
+    const minZ=Math.min(az,bz)-clearance,maxZ=Math.max(az,bz)+clearance;
+    const dx=bx-ax,dz=bz-az,limitSq=clearance*clearance;
+    for(let i=0;i<path.length;i++){
+      const c=path[i],d=path[(i+1)%path.length];
+      if(Math.max(c.x,d.x)<minX||Math.min(c.x,d.x)>maxX||Math.max(c.z,d.z)<minZ||Math.min(c.z,d.z)>maxZ)continue;
+      const sx=d.x-c.x,sz=d.z-c.z,det=dx*sz-dz*sx;
+      if(Math.abs(det)>1e-9){
+        const x=c.x-ax,z=c.z-az,t=(x*sz-z*sx)/det,u=(x*dz-z*dx)/det;
+        if(t>=0&&t<=1&&u>=0&&u<=1)return true;
+      }
+      if(Math.min(segmentDistanceSq(ax,az,c.x,c.z,d.x,d.z),segmentDistanceSq(bx,bz,c.x,c.z,d.x,d.z),
+        segmentDistanceSq(c.x,c.z,ax,az,bx,bz),segmentDistanceSq(d.x,d.z,ax,az,bx,bz))<=limitSq)return true;
+    }
+    return false;
+  };
 }
 
 const solid = (color, roughness=1) => new THREE.MeshStandardMaterial({color,roughness});
@@ -87,15 +121,17 @@ export function buildCircuitSurface(parent, circuit) {
     }
   }
   const roadFinish=createRoadFinish(),edge=solid('#f4e9d0'),dash=solid('#d4d7d8');
-  const red=solid('#d63842'),cream=solid('#fff1d6'),teal=solid('#168b83'),navy=solid('#293d59');
+  const red=solid('#d63842'),cream=solid('#fff1d6'),teal=solid('#168b83'),navy=solid('#293d59'),gold=solid('#d49e56'),violet=solid('#7a62a0');
   strip(roadFinish.road,0,length,0,TRACK_HALF_WIDTH*2,ROAD_Y);
   for(const side of [-1,1]){
     strip(edge,0,length,side*21.8,.25,-.105);
     for(let i=0,d=0;d<length;d+=4.5,i++){
       const marina=d>=sectors.marina-10&&d<sectors.marina+180;
-      strip(i%2?cream:marina?teal:red,d,Math.min(d+4.5,length),side*22.55,1.65,-.09);
+      const west=d>=sectors.viaduct&&d<sectors.cliffs+218;
+      strip(i%2?cream:marina?teal:west?(d<sectors.cliffs?gold:violet):red,d,Math.min(d+4.5,length),side*22.55,1.65,-.09);
     }
     strip(navy,sectors.beach-18,sectors.marina+155,side*24.5,2.5,-.17);
+    strip(navy,sectors.viaduct+45,sectors.cliffs+24,side*23.8,2.3,-.14);
   }
   for(const offset of [-9.2,0,9.2]){
     for(let d=8;d<length-8;d+=15)strip(dash,d,d+6,offset,.18,-.115);
@@ -104,7 +140,7 @@ export function buildCircuitSurface(parent, circuit) {
     strip((row+col)%2?cream:navy,row*1.6,(row+1)*1.6,(col-10.5)*1.94,1.94,-.1);
   // Braking references just before the lighthouse turn, outside the painted edge.
   const brakePaint=solid('#ffd170');
-  for(const d of [sectors.lighthouse-36,sectors.lighthouse-21,sectors.lighthouse-10])
+  for(const d of [sectors.lighthouse-36,sectors.lighthouse-21,sectors.lighthouse-10,sectors.cliffs-36,sectors.cliffs-21,sectors.cliffs-10])
     for(const side of [-1,1])strip(brakePaint,d,d+1.2,side*22.45,1,-.07);
   const rubber=new THREE.MeshBasicMaterial({color:'#171c24',transparent:true,vertexColors:true,depthWrite:false});
   rubber.name='Braking rubber';
@@ -154,7 +190,11 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
       diffuseColor.rgb *= .91+.16*patches+.045*flecks;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.77,.83),shoreFrost*(.36+.48*smoothstep(-.55,.65,patches+flecks*.18)));`);
   };
-  horizontal(parent,turf,455,540,0,-.22,-210);
+  horizontal(parent,turf,431,570,11.5,-.22,-230);
+  // A real gap in the ground gives the west bridge water beneath its deck.
+  horizontal(parent,turf,156,340,-438,-.22,-374);
+  horizontal(parent,turf,156,214,-282,-.22,-430);
+  horizontal(parent,turf,156,104,-282,-.22,-152);
   horizontal(parent,sand,36,570,212,-.215,-210);
   const sea=new THREE.ShaderMaterial({fog:true,
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
@@ -180,6 +220,7 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
       }`
   });
   horizontal(parent,sea,1000,1300,730,-.255,-200);
+  horizontal(parent,sea,690,780,-526,-3.9,-355);
   horizontal(parent,foam,.8,570,230,-.246,-210);
   for(const z of [-292,-240,-188]){
     block(parent,wood,30,.4,5,240,.3,z);
@@ -211,6 +252,8 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
     [sectors.beach-23,-1,'COASTAL CUP','01    /    BEACHFRONT SWEEP','01','#192647','#fff273'],
     [sectors.marina+5,-1,'MARINA MOTORS','02    /    LEFT–RIGHT S-BENDS','02','#102942','#61f3dd'],
     [sectors.lighthouse-10,1,'LIGHTHOUSE POINT','03    /    BRAKE FOR HAIRPIN','03','#431a37','#ffd170'],
+    [sectors.viaduct+28,1,'SUNSET VIADUCT','04    /    WEST BAY CAUSEWAY','04','#13333d','#ffd887'],
+    [sectors.cliffs+80,-1,'CLIFFSIDE POINT','05    /    SKYLINE RETURN','05','#2a2845','#c6baff'],
   ]){
     const group=new THREE.Group();group.name=title;
     for(const x of [-5,5])block(group,steel,.55,9,.55,x,4.5,0);
@@ -273,10 +316,13 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
   for(const x of [-12,12])block(stand,steel,.4,6.2,.4,x,3.1,-7.2);
   place(stand,46,1,43,16,-Math.PI/2);
 
+  buildWestBay(props,circuit,overlaps,place,{steel,glass,paint,wood});
+
   const duneGeometry=new THREE.IcosahedronGeometry(1,1);
   const duneMats=[solid('#a4a97c'),solid('#789475'),solid('#8e9975'),solid('#baa37b')];
   for(let i=0;i<38;i++){
     const d=32+(i*83)%Math.floor(length-70),side=i%3===0?-1:1;
+    if(d>sectors.viaduct+43&&d<sectors.cliffs+32)continue;
     const mound=new THREE.Mesh(duneGeometry,duneMats[i%4]);
     const group=new THREE.Group();group.name='Low coastal dune';
     const size=5+(i%5)*2;
@@ -316,18 +362,152 @@ export function buildCircuitScenery(parent, circuit, overlaps) {
   return props;
 }
 
-export function tourView(circuit, elapsed) {
-  const {route,length,sectors}=circuit;
-  if(elapsed>=3.25){
-    const t=Math.min(1,(elapsed-3.25)/(TOUR_SECONDS-3.25));
-    return {position:point(-24+11.3*t,-390+5.4*t).setY(8-3*t),target:point(12,-384.6).setY(1.5),shot:3};
+// Batch static fixture boxes by material so adding detail does not add one draw call per lamp or cable.
+function batchBoxes(group){
+  const byMaterial=new Map();
+  for(const mesh of [...group.children]){
+    if(!mesh.isMesh||mesh.geometry!==plank)continue;
+    mesh.updateMatrix();
+    if(!byMaterial.has(mesh.material))byMaterial.set(mesh.material,[]);
+    byMaterial.get(mesh.material).push(mesh.matrix.clone());
+    group.remove(mesh);
   }
-  const shot=Math.min(2,Math.floor(Math.max(0,elapsed)*3/3.25));
-  const t=Math.min(1,Math.max(0,elapsed*3/3.25-shot));
+  for(const [material,matrices] of byMaterial){
+    const batch=new THREE.InstancedMesh(plank,material,matrices.length);
+    matrices.forEach((matrix,i)=>batch.setMatrixAt(i,matrix));
+    batch.instanceMatrix.needsUpdate=true;batch.receiveShadow=true;group.add(batch);
+  }
+}
+
+function buildWestBay(parent,{route,length,sectors},overlaps,place,{steel,glass,paint,wood}){
+  const bronze=solid('#b87945',.55),slate=solid('#3a5867'),window=lit('#5ddacb'),lamp=lit('#fff3b3'),buoyRed=solid('#ee6954');
+  const bridge=new THREE.Group();bridge.name='Sunset Viaduct';parent.add(bridge);
+  const at=(d,offset,y)=>{
+    const {center,normal}=sampleCircuit(route,length,sectors.viaduct+d);
+    return center.addScaledVector(normal,offset).setY(y);
+  };
+  function beam(group,material,a,b,thickness){
+    const midpoint=a.clone().lerp(b,.5),dir=b.clone().sub(a);
+    const mesh=block(group,material,thickness,dir.length(),thickness,midpoint.x,midpoint.y,midpoint.z);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  }
+  // Raised deck structure is below the asphalt. Rails, towers and stays are outside the corridor.
+  const deck=at(138,0,-1.45);
+  block(bridge,steel,168,2.45,47,deck.x,deck.y,deck.z);
+  for(const d of [78,138,198]){
+    const pier=at(d,0,-4.35);
+    for(const side of [-1,1])block(bridge,slate,6.5,8,5,pier.x,pier.y,pier.z+side*16);
+  }
+  for(const side of [-1,1]){
+    for(let d=60;d<=214;d+=7){
+      const p=at(d,side*25.5,1.2);
+      if(overlaps(p.x,p.z,p.x,p.z,TRACK_HALF_WIDTH+1))continue;
+      block(bridge,slate,.8,2.7,.66,p.x,p.y,p.z);
+      block(bridge,glass,.95,.20,.74,p.x,2.42,p.z);
+      if(d<214){
+        beam(bridge,bronze,at(d,side*25.5,1.4),at(d+7,side*25.5,1.4),.22);
+        beam(bridge,steel,at(d,side*25.5,.45),at(d+7,side*25.5,.45),.32);
+      }
+    }
+    for(const d of [102,176]){
+      const base=at(d,side*31.8,0);
+      if(overlaps(base.x,base.z,base.x,base.z,TRACK_HALF_WIDTH+4))continue;
+      block(bridge,slate,4.5,7,4.7,base.x,-1.8,base.z);
+      block(bridge,steel,3.2,26,2.7,base.x,12,base.z);
+      block(bridge,bronze,3.8,1.2,3.1,base.x,25.4,base.z);
+      block(bridge,lamp,.9,20,.3,base.x,13.7,base.z-side*1.38);
+      block(bridge,glass,2.05,1.65,2,base.x,26.8,base.z);
+      for(const direction of [-1,1])for(let stay=1;stay<=4;stay++){
+        beam(bridge,bronze,at(d,side*30.6,15.8+stay*2.0),at(d+direction*(5.5+stay*8),side*25.5,2.2),.19);
+      }
+    }
+    for(const d of [51,134,219]){
+      const p=at(d,side*29.5,0);
+      if(overlaps(p.x,p.z,p.x,p.z,TRACK_HALF_WIDTH+2))continue;
+      block(bridge,steel,.55,8.1,.55,p.x,4,p.z);
+      block(bridge,slate,.8,.18,3,p.x,7.93,p.z-side*1.1);
+      block(bridge,window,.66,.24,1.8,p.x,7.75,p.z-side*1.15);
+    }
+  }
+  batchBoxes(bridge);
+
+  const bluff=new THREE.Group();bluff.name='West Bay cliffs';
+  const rockShape=new THREE.IcosahedronGeometry(1,1);
+  for(const [material,index] of ['#67717b','#8b776d','#a48c73'].map((color,i)=>[solid(color),i])){
+    const rocks=new THREE.InstancedMesh(rockShape,material,15);
+    const temp=new THREE.Object3D();let count=0;
+    for(let i=0;i<15;i++){
+      const d=sectors.cliffs+3+i*18+index*5;
+      const {center,normal}=sampleCircuit(route,length,d);
+      const radius=5+(i*7+index)%12;
+      const p=center.addScaledVector(normal,-(37+radius+index*6));
+      if(overlaps(p.x,p.z,p.x,p.z,TRACK_HALF_WIDTH+radius+2))continue;
+      temp.position.set(p.x,-2+(i%3)*1.2,p.z);
+      temp.rotation.y=i*1.97;temp.scale.set(radius,4.2+(i*11+index)%11,radius*.83);temp.updateMatrix();
+      rocks.setMatrixAt(count++,temp.matrix);
+    }
+    rocks.count=count;rocks.instanceMatrix.needsUpdate=true;bluff.add(rocks);
+  }
+  parent.add(bluff);
+
+  const observatory=new THREE.Group();observatory.name='West Bay Observatory';
+  const round=(rTop,rBottom,height,y,material)=>{
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,24),material);mesh.position.y=y;observatory.add(mesh);
+  };
+  round(12,14,5,0,slate);round(11,12.5,1.2,3.1,bronze);round(9.6,9.6,5.2,6.2,steel);
+  round(9.7,9.7,2.6,7,window);round(11.2,11.2,.65,9.1,paint);
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12;
+    block(observatory,steel,.54,4.2,.54,Math.cos(a)*9.7,7,Math.sin(a)*9.7);
+  }
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(9.6,28,12,0,Math.PI*2,0,Math.PI/2),bronze);
+  dome.scale.y=.57;dome.position.y=9.42;observatory.add(dome);
+  block(observatory,steel,.4,5,.4,0,16.8,0);block(observatory,lamp,.63,.52,.63,0,19.45,0);
+  batchBoxes(observatory);place(observatory,sectors.cliffs+143,-1,43,14);
+
+  const rotors=[];
+  const towerGeometry=new THREE.CylinderGeometry(.39,1.35,22,12);
+  for(const [advance,offset] of [[175,43],[224,51],[271,48]]){
+    const turbine=new THREE.Group();turbine.name='Cliffside wind turbine';
+    const tower=new THREE.Mesh(towerGeometry,paint);tower.position.y=11.2;turbine.add(tower);
+    block(turbine,slate,7,1.7,7,0,.2,0);block(turbine,paint,2.65,1.6,2.3,0,22.4,0);
+    const rotor=new THREE.Group();rotor.position.set(0,22.5,1.4);turbine.add(rotor);
+    const hub=new THREE.Mesh(new THREE.SphereGeometry(.92,12,8),steel);rotor.add(hub);
+    for(let i=0;i<3;i++){
+      const blade=new THREE.Group();blade.rotation.z=i*Math.PI*2/3;
+      block(blade,paint,1.25,9.3,.3,0,5.3,0).rotation.z=-.08;
+      block(blade,bronze,.62,2.1,.3,.34,10.6,0).rotation.z=-.08;
+      rotor.add(blade);
+    }
+    if(place(turbine,sectors.cliffs+advance,-1,offset,13,.4))rotors.push(rotor);
+  }
+  parent.userData.animate=dt=>{for(let i=0;i<rotors.length;i++)rotors[i].rotation.z+=dt*(.57+i*.16);};
+
+  const waterfront=new THREE.Group();waterfront.name='West Bay boardwalk';
+  block(waterfront,wood,22,1,7,0,-.8,0);
+  for(const x of [-10,-5,0,5,10])for(const z of [-2.7,2.7])block(waterfront,bronze,.42,5.2,.42,x,-2.8,z);
+  for(const x of [-8,0,8]){
+    block(waterfront,steel,.26,3,.26,x,1.2,-2.9);block(waterfront,lamp,.8,.34,.8,x,2.9,-2.9);
+  }
+  block(waterfront,slate,6,3.1,4.2,6,1.25,0);block(waterfront,window,4.7,1.68,.12,6,1.65,2.14);
+  block(waterfront,buoyRed,6.4,.37,4.9,6,2.97,0);
+  batchBoxes(waterfront);place(waterfront,sectors.viaduct+98,1,33,12);
+}
+
+export function tourView(circuit, elapsed, still=false) {
+  const {route,length,sectors}=circuit;
+  const cuts=[0,1,2.1,2.95,3.58,TOUR_SECONDS];
+  if(elapsed>=cuts[4]){
+    const t=still?.25:Math.min(1,(elapsed-cuts[4])/(TOUR_SECONDS-cuts[4]));
+    return {position:point(-24+11.3*t,-390+5.4*t).setY(8-3*t),target:point(12,-384.6).setY(1.5),shot:4};
+  }
+  const shot=cuts.findIndex((end,index)=>index>0&&elapsed<end)-1;
+  const t=still?.25:Math.max(0,(elapsed-cuts[shot])/(cuts[shot+1]-cuts[shot]));
   const views=[
     [sectors.beach-12,35,30,25,80],
     [sectors.marina-38,36,36,-43,67],
     [sectors.lighthouse-27,42,27,32,78],
+    [sectors.viaduct+24,54,24,-32,94],
   ];
   const [from,travel,height,offset,ahead]=views[shot];
   const d=from+travel*t;
