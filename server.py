@@ -42,10 +42,18 @@ LOOK_LIVERY = dict(base={'ocean', 'sunset', 'emerald', 'tangerine', 'violet', 'p
                    stripe={'ivory', 'gold', 'black', 'red', 'aqua', 'white'},
                    style={'twin', 'center', 'split', 'checker', 'fade', 'plain'})
 DEFAULT_LOOK = dict(car='red', paint='factory', number=27, flame='blue', rims='stock', livery=None)
-FILES = set('index.html style.css menu.css game.js settings.js audio.js circuit.js showroom.js '
-            'shop.js customs-paint.js multiplayer.js rival.js ghost.js duel-sync.js race-look.js minimap.js precipitation.js README.md map.osm '
-            'lamborghini_aventador_sv_police_dubai.glb ferrari_288_gto.glb 2020_ferrari_roma.glb '
-            'lb-works_ferrari_f40_-__free.glb nissan_r35_gt3_from_gran_turismo.glb'.split())
+PUBLIC_FILES = frozenset(map(Path, '''
+    index.html README.md map.osm
+    styles/style.css styles/menu.css
+    src/game.js src/audio.js
+    src/cars/showroom.js src/cars/shop.js src/cars/customs-paint.js
+    src/online/multiplayer.js src/online/duel-sync.js
+    src/race/circuit.js src/race/rival.js src/race/ghost.js
+    src/rendering/race-look.js src/rendering/precipitation.js
+    src/ui/minimap.js src/ui/settings.js
+    lamborghini_aventador_sv_police_dubai.glb ferrari_288_gto.glb 2020_ferrari_roma.glb
+    lb-works_ferrari_f40_-__free.glb nissan_r35_gt3_from_gran_turismo.glb
+'''.split()))
 
 
 class DuelError(Exception):
@@ -418,7 +426,7 @@ class GameHandler(SimpleHTTPRequestHandler):
         target = Path(self.translate_path(self.path)).resolve()
         if (target == self.archive
                 or target == self.root and (self.root / 'index.html').resolve() == self.root / 'index.html'
-                or target.parent == self.root and target.name in FILES
+                or target.is_relative_to(self.root) and target.relative_to(self.root) in PUBLIC_FILES
                 or any(self.root / folder in target.parents for folder in ('assets', 'media', 'vendor'))):
             return super().send_head()
         self.send_error(404, 'Not found')

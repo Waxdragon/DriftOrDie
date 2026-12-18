@@ -94,27 +94,22 @@ Garage and Cars play a distinct recorded rev for each car. **Rev Engine** replay
 | **Three.js r165 + WebGL 2** | Real-time 3D scene, lighting, shadows, chase cameras, weather, and rotating car previews. The included `GLTFLoader` reads glTF 2.0 binary models (`.glb`). |
 | **Web Audio API** | Local WAV/MP3 playback, synthesized fallback sounds, and volume mixing. |
 | **Web Storage API (`localStorage`)** | Browser-local preferences, mute state, lap records, and Shop wallet/loadout. No server-side storage. |
-| **Python 3.10+** | Optional 1v1 lobby and race server; standard library only. |
+| **Python 3.10+** | Optional online lobby and race server; standard library only. |
 | **NumPy, SciPy, FFmpeg** | Optional offline foley asset generation, not required to play. |
 
 | Path | Responsibility |
 | --- | --- |
-| [`index.html`](index.html), [`style.css`](style.css), [`menu.css`](menu.css) | Entry point, startup/error screen, menus, HUD, and responsive layout. |
-| [`multiplayer.js`](multiplayer.js), [`server.py`](server.py) | Private two-seat invites, synchronized countdown, rival snapshots, results, and rematches. |
-| [`game.js`](game.js) | Race loop, input, vehicles, pickups, HUD, chase camera, weather, and optional OSM import. |
-| [`minimap.js`](minimap.js) | Heading-up race radar, checkered grid marker, live car positions, and full circuit view. |
-| [`rival.js`](rival.js) | Independent solo rival pace, lane choices, and finish timing. |
-| [`ghost.js`](ghost.js) | Local personal-best recording, interpolation, and replay timing. |
-| [`duel-sync.js`](duel-sync.js) | Timestamped sample buffering and interpolation for the other driver in online duels. |
-| [`circuit.js`](circuit.js) | Closed route built from straight and cubic Bézier segments, distance-based sampling, road and scenery meshes, and tour cameras. The road and cars use the same route. |
-| [`race-look.js`](race-look.js) | Procedural sky and road finishes, close-range lighting and shadows, and feathered nitro plumes. |
-| [`precipitation.js`](precipitation.js) | GPU-animated wind-driven rain and drifting snow for the course cameras and races. |
-| [`shop.js`](shop.js), [`customs-paint.js`](customs-paint.js) | Shop catalog, local wallet, equipment selection, and Garage GT livery rendering. |
-| [`showroom.js`](showroom.js) | Optional model catalog, orientation and framing, and geometry batching for compatible meshes. |
-| [`settings.js`](settings.js), [`audio.js`](audio.js) | Preference storage and controls; sound loading, mixing, and synthesis. |
-| [`vendor/`](vendor/), [`assets/models/`](assets/models/), [`media/`](media/) | Local Three.js runtime, bundled vehicle, menu artwork, tour video, and audio. |
-| [`tools/build-coastal-foley.py`](tools/build-coastal-foley.py), [`tools/coastal-foley-sources.json`](tools/coastal-foley-sources.json) | Offline race sound-pack generator and source manifest. |
-| [`tools/build-showroom-revs.py`](tools/build-showroom-revs.py), [`tools/showroom-rev-sources.json`](tools/showroom-rev-sources.json) | Offline menu-rev builder and source attributions. |
+| [`index.html`](index.html) | Browser entry point, menus, and race HUD markup. |
+| [`server.py`](server.py) | Optional HTTP and team duel server; serves the same entry point. |
+| [`src/game.js`](src/game.js), [`src/audio.js`](src/audio.js) | Race loop, input, camera, and sound. |
+| [`src/race/`](src/race/) | Circuit geometry and scenery, solo rivals, and personal-best replays. |
+| [`src/rendering/`](src/rendering/) | Sky, road finishes, lighting, shadows, nitro plumes, rain, and snow. |
+| [`src/cars/`](src/cars/) | Showroom models, Shop catalog and wallet, tuning, and livery rendering. |
+| [`src/online/`](src/online/) | Team lobby client, shared-car controls, and network smoothing. |
+| [`src/ui/`](src/ui/) | Settings and race minimap. |
+| [`styles/`](styles/) | Menu and race HUD styles, including responsive layouts. |
+| [`assets/models/`](assets/models/), [`media/`](media/), [`vendor/`](vendor/) | Bundled car, artwork/video/audio, and vendored Three.js. |
+| [`tests/`](tests/), [`tools/`](tools/) | Regression tests and offline audio generation scripts with source manifests. |
 
 ## Optional assets
 

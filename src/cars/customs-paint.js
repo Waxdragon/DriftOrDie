@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.module.js';
+import * as THREE from '../../vendor/three.module.js';
 
 const paintColors={gold:['#e8b547','#161b24']};
 // Livery Studio choices. Ids are stored in saves and relayed in duels; keep server.py in step.

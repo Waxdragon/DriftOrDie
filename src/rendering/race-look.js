@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.module.js';
+import * as THREE from '../../vendor/three.module.js';
 
 export const ROAD_Y=-.14;
 const lightDirection=new THREE.Vector3(.80,.29,-.57).normalize();

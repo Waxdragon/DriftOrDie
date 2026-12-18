@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {GHOST_LIMIT,createGhostStore,createGhostRecorder,sampleGhost,formatGhostTime} from '../ghost.js';
+import {GHOST_LIMIT,createGhostStore,createGhostRecorder,sampleGhost,formatGhostTime} from '../src/race/ghost.js';
 
 const run=(time,lane=1)=>[[0,0,lane],[time/2,.45,1-lane],[time,1,lane]];
 

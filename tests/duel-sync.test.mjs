@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CAR_LENGTH,CAR_WIDTH,DUEL_DELAY_MS,DUEL_EXTRAPOLATE_MS,DUEL_ROAD_LIMIT,DUEL_SAMPLE_LIMIT,GRID_X,SYNC_FILL_SECONDS,addPeerSample,advanceDuelPose,carPowered,completedDuelLaps,estimateDuelClock,nearbyDuelDistance,peerPose,resolveContact,steerCar,stepSync,visibleRivalOffset} from '../duel-sync.js';
+import {CAR_LENGTH,CAR_WIDTH,DUEL_DELAY_MS,DUEL_EXTRAPOLATE_MS,DUEL_ROAD_LIMIT,DUEL_SAMPLE_LIMIT,GRID_X,SYNC_FILL_SECONDS,addPeerSample,advanceDuelPose,carPowered,completedDuelLaps,estimateDuelClock,nearbyDuelDistance,peerPose,resolveContact,steerCar,stepSync,visibleRivalOffset} from '../src/online/duel-sync.js';
 
 const length=1000;
 

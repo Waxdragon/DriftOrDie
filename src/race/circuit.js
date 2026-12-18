@@ -1,5 +1,5 @@
-import * as THREE from './vendor/three.module.js';
-import {createRoadFinish,ROAD_Y} from './race-look.js?v=2';
+import * as THREE from '../../vendor/three.module.js';
+import {createRoadFinish,ROAD_Y} from '../rendering/race-look.js?v=2';
 
 export const TRACK_HALF_WIDTH = 23;
 export const TOUR_SECONDS = 4;

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
-  <link rel="stylesheet" href="style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="menu.css?v=west-bay-v1" />
+  <link rel="stylesheet" href="./styles/style.css?v=coastal-festival-v98" />
+  <link rel="stylesheet" href="./styles/menu.css?v=west-bay-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -279,7 +279,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./game.js?v=west-bay-v1').catch(error => {
+      import('./src/game.js?v=west-bay-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'

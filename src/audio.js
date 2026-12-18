@@ -1,6 +1,6 @@
 // Optional local foley samples with a synthesized fallback. No playback before a user gesture.
-const foleyRoot=new URL('./media/coastal-foley/4-real-plus-code-mix/',import.meta.url);
-const revRoot=new URL('./media/coastal-foley/menu/',import.meta.url);
+const foleyRoot=new URL('../media/coastal-foley/4-real-plus-code-mix/',import.meta.url);
+const revRoot=new URL('../media/coastal-foley/menu/',import.meta.url);
 // Filename, fallback pitch, fallback filter scale, fallback duration scale.
 const revs={
   blue:['lotus-throttle',1,1,1],red:['sunset-gt',.76,.80,1.24],green:['emerald-gt',.90,.88,1.08],

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
-import {CIRCUIT_SECTORS,TRACK_HALF_WIDTH,TOUR_LABELS,buildCircuitScenery,createCoastalCircuit,createCorridorTest,sampleCircuit,tourView} from '../circuit.js';
-import {ROAD_Y} from '../race-look.js';
+import {CIRCUIT_SECTORS,TRACK_HALF_WIDTH,TOUR_LABELS,buildCircuitScenery,createCoastalCircuit,createCorridorTest,sampleCircuit,tourView} from '../src/race/circuit.js';
+import {ROAD_Y} from '../src/rendering/race-look.js';
 
 const circuit=createCoastalCircuit();
 const points=Array.from({length:1024},(_,i)=>circuit.route.getPoint(i/1024));

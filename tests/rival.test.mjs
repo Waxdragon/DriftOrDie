@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createCoastalCircuit} from '../circuit.js';
-import {SPRINT_PROFILES,createSoloRival,createSprintProfilePicker,soloRaceResult} from '../rival.js';
+import {createCoastalCircuit} from '../src/race/circuit.js';
+import {SPRINT_PROFILES,createSoloRival,createSprintProfilePicker,soloRaceResult} from '../src/race/rival.js';
 
 const {length,sectors}=createCoastalCircuit();
 function runBot(laps,mode,dt=1/60){

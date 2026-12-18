@@ -1,18 +1,18 @@
-import * as THREE from './vendor/three.module.js';
-import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
-import { TRACK_HALF_WIDTH, TOUR_SECONDS, TOUR_LABELS, CIRCUIT_SECTORS, createCoastalCircuit, createCorridorTest, sampleCircuit, buildCircuitSurface, buildCircuitScenery, tourView } from './circuit.js?v=west-bay-v1';
-import {createMinimap} from './minimap.js?v=west-bay-v1';
-import {createPrecipitation} from './precipitation.js?v=1';
-import {createContactShadow,createJet,createRaceLighting} from './race-look.js?v=ghost-shadow-v1';
-import { buildShowroomModel, frameTurntable, showroomCars } from './showroom.js?v=showroom-zoom-v99';
+import * as THREE from '../vendor/three.module.js';
+import { GLTFLoader } from '../vendor/examples/jsm/loaders/GLTFLoader.js';
+import { TRACK_HALF_WIDTH, TOUR_SECONDS, TOUR_LABELS, CIRCUIT_SECTORS, createCoastalCircuit, createCorridorTest, sampleCircuit, buildCircuitSurface, buildCircuitScenery, tourView } from './race/circuit.js?v=west-bay-v1';
+import {createMinimap} from './ui/minimap.js?v=west-bay-v1';
+import {createPrecipitation} from './rendering/precipitation.js?v=1';
+import {createContactShadow,createJet,createRaceLighting} from './rendering/race-look.js?v=ghost-shadow-v1';
+import { buildShowroomModel, frameTurntable, showroomCars } from './cars/showroom.js?v=showroom-zoom-v99';
 
 import {createRaceAudio} from './audio.js?v=showroom-revs-v1';
-import {bindSettings,loadSettings} from './settings.js?v=1';
-import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tuneFor} from './shop.js?v=studio-v1';
-import {applyCustomsPaint} from './customs-paint.js?v=studio-v1';
-import {bindDuel,duelResults} from './multiplayer.js?v=west-bay-v1';
-import {DUEL_DELAY_MS,DUEL_ROAD_LIMIT,GRID_X,SYNC_BOOST_MS,addPeerSample,advanceDuelPose,carPowered,completedDuelLaps,nearbyDuelDistance,peerPose,resolveContact,steerCar,stepSync,visibleRivalOffset} from './duel-sync.js?v=west-bay-v1';
-import {coastalPickups,createSoloRival,createSprintProfilePicker,soloRaceResult} from './rival.js?v=sprint-v1';
+import {bindSettings,loadSettings} from './ui/settings.js?v=1';
+import {awardCustomsCoins,bindCustoms,flames,loadCustoms,outfitFor,rewardFor,tuneFor} from './cars/shop.js?v=studio-v1';
+import {applyCustomsPaint} from './cars/customs-paint.js?v=studio-v1';
+import {bindDuel,duelResults} from './online/multiplayer.js?v=west-bay-v1';
+import {DUEL_DELAY_MS,DUEL_ROAD_LIMIT,GRID_X,SYNC_BOOST_MS,addPeerSample,advanceDuelPose,carPowered,completedDuelLaps,nearbyDuelDistance,peerPose,resolveContact,steerCar,stepSync,visibleRivalOffset} from './online/duel-sync.js?v=west-bay-v1';
+import {coastalPickups,createSoloRival,createSprintProfilePicker,soloRaceResult} from './race/rival.js?v=sprint-v1';
 
 const frame=document.querySelector('.game-frame');
 const byId=id=>document.getElementById(id);
@@ -1677,7 +1677,7 @@ gameStatus.hidden=true;
 requestAnimationFrame(frameLoop);
 
 // Keep the replay module optional so the main menu and racing never wait for it.
-import('./ghost.js?v=west-bay-v1').then(module=>{
+import('./race/ghost.js?v=west-bay-v1').then(module=>{
   replayModule=module;replayStore=module.createGhostStore();
 }).catch(error=>{
   replayUnavailable=true;console.warn('Personal-best replay unavailable:',error);

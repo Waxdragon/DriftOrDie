@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.module.js';
+import * as THREE from '../../vendor/three.module.js';
 
 const profiles={
   rain:{count:2600,span:144,height:76,fall:33,wind:9.5},

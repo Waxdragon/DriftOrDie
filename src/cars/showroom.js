@@ -1,5 +1,5 @@
-import * as THREE from './vendor/three.module.js';
-import { mergeGeometries } from './vendor/examples/jsm/utils/BufferGeometryUtils.js';
+import * as THREE from '../../vendor/three.module.js';
+import { mergeGeometries } from '../../vendor/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Track poses and the chase camera agree on local -Z as forward. GLB exports do not.
 export const showroomCars = {

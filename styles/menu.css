@@ -98,7 +98,7 @@
   border:1px solid var(--rule); border-radius:12px;
   background:linear-gradient(90deg,#07192df2 0%,#0b233bd9 48%,#0e28445e),
              linear-gradient(0deg,#09192c 0%,transparent 65%),
-             url('./media/coastal-menu.webp') 61% center / cover no-repeat #122c46;
+             url('../media/coastal-menu.webp') 61% center / cover no-repeat #122c46;
 }
 .menu-badge { max-width:100%; border-radius:4px; background:#091727; color:var(--aqua); font-size:clamp(8px,1vw,11px); }
 .menu-badge span { color:#e6ff73; padding:0 .2em; }
