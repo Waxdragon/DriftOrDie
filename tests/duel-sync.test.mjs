@@ -96,15 +96,26 @@ test('orders samples by sender clock and rejects repeats, late packets, and bad 
 
 test('interpolates position, lateral offset, and speed between samples',()=>{
   const samples=[{t:0,p:.1,x:-4,speed:10,sync:0},{t:100,p:.2,x:4,speed:30,sync:1}];
-  assert.deepEqual(peerPose(samples,50,length),{p:.15000000000000002,x:0,speed:20,sync:.5});
-  assert.deepEqual(peerPose(samples,-10,length),{p:.1,x:-4,speed:10,sync:0});
+  assert.deepEqual(peerPose(samples,50,length),{p:.15000000000000002,x:0,speed:20,sync:.5,boost:0,boostEnd:0,pads:0});
+  assert.deepEqual(peerPose(samples,-10,length),{p:.1,x:-4,speed:10,sync:0,boost:0,boostEnd:0,pads:0});
   assert.equal(peerPose([],0,length),null);
 });
 
 test('extrapolates only briefly after the newest sample and never beyond the finish',()=>{
   const samples=[{t:0,p:.5,x:3,speed:50,sync:0}];
-  assert.deepEqual(peerPose(samples,DUEL_EXTRAPOLATE_MS+5000,length),{p:.5+50*DUEL_EXTRAPOLATE_MS/1000/length,x:3,speed:0,sync:0});
+  assert.deepEqual(peerPose(samples,DUEL_EXTRAPOLATE_MS+5000,length),{p:.5+50*DUEL_EXTRAPOLATE_MS/1000/length,x:3,speed:0,sync:0,boost:0,boostEnd:0,pads:0});
   assert.equal(peerPose([{t:0,p:.9999,x:0,speed:90,sync:0}],100,length).p,1);
+});
+
+test('a crew sees pickup consumption and boost in the replay; boost expires without another packet',()=>{
+  const samples=[];
+  addPeerSample(samples,{t:100,p:.01,x:3,speed:18});
+  addPeerSample(samples,{t:200,p:.02,x:3,speed:20,boost:.6,boostEnd:1400,pads:1});
+  assert.equal(peerPose(samples,150,length).pads,0);
+  assert.equal(peerPose(samples,200,length).pads,1);
+  assert.equal(peerPose(samples,200,length).boost,.6);
+  assert.equal(peerPose(samples,1400,length).boost,0);
+  assert.equal(addPeerSample(samples,{t:300,p:.026,x:3,speed:23,pads:32}),false);
 });
 
 test('late corrections never move backwards or snap forward or sideways',()=>{

@@ -9,9 +9,9 @@ const SECTOR_INFO={
   hayshed:['Hayshed','#ffda82'],lukey:['Lukey Heights','#c0abff'],honda:['Honda Hairpin','#ff8f8f'],stoner:['Stoner Corner','#a8e69a'],
 };
 export const ISLAND_SECTORS=Object.entries(ISLAND.sectors).sort((a,b)=>a[1]-b[1]).map(([key])=>[key,SECTOR_INFO[key][0],SECTOR_INFO[key][1]]);
-export const ISLAND_TOUR_LABELS=['Gardner Straight','Doohan Corner','Southern Loop','Lukey Heights','Phillip Island · Starting Grid'];
-export const ISLAND_VIEWS={marina:1.6,lighthouse:2.6,viaduct:3.3};
-export const ISLAND_LABELS={marina:'Doohan',lighthouse:'Southern Loop',viaduct:'Lukey Heights'};
+export const ISLAND_TOUR_LABELS=['Gardner Straight','Doohan Corner','Bass Strait Cove','Lukey Heights','Phillip Island · Starting Grid'];
+export const ISLAND_VIEWS={marina:1.6,lighthouse:2.53,viaduct:3.3};
+export const ISLAND_LABELS={marina:'Doohan',lighthouse:'Bass Strait Cove',viaduct:'Lukey Heights'};
 export const ISLAND_LAP_SECONDS=170;
 
 const point=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -36,6 +36,7 @@ export function createIslandCircuit(){
 
 function terrainField(route,routeLength){
   const T=ISLAND.terrain,V=ISLAND.vertical;
+  const cove=sampleCircuit(route,routeLength,routeLength*.286);
   const dem=(i,j)=>T.heights[Math.min(T.rows-1,Math.max(0,j))*T.cols+Math.min(T.cols-1,Math.max(0,i))];
   const cubic=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
   function demAt(x,z){
@@ -83,7 +84,15 @@ function terrainField(route,routeLength){
     base+=land*(hills*smoothstep(80,280,near.distance)+range*smoothstep(420,1500,near.distance));
     // The road corridor stays level with the asphalt, then relaxes into the natural slope.
     const w=1-smoothstep(72,250,near.distance);
-    const height=near.distance>=CELL?base:base*(1-w)+(near.y-.8)*w;
+    let height=near.distance>=CELL?base:base*(1-w)+(near.y-.8)*w;
+    // An art-directed sea inlet continues the existing shoreline toward the cliff road.
+    // It starts beyond the road shelf and widens toward Bass Strait.
+    const dx=x-cove.center.x,dz=z-cove.center.z;
+    const along=dx*cove.tangent.x+dz*cove.tangent.z,off=dx*cove.normal.x+dz*cove.normal.z;
+    const width=49+Math.max(0,off-85)*.45;
+    const bank=1-smoothstep(width*.65,width,Math.abs(along+18));
+    const inlet=bank*smoothstep(66,140,off)*smoothstep(51,77,near.distance);
+    if(inlet>0&&height>-3)height+=(-3-height)*inlet;
     if(info){info.distance=near.distance;info.raw=raw;}
     return height;
   }
@@ -94,7 +103,7 @@ export function buildIslandWorld(parent,circuit,overlaps){
   const {route,length,sectors}=circuit;
   const field=terrainField(route,length);
   const roadFinish=buildSurface(parent,circuit);
-  const frost={value:0},seaUniforms={weatherLight:{value:1}};
+  const frost={value:0},seaUniforms={weatherLight:{value:1}},waterTime={value:0};
 
   // Terrain: DEM relief with the circuit carved in, coloured by height, slope and distance from the road.
   const x0=ISLAND.terrain.x0,z0=ISLAND.terrain.z0,span=ISLAND.terrain.step*(ISLAND.terrain.cols-1),spanZ=ISLAND.terrain.step*(ISLAND.terrain.rows-1);
@@ -142,26 +151,28 @@ export function buildIslandWorld(parent,circuit,overlaps){
   const terrain=new THREE.Mesh(geometry,turf);terrain.name='Phillip Island terrain';terrain.receiveShadow=true;parent.add(terrain);
 
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.ShaderMaterial({fog:true,transparent:true,depthWrite:false,
-    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{deep:{value:new THREE.Color('#19708f')},shallow:{value:new THREE.Color('#38b6aa')},weatherLight:seaUniforms.weatherLight}]),
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{deep:{value:new THREE.Color('#186991')},shallow:{value:new THREE.Color('#36c7bd')},weatherLight:{value:1},waterTime:{value:0}}]),
     vertexShader:`varying vec3 p;
       #include <fog_pars_vertex>
       void main(){p=(modelMatrix*vec4(position,1.)).xyz;vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
       }`,
-    fragmentShader:`varying vec3 p;uniform vec3 deep,shallow;uniform float weatherLight;
+    fragmentShader:`varying vec3 p;uniform vec3 deep,shallow;uniform float weatherLight,waterTime;
       #include <fog_pars_fragment>
       void main(){
-        float ripple=sin(p.x*.19+sin(p.z*.07)*2.1)*sin(p.z*.27-p.x*.11);
-        float bands=smoothstep(.62,.96,ripple)*.11;
+        float ripple=sin(p.x*.095+sin(p.z*.07)*2.1-waterTime*1.4)*sin(p.z*.16-p.x*.055+waterTime*.8);
+        float bands=smoothstep(.65,.95,ripple)*.19;
         float fade=1.-smoothstep(50.,420.,distance(cameraPosition,p));
         vec3 water=mix(shallow,deep,smoothstep(40.,900.,distance(cameraPosition.xz,p.xz)))*weatherLight;
         water+=vec3(.58,.90,1.)*bands*fade;
-        gl_FragColor=vec4(water,.74);
+        gl_FragColor=vec4(water,.87);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`}));
-  sea.rotation.x=-Math.PI/2;sea.position.set(x0+span/2,0,z0+spanZ/2);sea.renderOrder=2;parent.add(sea);
+  sea.material.uniforms.weatherLight=seaUniforms.weatherLight;
+  sea.material.uniforms.waterTime=waterTime;
+  sea.name='Bass Strait';sea.rotation.x=-Math.PI/2;sea.position.set(x0+span/2,0,z0+spanZ/2);sea.renderOrder=2;parent.add(sea);
 
   const props=new THREE.Group();props.name='Phillip Island landmarks';parent.add(props);
   props.userData={
@@ -227,6 +238,18 @@ export function buildIslandWorld(parent,circuit,overlaps){
     if(!place(group,sectors[key]-26,side,36,12,side*.6))place(group,sectors[key]-26,-side,36,12,-side*.6);
   });
 
+  // A stylized spring on the cove headland, facing into the approach to the seaside straight.
+  const waterfall=new THREE.Group();waterfall.name='Bass Strait waterfall';
+  const headland=sampleCircuit(route,length,length*.302);
+  const site=headland.center.clone().addScaledVector(headland.normal,77);
+  if(!overlaps?.(site.x,site.z,site.x,site.z,TRACK_HALF_WIDTH+29)){
+    waterfall.position.set(site.x,groundAt(site.x,site.z),site.z);
+    const face=headland.tangent.clone().multiplyScalar(-.82).addScaledVector(headland.normal,-.57);
+    waterfall.rotation.y=Math.atan2(face.x,face.z);
+    buildCascade(waterfall,waterTime);
+    props.add(waterfall);
+  }
+
   // Vegetation and rocks: instanced and kept off the driving surface.
   const rnd2=unitRandom(2026),dummy=new THREE.Object3D(),colorsTmp=new THREE.Color();
   const pineMesh=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),solid('#ffffff'),3200);
@@ -238,7 +261,7 @@ export function buildIslandWorld(parent,circuit,overlaps){
   const probe={};
   for(let x=lowX;x<highX;x+=22)for(let z=lowZ;z<highZ;z+=22){
     const px=x+(rnd2()-.5)*20,pz=z+(rnd2()-.5)*20,y=field.heightAt(px,pz,probe);
-    if(y<1.8||probe.distance<TRACK_HALF_WIDTH+9)continue;
+    if(y<1.8||probe.distance<TRACK_HALF_WIDTH+9||Math.hypot(px-site.x,pz-site.z)<31)continue;
     const above=Math.hypot(field.heightAt(px+6,pz)-field.heightAt(px-6,pz),field.heightAt(px,pz+6)-field.heightAt(px,pz-6))/12;
     const lush=smoothstep(26,60,probe.distance)*(1-smoothstep(105,150,y)*.45),roll=rnd2();
     if(above>.62&&rocks<520&&roll<.22){
@@ -276,7 +299,48 @@ export function buildIslandWorld(parent,circuit,overlaps){
   stackMesh.count=stacks;stackMesh.instanceMatrix.needsUpdate=true;stackMesh.name='Sea stacks';props.add(stackMesh);
 
   props.userData.heightAt=groundAt;
-  return {roadFinish,landmarks:props,heightAt:groundAt};
+  return {roadFinish,landmarks:props,heightAt:groundAt,update(dt){waterTime.value=(waterTime.value+dt)%2048;}};
+}
+
+function buildCascade(group,time){
+  const slab=new THREE.DodecahedronGeometry(1,0),palette=['#666c69','#77766f','#8b887a','#858875','#5b6d61'];
+  const layers=palette.map(color=>new THREE.MeshStandardMaterial({color,flatShading:true,roughness:1}));
+  const random=unitRandom(211);
+  for(let row=0;row<4;row++)for(let i=-2;i<=2;i++){
+    if(row>=2&&Math.abs(i)===2)continue;
+    const mesh=new THREE.Mesh(slab,layers[(i+row+5)%layers.length]);
+    mesh.position.set(i*(6-row*.4),row*7+3,-row*2-2-random()*2);
+    mesh.scale.set(6+random()*2,5+random()*2,8+random()*1.5);
+    mesh.rotation.set((random()-.5)*.22,random(),(random()-.5)*.22);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  }
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(9,36),new THREE.MeshBasicMaterial({color:'#329c9f'}));
+  pool.rotation.x=-Math.PI/2;pool.scale.set(1.26,.78,1);pool.position.set(0,1.7,9);group.add(pool);
+  const flow=new THREE.MeshBasicMaterial({color:'#d6fcff',side:THREE.DoubleSide});
+  flow.onBeforeCompile=shader=>{
+    shader.uniforms.waterTime=time;
+    shader.vertexShader='varying vec2 flowUV;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nflowUV=uv;');
+    shader.fragmentShader='varying vec2 flowUV; uniform float waterTime;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float strands=sin(flowUV.x*75.0+sin(flowUV.y*29.0-waterTime*5.0)*1.1);
+      float streak=sin(flowUV.y*47.0-waterTime*12.0+sin(flowUV.x*27.0)*1.4);
+      diffuseColor.rgb=mix(vec3(.05,.37,.44),diffuseColor.rgb,.57+.22*strands+.17*streak);`);
+  };
+  function sheet(points){
+    const position=[],uv=[],indices=[];
+    points.forEach(([x,y,z,w],i)=>{
+      position.push(x-w/2,y,z,x+w/2,y,z);uv.push(0,i/(points.length-1),1,i/(points.length-1));
+      if(i){const n=i*2;indices.push(n-2,n-1,n,n,n-1,n+1);}
+    });
+    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));
+    geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setIndex(indices);
+    group.add(new THREE.Mesh(geometry,flow));
+  }
+  sheet([[-1,30,-7,5],[-1,29,-3,6],[-1,25,1,5],[-1,18,4,6],[-1,15,6,8],[-.5,12,7,7],[0,5,8,8],[0,1.8,10,11]]);
+  sheet([[4,28,-6,2],[4,26,-2,2.5],[4,17,4.5,3],[3.6,13,6.2,3.4],[3,6,8.8,4],[3,1.8,11,5]]);
+  const foam=new THREE.MeshBasicMaterial({color:'#cefff1',transparent:true,opacity:.65,depthWrite:false});
+  for(let i=0;i<3;i++){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(3+i*1.7,3.28+i*1.76,28,1,Math.PI*.03,Math.PI*.96),foam);
+    ring.rotation.x=-Math.PI/2;ring.rotation.z=Math.PI;ring.scale.x=1.48;ring.position.set(0,1.81+i*.02,10);group.add(ring);
+  }
 }
 
 function buildSurface(parent,circuit){
@@ -360,7 +424,7 @@ export function islandTourView(circuit,elapsed,still=false){
   const views=[
     [-70,70,38,-58,150],
     [sectors.doohan-130,70,46,52,130],
-    [sectors.southern-70,110,62,-78,150],
+    [length*.262,64,33,12,165],
     [sectors.lukey-90,90,44,60,130],
   ];
   const [from,travel,height,offset,ahead]=views[shot];
@@ -369,5 +433,6 @@ export function islandTourView(circuit,elapsed,still=false){
   const target=sampleCircuit(route,length,d+ahead).center;
   const baseY=center.y;
   center.addScaledVector(normal,-offset);center.y=baseY+height-t*8;target.y+=2.5;
+  if(shot===2){target.addScaledVector(normal,94);target.y-=9;}
   return {position:center,target,shot};
 }

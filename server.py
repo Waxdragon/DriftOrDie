@@ -17,7 +17,7 @@ ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 CODE = re.compile(f'[{ALPHABET}]{{8}}')
 LEASE_MS = 20_000
 COUNTDOWN_MS = 5_000
-DUEL_VERSION = 6
+DUEL_VERSION = 7
 DUEL_HISTORY = 6
 TEAM_SIZE = 3
 TEAM_NAMES = ('Tide', 'Flare')
@@ -46,9 +46,9 @@ PUBLIC_FILES = frozenset(map(Path, '''
     index.html README.md map.osm
     styles/style.css styles/menu.css
     src/game.js src/audio.js
-    src/cars/showroom.js src/cars/shop.js src/cars/customs-paint.js
+    src/cars/showroom.js src/cars/shop.js src/cars/customs-paint.js src/cars/wheels.js
     src/online/multiplayer.js src/online/duel-sync.js
-    src/race/circuit.js src/race/rival.js src/race/ghost.js src/race/island.js src/race/island-data.js
+    src/race/circuit.js src/race/driving.js src/race/rival.js src/race/ghost.js src/race/island.js src/race/island-data.js
     src/rendering/race-look.js src/rendering/precipitation.js
     src/ui/minimap.js src/ui/settings.js
     lamborghini_aventador_sv_police_dubai.glb ferrari_288_gto.glb 2020_ferrari_roma.glb
@@ -88,7 +88,7 @@ class TeamRun:
     size: int = 0
 
     def grid(self, team, size, start):
-        self.sample = dict(p=0, x=GRID_X[team], speed=0, sync=0, at=start, t=0)
+        self.sample = dict(p=0, x=GRID_X[team], speed=0, sync=0, boost=0, boostEnd=0, pads=0, at=start, t=0)
         self.history = [self.sample]
         self.finish, self.size, self.need = None, size, size
 
@@ -385,12 +385,16 @@ class Duels:
         sync = number(sample.get('sync', 0), 0, 1)
         # Sender race clock (ms) lets every other screen replay motion without network jitter.
         stamp = min(number(sample.get('t', now - room.start), 0, room.laps * RACE_MS + 5_000), now - room.start + 250)
+        boost = number(sample.get('boost', 0), 0, 1)
+        boost_end = int(number(sample.get('boostEnd', 0), 0, stamp + 4_500))
+        pads = int(number(sample.get('pads', 0), 0, 31))
         last, gap = run.sample, now - run.sample['at']
         rate = MAX_PROGRESS_PER_MS / room.laps
         if (last['t'] < stamp and last['p'] <= p <= (now - room.start + 250) * rate
                 and p - last['p'] <= (gap + 350) * rate
                 and abs(x - last['x']) <= (gap + 350) * MAX_LATERAL_PER_MS):
-            run.record(dict(p=p, x=round(x, 3), speed=round(speed, 2), sync=round(sync, 3), at=now, t=int(stamp)))
+            run.record(dict(p=p, x=round(x, 3), speed=round(speed, 2), sync=round(sync, 3),
+                            boost=round(boost, 3), boostEnd=boost_end, pads=pads, at=now, t=int(stamp)))
             if p == 1 and run.finish is None:
                 run.finish = int(stamp)
                 room.elapsed = int(stamp)

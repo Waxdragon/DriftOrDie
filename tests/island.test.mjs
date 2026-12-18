@@ -54,8 +54,9 @@ test('terrain stays under the asphalt and props leave the driving corridor clear
       assert.ok(meshY(p.x,p.z)<s.center.y-.1,`terrain pokes through the road at ${d} m, offset ${offset}`);
     }
   }
+  assert.ok(root.children.some(o=>o.name==='Bass Strait'));
   const names=world.landmarks.children.map(o=>o.name);
-  for(const name of ['Pit garages','Main grandstand','Norfolk pines','Sea stacks','Doohan Corner'])assert.ok(names.includes(name),name);
+  for(const name of ['Pit garages','Main grandstand','Norfolk pines','Sea stacks','Doohan Corner','Bass Strait waterfall'])assert.ok(names.includes(name),name);
   for(const group of world.landmarks.children.filter(o=>o.isGroup&&o.name!=='Phillip Island gantry')){
     assert.ok(!overlaps(group.position.x,group.position.z,group.position.x,group.position.z,TRACK_HALF_WIDTH+6),`${group.name} stands on the road`);
   }

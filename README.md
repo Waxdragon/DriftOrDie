@@ -18,18 +18,18 @@ Select **Start Race** to go straight to the grid, then hold **Space**, **↑**, 
 
 ## Race Against Your Best
 
-Choose **1V1 → Race Against Your Best** for a one-lap stock run at sunset. Finish once to set a baseline. On the next run, the red rival drives your fastest lap in lanes 3–4, matching your pace and lane changes while you use lanes 1–2. The HUD shows the gap and your finish-time difference. **Restart** races the latest best, and **Back** returns to 1V1.
+Choose a circuit, then select **1V1 → Race Against Your Best** for a one-lap stock run at sunset. Finish once to set a baseline. Next time, the solid red rival follows your recorded pace and steering line, leaving room when you run alongside it. The HUD shows your gap and finish-time difference. **Restart** races the latest best; **Back** returns to 1V1.
 
-Personal-best runs work offline and save on this browser when local storage is available. West Bay has its own lap records and red-rival traces; records from the shorter route remain stored but are not replayed on the new loop. The challenge is separate from solo lap times and doesn't pay Shop coins.
+Personal-best traces save separately for each circuit. Old lane-based traces remain stored but are not replayed with free steering. This offline challenge is separate from solo lap records and doesn't pay Shop coins.
 
 ## Online Team Duel (1–3 players per side)
 
 1. In **1V1**, enter your **Username**, then select **Create Lobby** and share **Copy Invite**. Friends can also join with the eight-character room code. This is a display name, not an account. Change it any time in the lobby with **Save Name**.
 2. The lobby balances new arrivals between **Tide** and **Flare**, but the teams don't have to match. Use **Switch Team** to set up 2v1, 3v1, 3v2, or an even race. The first player on each side captains its shared car; use **Give Wheel** to change captains. Each team races with its captain's **Final Equip** selection, locked in by **Ready**.
 3. The host picks the race length (**5 laps by default**, or **1** or **3**). Everyone selects **Ready**, then the room host selects **Start Race**. Hold **Space**, **↑**, or **Accelerate** to vote for power. Every player on a team, including the captain, must hold their pedal: **1 of 1**, **2 of 2**, or **3 of 3**. If anyone lets go, their car coasts to a stop. Auto-throttle is off online. Only captains steer with **← / →**, **A / D**, or the on-screen **Left / Right** controls. Steering is continuous across the road, not a lane switch.
-4. The live HUD shows both teams' pedals. Holding together as a full crew charges **Sync Boost** on teams of two or three; it replaces lane pickups online. Tap a quick call or press **1–4** to send it to your teammates. At the finish, choose **Lobby** to see the result and pedal stats, then ready up for a rematch. If a player leaves during the race, their team forfeits; the pedal requirement never drops mid-race.
+4. Captains can steer through blue speed and gold nitro pickups, even in 1v1. Each team gets its own mirrored set each lap. Crews of two or three can also charge **Sync Boost** by holding together. The HUD shows pedals and active boost. Tap a quick call or press **1–4** to send it to teammates. At the finish, choose **Lobby** to see the result and pedal stats, then ready up for a rematch. If a player leaves during the race, their team forfeits; the pedal requirement never drops mid-race.
 
-Duels use stock performance at sunset. The camera follows the shared car on every teammate's screen. A late or missing optional showroom download uses a stand-in without blocking the grid. There is no pause, solo lap record, or Shop payout. Remote positions are buffered for smoothness. This is casual play: the captain's browser runs its car, and the server confirms the first finish it receives, so this isn't ranked or server-authoritative physics.
+Duels race on **West Bay** with stock performance at sunset, regardless of the selected solo circuit. The camera follows the shared car on every teammate's screen. A late or missing optional showroom download uses a stand-in without blocking the grid. There is no pause, solo lap record, or Shop payout. Remote positions are buffered for smoothness. This is casual play: the captain's browser runs its car, and the server confirms the first finish it receives, so this isn't ranked or server-authoritative physics.
 
 For self-hosted online play, run `python3 server.py --port 8000` instead of `python3 -m http.server`. Put that same server behind your HTTPS tunnel or reverse proxy and share its public URL. For testing on two devices on your own LAN, run `python3 server.py --bind 0.0.0.0` and open `http://<host-LAN-IP>:8000` on both devices. A localhost invite only works on the host's device. Lobbies live in memory; keep the tabs open between races. Reloading, leaving, or losing the connection can release your seat.
 
@@ -41,22 +41,21 @@ The top-left minimap follows your steering and the rival's live position. A riva
 
 | Event | Objective |
 | --- | --- |
-| **Coastal Sprint** | Complete five laps before the 5:00 time limit. Blue pickups give an immediate speed boost; yellow pickups trigger temporary nitro. |
-| **Nitro Run** | Complete three laps before the 3:00 time limit. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
-| **Phillip Island GP** | Two laps of a second circuit, rebuilt from the real **Phillip Island Grand Prix Circuit** in Victoria, Australia, with a 5:40 time limit and a red rival. Pays **320** coins. Solo only; team duels and Race Against Your Best stay on West Bay. |
-| **Winter Lights Cup** | Three snowy laps with a 3:00 time limit. Switch lanes to collect three of the four green festival lights in a lap and trigger a five-second Frost Boost (stock). The lights and progress reset each lap. No entry fee. |
+| **Coastal Sprint** | Five laps on West Bay (5:00) or two on Phillip Island (5:40). Blue pickups give an immediate speed boost; gold pickups trigger temporary nitro. |
+| **Nitro Run** | Three laps. Collect successive nitros within three seconds of each other to reach **Super Nitro ×2** and **Overdrive ×3**. |
+| **Winter Lights Cup** | Three snowy laps. Steer through three of the four green lights in a lap to trigger a five-second Frost Boost with stock tuning. The lights reset each lap. |
 
 ### Phillip Island Grand Prix Circuit
 
-Choose **Phillip Island GP** in **Events**. The route comes from the real circuit's OpenStreetMap geometry, with heights from the Copernicus 90 m elevation model: it climbs and falls about 50 m between the Gardner Straight, Doohan Corner, the Southern Loop, Siberia, Lukey Heights, the Honda hairpin and Stoner Corner. The relief is exaggerated about 2.2×, and the whole track is scaled by roughly 1.15× so its tightest hairpins fit the game's wide four-lane road, so a lap is **5.1 km** rather than the real 4.4 km. Corner names mark the nearest matching bend on the real layout and are approximate. Cliffs, sea stacks, Norfolk pines, tea-tree scrub, the pit garages and grandstand, and a 3D coastline surround the road; weather, tune and car choices all work as on West Bay. Its lap records are stored separately. The circuit loads the first time you select the event, so West Bay never waits for it.
+Choose **Circuits → Phillip Island** independently of your event. The route comes from the real circuit's OpenStreetMap geometry, with heights from the Copernicus 90 m elevation model: it climbs and falls about 50 m between the Gardner Straight, Doohan Corner, the Southern Loop, Siberia, Lukey Heights, the Honda hairpin and Stoner Corner. The relief is exaggerated about 2.2×, and the whole track is scaled by roughly 1.15× so its tightest hairpins fit the game's wide four-lane road, so a lap is **5.1 km** rather than the real 4.4 km. Corner names mark the nearest matching bend on the real layout and are approximate. Cliffs, sea stacks, pines, pit garages and a grandstand surround the road. The Bass Strait cove and animated roadside waterfall are scenic additions, not part of the real circuit. Lap records are separate, and the circuit loads only when selected.
 
 To rebuild the route from the saved source data run `python3 tools/build-phillip-island.py`. The source file `tools/data/phillip-island-source.json` holds the OSM way, its node elevations and a 100 m terrain grid; the script writes `src/race/island-data.js`.
 
-The car follows the circuit automatically; steering input changes lanes rather than letting you drive off the route. In solo races, you use lanes 1–2 and the red rival starts alongside you in lanes 3–4. The default **Coastal Sprint** shuffles four styles: quick start, smooth line, late charge, and hard charger. The rival eases off for tight bends, changes lanes to collect its own boosts, and never adjusts its pace based on your lead. A steady run can beat some styles; using both lanes for pickups helps against the faster ones. The HUD shows who leads and by how much. If the rival finishes first, you can still finish for the same Shop payout. Pickups respawn each lap.
+In every mode the car follows the circuit, and you steer continuously across the full road without fixed lanes. The solo rival also steers across the road and can change its line around you. **Coastal Sprint** shuffles four rival styles: quick start, smooth line, late charge, and hard charger. The rival slows for tight bends and can collect its own boosts. You can still finish for the same payout if the rival wins, and pickups respawn every lap.
 
 ## Race presentation
 
-The circuit uses mipmapped asphalt grain, faded braking marks and color-coded curbs. Sunset adds golden light and coastal haze; Rain adds a lightweight wet-road sheen, without changing grip. Cars keep tire contact shadows even on **Performance**, which disables the larger dynamic shadow maps. The compact driving controls leave room for the track. The segmented nitro gauge shows time remaining, turns amber as a boost runs out, and shows light collection progress in Winter Lights Cup. Nitro uses feathered twin plumes in both the race and the Shop preview. No extra textures or videos are downloaded for these effects.
+The circuit uses mipmapped asphalt grain, faded braking marks and color-coded curbs. Sunset adds golden light and coastal haze; Rain adds a lightweight wet-road sheen, without changing grip. All four wheels roll with the car's speed, and the front pair turns with steering, including on other players' screens. Cars keep contact shadows even on **Performance**, which disables the larger dynamic shadow maps. The compact driving controls leave room for the track. The segmented nitro gauge shows time remaining, turns amber as a boost runs out, and shows light collection progress in Winter Lights Cup. Nitro uses feathered twin plumes in both the race and the Shop preview. No extra textures or videos are downloaded for these effects.
 
 ## Controls
 
@@ -64,7 +63,7 @@ The circuit uses mipmapped asphalt grain, faded braking marks and color-coded cu
 | --- | --- | --- |
 | Accelerate | Hold **Space** or **↑**; release to coast | Hold **Accelerate** |
 | Brake | Hold **↓** | Hold **Brake** on touch devices or when auto-throttle is enabled |
-| Change lanes | **← / A** or **→ / D** | **Lane 1** or **Lane 2** |
+| Steer | Hold **← / A** or **→ / D** | Hold **Left** or **Right** |
 | Pause or resume | **Esc** or **P** during a race | **Pause / Resume** |
 | Restart | **R** while paused, on the grid, or finished; **Enter** from the finish screen | **Restart** |
 | Back to the menu | **Q** or **Backspace** while paused, on the grid, or finished; **Esc** on the grid or finish screen | **Menu** |
@@ -75,7 +74,7 @@ The circuit uses mipmapped asphalt grain, faded braking marks and color-coded cu
 
 | In the menu | Keys |
 | --- | --- |
-| Change tab | **Page Up / Page Down**, **Page Left / Page Right**, **← / →** on the tab row, or **1–8** |
+| Change tab | **Page Up / Page Down**, **Page Left / Page Right**, **← / →** on the tab row, or **1–9** |
 | Move between controls | **↑ ↓ ← →** jump to the nearest control in that direction; **Tab / Shift+Tab** also work |
 | Activate | **Enter** (also toggles checkboxes and opens dropdowns); **Enter** on Home with nothing focused starts a race |
 | Back out | **Esc** leaves a field, then returns Home; **Space** returns Home from any tab |
@@ -89,8 +88,9 @@ In a solo race, **Esc** pauses and resumes. While paused, **R** restarts and **Q
 - **Garage:** tap a car to view it, then press **Final Equip** to use it. Only the equipped car races, in solo races and in 1V1; the **Current car** is shown on Home, Garage, Cars, and 1V1, and is remembered next time. Choose from five paint variants of the bundled Car Concept: Ocean, Sunset, Emerald, Orange, or Purple GT. Drag the preview to rotate it. These variants share the same driving model.
 - **Cars:** rotate supported (tap to view, then **Final Equip**) optional GLB models. The Nissan GT-R GT3 is preview-only. If a model is still loading, starting a race uses the currently equipped car; if a load fails, select the model again to retry.
 - **Shop (Coastal Customs):** view a style or tune against your current setup. Buy with race coins, then **Equip** to use it. Garage GTs support Marina Motors stripes with a door number and the Gold Runner paint; all playable cars support colored nitro flames and one tune at a time. **Test Nitro** previews the flame without changing the car.
-- **Events:** select a solo race to see its live track preview, laps, weather and finish reward. You can pause the preview or go straight to the grid with **Race this event**.
-- **Weather:** preview animated rain or snowfall from the **Marina** or **Lighthouse** camera, and pause the preview if you like. Your selection applies to Coastal Sprint, Nitro Run and Phillip Island GP; Winter Lights Cup always uses Snow without changing that selection. Weather changes visibility, not grip.
+- **Events:** select a race format and see its laps, weather and finish reward on the chosen circuit.
+- **Circuits:** select and preview **West Bay** or **Phillip Island** without changing the event.
+- **Weather:** preview rain or snow from the selected circuit's camera spots. Your selection applies to Coastal Sprint and Nitro Run; Winter Lights Cup always uses Snow. Weather changes visibility, not grip.
 - **Settings:** the Driving, Display, and Audio Mix sections let you choose a chase camera, auto-throttle, units, graphics, motion, and separate Master, Engine, and Effects levels. Performance lowers rendering resolution and disables shadows. Reduced motion removes boost zoom, stops automatic preview rotation, and keeps precipitation still and less dense.
 - **Auto-throttle:** off by default. When enabled, press **Space** or **Drive** once to engage it. Braking takes priority. Pausing, changing tabs, or leaving the game window releases the input; press **Drive** again to re-engage.
 
@@ -98,7 +98,7 @@ Settings, the separate mute toggle, and the best lap are stored locally in the b
 
 ## Coastal Customs economy
 
-Start with **500 coins**. A completed Coastal Sprint or Winter Lights Cup pays **200**, and a completed Nitro Run pays **150**; restarting or timing out does not pay. Use **Shop** on the finish screen to spend those coins without reloading. Purchases, equipped parts, and coins are saved in the current browser. Stock setup is always free, and tuned lap records do not overwrite the existing stock record.
+Start with **500 coins**. A completed Coastal Sprint pays **200** on West Bay or **320** on Phillip Island. Winter Lights Cup pays **200**, and Nitro Run pays **150**; restarting or timing out does not pay. Use **Shop** on the finish screen to spend those coins without reloading. Purchases, equipped parts, and coins are saved in the current browser. Stock setup is always free, and tuned lap records do not overwrite the existing stock record.
 
 ## Audio
 

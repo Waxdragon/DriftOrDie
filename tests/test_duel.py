@@ -124,6 +124,22 @@ class TeamDuelTests(unittest.TestCase):
         with self.assertRaisesRegex(DuelError, 'in the lobby'):
             self.send(self.host, 'laps', START, laps=1)
 
+    def test_captain_boost_and_pickup_state_reaches_crew_and_opponent(self):
+        guest = self.join()
+        crew = self.join()
+        self.grid()
+        self.send(self.host, 'poll', START + 1200, round=1,
+                  car=dict(p=.005, x=-4.6, speed=26, t=1200, boost=.7, boostEnd=4900, pads=1))
+        for player in (guest, crew):
+            sample = self.send(player, 'poll', START + 1220)['teams'][0]['samples'][-1]
+            self.assertEqual((sample['boost'], sample['boostEnd'], sample['pads']), (.7, 4900, 1))
+        self.send(crew, 'poll', START + 1250, round=1,
+                  car=dict(p=.007, x=-4.6, speed=30, t=1250, boost=.8, boostEnd=5000, pads=3))
+        self.assertEqual(self.send(guest, 'poll', START + 1290)['teams'][0]['pads'], 1)
+        with self.assertRaises(DuelError):
+            self.send(self.host, 'poll', START + 1400, round=1,
+                      car=dict(p=.007, x=-4.6, speed=30, t=1400, boost=1, boostEnd=9000, pads=2))
+
     def test_five_lap_samples_are_monotonic_and_first_lap_is_not_the_finish(self):
         self.join()
         self.grid(laps=5)

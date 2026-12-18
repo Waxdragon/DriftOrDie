@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#168bdc" />
   <title>Beachside Finish Line Race — 3D Design Prototype</title>
   <link rel="stylesheet" href="./styles/style.css?v=coastal-festival-v98" />
-  <link rel="stylesheet" href="./styles/menu.css?v=island-v1" />
+  <link rel="stylesheet" href="./styles/menu.css?v=open-road-v1" />
 </head>
 <body>
   <main class="game-frame">
@@ -22,6 +22,7 @@
           <button type="button" class="menu-tab" data-menu-tab="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10"/></svg>Garage</button>
           <button type="button" class="menu-tab" data-menu-tab="cars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 2-5h10l2 5 2 2v5H3v-5l2-2h14M6 18v2m12-2v2M6 14h2m8 0h2"/></svg>Cars</button>
           <button type="button" class="menu-tab" data-menu-tab="events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-4 8 4 14 0v9c-6 4-9-4-14 0M10 5v8m5-7v8"/></svg>Events</button>
+          <button type="button" class="menu-tab" data-menu-tab="circuits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10c5 0 5 7 0 7h-4c-3 0-3 4 0 4h3c4 0 4 5 0 5H7c-5 0-5-6-2-8l3-2c3-2 2-6-1-6Z"/></svg>Circuits</button>
           <button type="button" class="menu-tab" data-menu-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 1 12h14l1-12H4zm4 0V7a4 4 0 0 1 8 0v2"/></svg>Shop</button>
           <button type="button" class="menu-tab" data-menu-tab="weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4 4 0 1 1 .8-7.9 5 5 0 0 1 9.6 1.3A3.4 3.4 0 1 1 18 19H7zM5 7l-2-2m6 0V3m4 3 2-2"/></svg>Weather</button>
           <button type="button" class="menu-tab" data-menu-tab="multiplayer" aria-label="Multiplayer 1v1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4M20 8l-4 4M4 16l4-4"/></svg>1v1</button>
@@ -38,7 +39,7 @@
             </div>
             <div class="menu-hint" aria-label="Keyboard controls">
               <span><kbd>Space</kbd> Accelerate</span>
-              <span><kbd aria-label="Left and right arrows">← →</kbd> Change lanes</span>
+              <span><kbd aria-label="Left and right arrows">← →</kbd> Steer</span>
               <span><kbd aria-label="Down arrow">↓</kbd> Brake</span>
               <span><kbd>Esc</kbd> Pause</span>
               <span><kbd>PgUp</kbd> <kbd>PgDn</kbd> Tabs</span>
@@ -54,14 +55,14 @@
                 <button type="button" class="home-event-button" data-menu-jump="events">
                   <small>EVENT <span aria-hidden="true">↗</span></small>
                   <strong id="homeEventName">Coastal Sprint</strong>
-                  <span id="homeEventDetails">5 laps · 2,038 m circuit</span>
+                  <span id="homeEventDetails">5 laps · West Bay</span>
                 </button>
                 <button type="button" class="home-event-button home-weather-button" data-menu-jump="weather">
                   <small>WEATHER <span aria-hidden="true">↗</span></small>
                   <strong id="homeWeatherName">Sunset</strong>
                   <span id="homeWeatherDetail">Clear skies</span>
                 </button>
-                <button type="button" class="menu-secondary-button home-garage-button" data-menu-jump="garage">GARAGE <span aria-hidden="true">↗</span></button>
+                <button type="button" class="menu-secondary-button home-garage-button" data-menu-jump="circuits">CIRCUITS <span aria-hidden="true">↗</span></button>
               </div>
             </section>
             <section class="menu-panel garage-panel" data-menu-panel="garage"><div class="garage-heading"><div><small>YOUR GARAGE · 360° PREVIEW</small><strong>Choose your racer</strong></div><div class="equip-group"><b class="current-car-badge">CURRENT · <span data-current-car></span></b><button type="button" class="final-equip-button" id="finalEquipGarage" data-final-equip="garage">FINAL EQUIP</button></div></div><div class="garage-preview-stage"><canvas id="garagePreviewCanvas" aria-label="Rotatable selected default car preview"></canvas><span>DRAG TO ROTATE · 360° VIEW</span><button type="button" class="rev-button" data-engine-preview aria-label="Rev the Garage car engine">REV ENGINE</button></div><div class="car-options"><button class="car-card selected" data-car="blue" aria-label="View Ocean GT"><span class="car-swatch blue-swatch"></span><strong>OCEAN GT</strong><small>Balanced street racer</small><b>SELECTED</b></button><button class="car-card" data-car="red" aria-label="View Sunset GT"><span class="car-swatch red-swatch"></span><strong>SUNSET GT</strong><small>Sharp handling</small><b>VIEW</b></button><button class="car-card" data-car="green" aria-label="View Emerald GT"><span class="car-swatch green-swatch"></span><strong>EMERALD GT</strong><small>Agile street racer</small><b>VIEW</b></button><button class="car-card" data-car="orange" aria-label="View Orange GT"><span class="car-swatch orange-swatch"></span><strong>ORANGE GT</strong><small>High-energy racer</small><b>VIEW</b></button><button class="car-card" data-car="purple" aria-label="View Purple GT"><span class="car-swatch purple-swatch"></span><strong>PURPLE GT</strong><small>Night-run style</small><b>VIEW</b></button><button class="car-card locked" disabled><span class="car-swatch gold-swatch">🔒</span><strong>GOLD RUNNER</strong><small>Win a five-lap race</small><b>LOCKED</b></button></div></section>
@@ -86,9 +87,34 @@
                   <span class="event-picks-label">CHOOSE A RACE</span>
                   <div class="event-list" role="group" aria-label="Solo events">
                     <button type="button" class="event-card festival-card" data-event="winter" aria-pressed="false"><span aria-hidden="true">❄</span><div><strong>Winter Lights Cup</strong><small>3 laps · Collect lights for Frost Boost</small></div><b>FESTIVAL</b></button>
-                    <button type="button" class="event-card selected" data-event="coastal" aria-pressed="true"><span aria-hidden="true">⚑</span><div><strong>Coastal Sprint</strong><small>5 laps · Classic lap race</small></div><b>SELECTED</b></button>
+                    <button type="button" class="event-card selected" data-event="coastal" aria-pressed="true"><span aria-hidden="true">⚑</span><div><strong>Coastal Sprint</strong><small>Classic lap race · Red rival</small></div><b>SELECTED</b></button>
                     <button type="button" class="event-card" data-event="nitro" aria-pressed="false"><span aria-hidden="true">ϟ</span><div><strong>Nitro Run</strong><small>3 laps · Chain nitro pickups</small></div><b>PREVIEW</b></button>
-                    <button type="button" class="event-card" data-event="island" aria-pressed="false"><span aria-hidden="true">⛰</span><div><strong>Phillip Island GP</strong><small>2 laps · 5.1 km real circuit</small></div><b>NEW TRACK</b></button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="menu-panel events-panel circuits-panel" data-menu-panel="circuits" aria-labelledby="circuitsTitle">
+              <header class="garage-heading events-heading"><div><small>RACE LOCATIONS</small><strong id="circuitsTitle">Choose a circuit</strong></div></header>
+              <div class="events-layout">
+                <div class="event-showcase" id="circuitFeature" data-feature="west">
+                  <div class="weather-preview-stage event-stage" id="circuitPreviewStage">
+                    <div class="weather-live"><i aria-hidden="true"></i> <span id="circuitPreviewStatus" role="status">LIVE CIRCUIT PREVIEW</span></div>
+                    <div class="weather-preview-caption"><small id="circuitPreviewShot">COASTAL CUP / SUNSET VIADUCT</small><strong id="circuitPreviewTitle">West Bay</strong></div>
+                  </div>
+                  <div class="event-brief">
+                    <div class="event-meta"><b id="circuitLength">2,038 M</b><b id="circuitEvent">COASTAL SPRINT</b></div>
+                    <p id="circuitDescription">Race the beachfront, marina and cliffside viaduct.</p>
+                    <div class="event-actions">
+                      <button type="button" class="start-race-button" data-start-race>Start race <span aria-hidden="true">▶</span></button>
+                      <button type="button" class="preview-motion" id="circuitPreviewMotion" aria-controls="circuitPreviewStage">Pause preview</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="event-picks">
+                  <span class="event-picks-label">CHOOSE A LOCATION</span>
+                  <div class="event-list" role="group" aria-label="Race circuits">
+                    <button type="button" class="event-card selected" data-circuit="west" aria-pressed="true"><span aria-hidden="true">≋</span><div><strong>West Bay</strong><small>2.0 km · Beachfront and marina</small></div><b>SELECTED</b></button>
+                    <button type="button" class="event-card" data-circuit="island" aria-pressed="false"><span aria-hidden="true">⛰</span><div><strong>Phillip Island</strong><small>5.1 km · Coastal cliffs and waterfall</small></div><b>AUSTRALIA</b></button>
                   </div>
                 </div>
               </div>
@@ -110,7 +136,7 @@
                 <ol class="team-steps" aria-label="How a team duel works">
                   <li><b>🏁</b><strong>Captain steers</strong><span>Hold Accelerate while steering anywhere across the road.</span></li>
                   <li><b>⚡</b><strong>Everyone pedals</strong><span>Every teammate must hold Accelerate or the shared car coasts.</span></li>
-                  <li><b>✦</b><strong>Sync Boost</strong><span>Everyone holding together charges a team boost.</span></li>
+                  <li><b>✦</b><strong>Nitro &amp; Sync Boost</strong><span>Drive through glowing pickups. Full crews can also charge Sync Boost.</span></li>
                 </ol>
                 <label class="team-callsign" for="duel-name">Username <input id="duel-name" data-duel-name maxlength="20" placeholder="Choose a display name" autocomplete="nickname" spellcheck="false" dir="auto"></label>
                 <div class="duel-online">
@@ -244,7 +270,7 @@
         <div class="duel-hud" id="duelHud" hidden><small id="duelRole">COASTAL TEAM DUEL</small><strong id="duelPosition">On the grid</strong></div>
         <div class="duel-hud replay-hud" id="bestRaceHud" hidden><small>PERSONAL BEST · RED CAR</small><strong id="bestRacePosition">Set your first lap</strong></div>
       </div>
-      <div class="distance-card"><strong id="lapStatus">LAP 1 / 5</strong><span id="distance">0 <i>/ 2,038</i></span><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">LANE 2</em></div>
+      <div class="distance-card"><strong id="lapStatus">LAP 1 / 5</strong><span id="distance">0 <i>/ 2,038</i></span><em id="lapTime">LAP 00:00</em><em id="bestLap">BEST --:--</em><em id="laneStatus">FREE STEER</em></div>
     </header>
     <div class="duel-banner" id="duelBanner" role="status" hidden></div>
     <div class="team-hud" id="teamHud" hidden aria-label="Team pedals"></div>
@@ -262,10 +288,10 @@
         <div class="nitro-track" id="boostMeter" role="meter" aria-labelledby="boostLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="boostFill" aria-hidden="true"></span></div>
       </div>
       <div class="drive-actions">
-        <button class="lane-button" id="laneLeft" aria-label="Move to lane 1">‹ <span>LANE 1</span></button>
+        <button class="lane-button" id="laneLeft" aria-label="Hold to steer left">‹ <span>LEFT</span></button>
         <button class="drive-button" id="driveButton">ACCELERATE <kbd>SPACE</kbd></button>
         <button type="button" class="reset-button brake-button" id="brakeButton" aria-label="Hold to brake" hidden>BRAKE</button>
-        <button class="lane-button" id="laneRight" aria-label="Move to lane 2"><span>LANE 2</span> ›</button>
+        <button class="lane-button" id="laneRight" aria-label="Hold to steer right"><span>RIGHT</span> ›</button>
       </div>
       <div class="utility-actions"><button class="reset-button" id="pauseButton">PAUSE</button><button class="reset-button" id="resetButton">RESTART</button><button type="button" class="reset-button" id="menuButton" aria-label="Back to main menu">MENU</button><button type="button" class="reset-button race-shop-button" id="finishShopButton" hidden>SHOP</button><button type="button" class="reset-button" id="duelExit" hidden>LEAVE</button></div>
     </section>
@@ -282,7 +308,7 @@
       const title = document.getElementById('gameStatusTitle');
       const message = document.getElementById('gameStatusMessage');
       const slow = setTimeout(() => { message.textContent = 'This is taking longer than expected. Check your connection or reload the game.'; }, 12000);
-      import('./src/game.js?v=island-v1').catch(error => {
+      import('./src/game.js?v=open-road-v1').catch(error => {
         console.error('Could not start Coastal Cup:', error);
         title.textContent = 'Could not start Coastal Cup';
         message.textContent = location.protocol === 'file:'

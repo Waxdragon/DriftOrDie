@@ -1,4 +1,4 @@
-import {DUEL_VERSION,TEAM_SIZE,estimateDuelClock} from './duel-sync.js?v=west-bay-v1';
+import {DUEL_VERSION,TEAM_SIZE,estimateDuelClock} from './duel-sync.js?v=open-road-v1';
 
 const CODE=/^[23456789A-HJ-NP-Z]{8}$/;
 const NAME_KEY='beachside-callsign-v1';

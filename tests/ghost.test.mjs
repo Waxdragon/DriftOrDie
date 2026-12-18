@@ -41,6 +41,16 @@ test('keeps only the quickest complete lap and restores it after reload',()=>{
   assert.deepEqual(createGhostStore(storage).best,{time:25,samples:run(25,0)});
 });
 
+test('circuits use separate replay stores and longer circuits can record beyond a minute',()=>{
+  const data=new Map(),storage=()=>({getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)});
+  const island=createGhostStore(storage,{track:'island',limit:170});
+  const recording=createGhostRecorder(.42,170);
+  recording.capture(92,1,.79);
+  assert.equal(island.save(recording.samples),true);
+  assert.equal(createGhostStore(storage,{track:'island',limit:170}).best.time,92);
+  assert.equal(createGhostStore(storage,{track:'west'}).best,null);
+});
+
 test('rejects invalid or partial replays; denied storage keeps a session best',()=>{
   const denied=()=>{throw Error('Storage disabled');};
   const store=createGhostStore(denied);
