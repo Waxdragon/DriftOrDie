@@ -1,6 +1,6 @@
 // One stock sunset lap. Store a small, versioned trace; the old lap stopwatch has no replay data.
-export const GHOST_LIMIT=45;
-const key='beachside-ghost-coastal-stock-v1',interval=.1;
+export const GHOST_LIMIT=60;
+const key='beachside-ghost-west-bay-stock-v1',interval=.1;
 const mix=(a,b,f)=>a+(b-a)*f;
 const normalized=n=>Number.isFinite(n)&&n>=0&&n<=1;
 
